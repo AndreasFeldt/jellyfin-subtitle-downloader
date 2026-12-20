@@ -1,4 +1,21 @@
-/* Subtitle Downloader In-Player UI Styles */
+/* Subtitle Downloader In-Player UI Styles
+   Colors follow Jellyfin's own dark theme (dialog #202020, accent #00a4dc). */
+
+.subdl-modal-backdrop, .subdl-toast {
+    --subdl-bg: #202020;
+    --subdl-bg-raised: #2b2b2b;
+    --subdl-bg-input: rgba(255, 255, 255, 0.08);
+    --subdl-border: rgba(255, 255, 255, 0.12);
+    --subdl-hover: rgba(255, 255, 255, 0.1);
+    --subdl-text: #fff;
+    --subdl-text-dim: rgba(255, 255, 255, 0.7);
+    --subdl-text-faint: rgba(255, 255, 255, 0.5);
+    --subdl-accent: #00a4dc;
+    --subdl-accent-hover: #0090c2;
+    --subdl-green: #52b54b;
+    --subdl-warn: #f5a623;
+    --subdl-radius: 4px;
+}
 
 .btnDownloadSubtitles {
     color: inherit;
@@ -8,7 +25,7 @@
 }
 
 .btnDownloadSubtitles:hover {
-    color: #10b981 !important;
+    color: #00a4dc !important;
     transform: scale(1.08);
 }
 
@@ -19,9 +36,7 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.65);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: rgba(0, 0, 0, 0.6);
     z-index: 100000;
     display: flex;
     align-items: center;
@@ -38,17 +53,17 @@
 }
 
 .subdl-modal {
-    background: rgba(18, 22, 28, 0.95);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.05);
-    border-radius: 16px;
+    background: var(--subdl-bg);
+    border: 1px solid var(--subdl-border);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    border-radius: 6px;
     width: 92%;
     max-width: 780px;
     max-height: 85vh;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    color: #f1f5f9;
+    color: var(--subdl-text);
     transform: translateY(20px) scale(0.98);
     transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -63,8 +78,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--subdl-border);
+    background: transparent;
 }
 
 .subdl-title-box {
@@ -82,13 +97,13 @@
 .subdl-title-row h3 {
     margin: 0;
     font-size: 1.15rem;
-    font-weight: 600;
-    color: #fff;
+    font-weight: 500;
+    color: var(--subdl-text);
 }
 
 .subdl-subtitle-meta {
     font-size: 0.82rem;
-    color: #94a3b8;
+    color: var(--subdl-text-dim);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -103,10 +118,10 @@
 .subdl-close-btn {
     background: transparent;
     border: none;
-    color: #94a3b8;
+    color: var(--subdl-text-dim);
     cursor: pointer;
     padding: 6px;
-    border-radius: 8px;
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -114,8 +129,8 @@
 }
 
 .subdl-close-btn:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    background: var(--subdl-hover);
+    color: var(--subdl-text);
 }
 
 /* Modal Search Bar */
@@ -125,16 +140,16 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    background: rgba(0, 0, 0, 0.2);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: transparent;
+    border-bottom: 1px solid var(--subdl-border);
 }
 
 .subdl-select-lang {
-    background: #1e293b;
-    color: #f1f5f9;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: var(--subdl-bg-input);
+    color: var(--subdl-text);
+    border: 1px solid transparent;
     padding: 8px 12px;
-    border-radius: 8px;
+    border-radius: var(--subdl-radius);
     font-size: 0.9rem;
     cursor: pointer;
     outline: none;
@@ -167,9 +182,9 @@ button.subdl-select-lang {
     max-height: min(320px, 45vh);
     overflow-y: auto;
     padding: 6px;
-    background: #1e293b;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 10px;
+    background: var(--subdl-bg-raised);
+    border: 1px solid var(--subdl-border);
+    border-radius: var(--subdl-radius);
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
 }
 
@@ -182,23 +197,24 @@ button.subdl-select-lang {
     align-items: center;
     gap: 8px;
     padding: 6px 8px;
-    border-radius: 6px;
+    border-radius: var(--subdl-radius);
     font-size: 0.9rem;
-    color: #f1f5f9;
+    color: var(--subdl-text);
     cursor: pointer;
     user-select: none;
 }
 
 .subdl-lang-option:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: var(--subdl-hover);
 }
 
-.subdl-lang-option input {
+.subdl-lang-option input, .subdl-sync-filter input {
+    accent-color: var(--subdl-accent);
     cursor: pointer;
 }
 
 .subdl-lang-all {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--subdl-border);
     margin-bottom: 4px;
     padding-bottom: 8px;
 }
@@ -206,26 +222,26 @@ button.subdl-select-lang {
 .subdl-search-input {
     flex: 1;
     min-width: 180px;
-    background: #1e293b;
-    color: #f1f5f9;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: var(--subdl-bg-input);
+    color: var(--subdl-text);
+    border: 1px solid transparent;
     padding: 8px 14px;
-    border-radius: 8px;
+    border-radius: var(--subdl-radius);
     font-size: 0.9rem;
     outline: none;
     transition: border-color 0.15s;
 }
 
 .subdl-search-input:focus {
-    border-color: #00a4dc;
+    border-color: var(--subdl-accent);
 }
 
 .subdl-search-btn {
-    background: #00a4dc;
+    background: var(--subdl-accent);
     color: #fff;
     border: none;
     padding: 8px 16px;
-    border-radius: 8px;
+    border-radius: var(--subdl-radius);
     font-size: 0.9rem;
     font-weight: 500;
     cursor: pointer;
@@ -236,7 +252,7 @@ button.subdl-select-lang {
 }
 
 .subdl-search-btn:hover {
-    background: #008ec0;
+    background: var(--subdl-accent-hover);
 }
 
 .subdl-sync-filter {
@@ -244,7 +260,7 @@ button.subdl-select-lang {
     align-items: center;
     gap: 6px;
     font-size: 0.85rem;
-    color: #cbd5e1;
+    color: var(--subdl-text-dim);
     cursor: pointer;
     user-select: none;
     margin-left: auto;
@@ -270,15 +286,15 @@ button.subdl-select-lang {
 }
 
 .subdl-results-container::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.25);
     border-radius: 3px;
 }
 
 /* Result Row */
 .subdl-result-card {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--subdl-border);
+    border-radius: var(--subdl-radius);
     padding: 12px 16px;
     display: flex;
     align-items: center;
@@ -288,18 +304,18 @@ button.subdl-select-lang {
 }
 
 .subdl-result-card:hover {
-    background: rgba(255, 255, 255, 0.06);
-    border-color: rgba(255, 255, 255, 0.15);
+    background: var(--subdl-hover);
+    border-color: rgba(255, 255, 255, 0.2);
 }
 
 .subdl-result-card.is-hash-match {
-    border-color: rgba(16, 185, 129, 0.4);
-    background: rgba(16, 185, 129, 0.04);
+    border-color: rgba(82, 181, 75, 0.5);
+    background: rgba(82, 181, 75, 0.06);
 }
 
 .subdl-result-card.is-release-match {
-    border-color: rgba(2, 132, 199, 0.4);
-    background: rgba(2, 132, 199, 0.04);
+    border-color: rgba(0, 164, 220, 0.5);
+    background: rgba(0, 164, 220, 0.06);
 }
 
 .subdl-result-info {
@@ -313,7 +329,7 @@ button.subdl-select-lang {
 .subdl-release-name {
     font-size: 0.95rem;
     font-weight: 500;
-    color: #f8fafc;
+    color: var(--subdl-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -335,10 +351,9 @@ button.subdl-select-lang {
 }
 
 .subdl-tag.hash-match {
-    background: #10b981;
-    color: #064e3b;
+    background: var(--subdl-green);
+    color: #fff;
     font-weight: 700;
-    animation: subdlPulse 2s infinite;
 }
 
 @keyframes subdlPulse {
@@ -347,41 +362,42 @@ button.subdl-select-lang {
 }
 
 .subdl-tag.release-match {
-    background: #0284c7;
-    color: #e0f2fe;
+    background: var(--subdl-accent);
+    color: #fff;
 }
 
 .subdl-tag.provider-os {
-    background: #0d9488;
-    color: #ccfbf1;
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--subdl-text);
 }
 
 .subdl-tag.provider-subdl {
-    background: #7c3aed;
-    color: #ede9fe;
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--subdl-text);
 }
 
 .subdl-tag.provider-jf {
-    background: #2563eb;
-    color: #dbeafe;
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--subdl-text);
 }
 
 .subdl-tag.lang {
-    background: rgba(255, 255, 255, 0.12);
-    color: #cbd5e1;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--subdl-text-dim);
 }
 
 .subdl-tag.extra {
-    background: rgba(255, 255, 255, 0.06);
-    color: #94a3b8;
+    background: transparent;
+    border: 1px solid var(--subdl-border);
+    color: var(--subdl-text-faint);
 }
 
 .subdl-download-btn {
-    background: #10b981;
+    background: var(--subdl-accent);
     color: #fff;
     border: none;
     padding: 8px 16px;
-    border-radius: 8px;
+    border-radius: var(--subdl-radius);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
@@ -393,25 +409,25 @@ button.subdl-select-lang {
 }
 
 .subdl-download-btn:hover {
-    background: #059669;
-    transform: translateY(-1px);
+    background: var(--subdl-accent-hover);
 }
 
 .subdl-download-btn:disabled {
-    background: #475569;
+    background: rgba(255, 255, 255, 0.12);
+    color: var(--subdl-text-faint);
     cursor: not-allowed;
     transform: none;
 }
 
 .subdl-download-btn.applied {
-    background: #0284c7;
+    background: var(--subdl-green);
 }
 
 /* Spinner & Empty State */
 .subdl-empty-state, .subdl-loading-state {
     padding: 40px 20px;
     text-align: center;
-    color: #94a3b8;
+    color: var(--subdl-text-dim);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -421,8 +437,8 @@ button.subdl-select-lang {
 .subdl-spinner {
     width: 32px;
     height: 32px;
-    border: 3px solid rgba(255, 255, 255, 0.1);
-    border-top-color: #00a4dc;
+    border: 3px solid rgba(255, 255, 255, 0.12);
+    border-top-color: var(--subdl-accent);
     border-radius: 50%;
     animation: subdlSpin 0.8s linear infinite;
 }
@@ -437,11 +453,11 @@ button.subdl-select-lang {
     bottom: 80px;
     left: 50%;
     transform: translateX(-50%) translateY(20px);
-    background: #1e293b;
-    border: 1px solid #10b981;
-    color: #f1f5f9;
+    background: var(--subdl-bg-raised);
+    border: 1px solid var(--subdl-accent);
+    color: var(--subdl-text);
     padding: 12px 24px;
-    border-radius: 30px;
+    border-radius: var(--subdl-radius);
     font-size: 0.95rem;
     font-weight: 500;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
@@ -465,15 +481,15 @@ button.subdl-select-lang {
     align-items: flex-start;
     gap: 10px;
     padding: 10px 14px;
-    border-radius: 10px;
-    background: rgba(245, 158, 11, 0.12);
-    border: 1px solid rgba(245, 158, 11, 0.4);
-    color: #fde68a;
+    border-radius: var(--subdl-radius);
+    background: rgba(245, 166, 35, 0.12);
+    border: 1px solid rgba(245, 166, 35, 0.4);
+    color: var(--subdl-text);
     font-size: 0.85rem;
     line-height: 1.4;
 }
 
 .subdl-error-banner .material-icons {
-    color: #f59e0b;
+    color: var(--subdl-warn);
     font-size: 20px;
 }

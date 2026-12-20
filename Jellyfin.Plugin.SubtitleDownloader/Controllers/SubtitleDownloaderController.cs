@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net.Mime;
 using System.Reflection;
 using System.Threading;
@@ -33,6 +34,7 @@ public class SubtitleDownloaderController : ControllerBase
     private const string SubtitleManagementPolicy = "SubtitleManagement";
 
     private readonly SubtitleAggregatorService _aggregatorService;
+    private readonly SeasonDownloadService _seasonDownloads;
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
     private readonly IAuthorizationService _authorizationService;
@@ -41,6 +43,7 @@ public class SubtitleDownloaderController : ControllerBase
 
     public SubtitleDownloaderController(
         SubtitleAggregatorService aggregatorService,
+        SeasonDownloadService seasonDownloads,
         ILibraryManager libraryManager,
         IUserManager userManager,
         IAuthorizationService authorizationService,
@@ -48,6 +51,7 @@ public class SubtitleDownloaderController : ControllerBase
         ILogger<SubtitleDownloaderController> logger)
     {
         _aggregatorService = aggregatorService;
+        _seasonDownloads = seasonDownloads;
         _libraryManager = libraryManager;
         _userManager = userManager;
         _authorizationService = authorizationService;
@@ -178,10 +182,12 @@ public class SubtitleDownloaderController : ControllerBase
     /// <summary>
     /// True if the signed-in user may see the item (library access, parental rating).
     /// </summary>
+    private bool TryGetUserId(out Guid userId)
+        => Guid.TryParse(User.FindFirst(UserIdClaim)?.Value, out userId);
+
     private bool CanAccess(BaseItem item)
     {
-        var claim = User.FindFirst(UserIdClaim)?.Value;
-        if (!Guid.TryParse(claim, out var userId))
+        if (!TryGetUserId(out var userId))
         {
             return false;
         }
@@ -224,57 +230,12 @@ public class SubtitleDownloaderController : ControllerBase
             return NotFound($"Item with ID {itemId} not found.");
         }
 
-        string cleanTitle = !string.IsNullOrWhiteSpace(query)
-            ? query.Trim()
-            : item.Name;
-
-        string? mediaPath = item.Path;
-        string? movieHash = null;
-        string? releaseName = null;
-
-        if (!string.IsNullOrEmpty(mediaPath) && System.IO.File.Exists(mediaPath))
-        {
-            movieHash = MovieHashCalculator.ComputeHash(mediaPath);
-            releaseName = Path.GetFileNameWithoutExtension(mediaPath);
-        }
-
-        bool isSeries = item is Episode;
-        string? seriesName = null;
-        int? seasonNumber = season;
-        int? episodeNumber = episode;
-
-        if (item is Episode ep)
-        {
-            isSeries = true;
-            seriesName = ep.SeriesName;
-            seasonNumber ??= ep.ParentIndexNumber;
-            episodeNumber ??= ep.IndexNumber;
-            if (string.IsNullOrWhiteSpace(query) && !string.IsNullOrWhiteSpace(ep.SeriesName))
-            {
-                cleanTitle = ep.SeriesName;
-            }
-        }
-
-        item.ProviderIds.TryGetValue("Imdb", out string? imdbId);
-        item.ProviderIds.TryGetValue("Tmdb", out string? tmdbId);
-
-        var searchQuery = new SubtitleSearchQuery
-        {
-            ItemId = itemId,
-            MediaFilePath = mediaPath,
-            MovieHash = movieHash,
-            CleanTitle = cleanTitle,
-            OriginalTitle = item.OriginalTitle,
-            ProductionYear = year ?? item.ProductionYear,
-            IsSeries = isSeries,
-            SeriesName = seriesName,
-            SeasonNumber = seasonNumber,
-            EpisodeNumber = episodeNumber,
-            ImdbId = imdbId,
-            TmdbId = tmdbId,
-            Language = NormalizeLanguageParameter(language),
-            ReleaseName = releaseName
-        };
+        var searchQuery = SearchQueryBuilder.Build(item, query, NormalizeLanguageParameter(language), season, episode, year);
+        string? seriesName = searchQuery.SeriesName;
+        int? seasonNumber = searchQuery.SeasonNumber;
+        int? episodeNumber = searchQuery.EpisodeNumber;
+        string? releaseName = searchQuery.ReleaseName;
+        string? movieHash = searchQuery.MovieHash;
 
         var results = await _aggregatorService.SearchAllAsync(searchQuery, cancellationToken).ConfigureAwait(false);
 
@@ -341,5 +302,67 @@ public class SubtitleDownloaderController : ControllerBase
             _logger.LogError(ex, "Failed to download subtitle {Id}", request.SubtitleId);
             return StatusCode(500, new { success = false, message = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// Starts downloading subtitles for every episode of the season the given episode belongs to.
+    /// </summary>
+    [HttpPost("SeasonDownload")]
+    [Authorize]
+    public async Task<ActionResult<SeasonJobStatus>> StartSeasonDownload([FromBody] SeasonDownloadRequest request)
+    {
+        if (request == null || !TryGetUserId(out var userId))
+        {
+            return BadRequest("Invalid request.");
+        }
+
+        if (_libraryManager.GetItemById(request.ItemId) is not Episode episode || !CanAccess(episode))
+        {
+            return NotFound($"Episode with ID {request.ItemId} not found.");
+        }
+
+        if (!await CanDownloadAsync().ConfigureAwait(false))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, "You don't have permission to download subtitles.");
+        }
+
+        var language = LanguageCodes.ParseList(request.Language).FirstOrDefault();
+        if (string.IsNullOrEmpty(language))
+        {
+            return BadRequest("Choose one language.");
+        }
+
+        return Ok(_seasonDownloads.Start(userId, episode, language, request.NoSdh, request.NoForced));
+    }
+
+    /// <summary>
+    /// Gets the progress of a whole-season download.
+    /// </summary>
+    [HttpGet("SeasonDownload/{jobId}")]
+    [Authorize]
+    public ActionResult<SeasonJobStatus> GetSeasonDownload([FromRoute] Guid jobId)
+    {
+        if (!TryGetUserId(out var userId))
+        {
+            return NotFound();
+        }
+
+        var status = _seasonDownloads.Get(jobId, userId);
+        return status == null ? NotFound() : Ok(status);
+    }
+
+    /// <summary>
+    /// Stops a whole-season download after the current episode.
+    /// </summary>
+    [HttpPost("SeasonDownload/{jobId}/Cancel")]
+    [Authorize]
+    public ActionResult CancelSeasonDownload([FromRoute] Guid jobId)
+    {
+        if (!TryGetUserId(out var userId) || !_seasonDownloads.Cancel(jobId, userId))
+        {
+            return NotFound();
+        }
+
+        return NoContent();
     }
 }

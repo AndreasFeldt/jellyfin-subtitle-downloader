@@ -449,6 +449,8 @@
 }
 
 .subdl-count {
+    flex: none;
+    white-space: nowrap;
     font-size: 0.78rem;
     font-weight: 500;
     letter-spacing: 0.02em;
@@ -496,6 +498,12 @@
     color: var(--subdl-accent-text);
     background: var(--subdl-accent-soft);
     border-color: rgba(0, 164, 220, 0.45);
+}
+
+.subdl-chip[data-filter^="provider:"][aria-pressed="true"] {
+    color: var(--subdl-text-2);
+    background: transparent;
+    border-color: var(--subdl-line-strong);
 }
 
 .subdl-chip[data-filter^="provider:"][aria-pressed="false"] {

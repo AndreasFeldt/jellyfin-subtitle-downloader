@@ -99,7 +99,8 @@ public class ScriptInjectionStartupFilter : IStartupFilter
 
             if (!alreadyInjected && bodyClose >= 0)
             {
-                var scriptTag = "\n<script plugin=\"SubtitleDownloader\" src=\"../SubtitleDownloader/ClientScript\" defer></script>\n";
+                var version = typeof(ScriptInjectionStartupFilter).Assembly.GetName().Version?.ToString() ?? "0";
+                var scriptTag = $"\n<script plugin=\"SubtitleDownloader\" src=\"../SubtitleDownloader/ClientScript?v={version}\" defer></script>\n";
                 html = html.Substring(0, bodyClose) + scriptTag + html.Substring(bodyClose);
 
                 if (System.Threading.Interlocked.Exchange(ref _loggedOnce, 1) == 0)

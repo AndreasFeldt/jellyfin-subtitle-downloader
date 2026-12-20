@@ -71,6 +71,8 @@ public class SubtitleDownloaderController : ControllerBase
 
         using var reader = new StreamReader(stream);
         string content = reader.ReadToEnd();
+        // Always revalidate so a plugin update reaches the browser without a hard refresh
+        Response.Headers.CacheControl = "no-cache";
         return Content(content, "application/javascript; charset=utf-8");
     }
 
@@ -90,6 +92,8 @@ public class SubtitleDownloaderController : ControllerBase
 
         using var reader = new StreamReader(stream);
         string content = reader.ReadToEnd();
+        // Always revalidate so a plugin update reaches the browser without a hard refresh
+        Response.Headers.CacheControl = "no-cache";
         return Content(content, "text/css; charset=utf-8");
     }
 

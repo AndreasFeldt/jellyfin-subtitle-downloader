@@ -15,10 +15,10 @@
     // =========================================================
     const I18N = {
         en: {
+            chipBest: 'Best matches', chipNoSdh: 'No SDH', chipNoSdhTip: 'Hide subtitles for the deaf and hard of hearing', chipNoForced: 'No forced', chipNoForcedTip: 'Hide forced (foreign parts only) subtitles', providerTip: 'Show results from {name}', noFilterMatch: 'Nothing matches the filters', noFilterMatchText: 'Change or clear the filters to see all results.', clearFilters: 'Clear filters',
             allLanguages: 'All languages', osdButton: 'Search & download subtitles', activeVideo: 'Active video',
             nothingPlaying: 'Nothing is playing', nothingPlayingText: 'Could not detect the current media item.',
             searching: 'Searching…', searchFailed: 'Search failed',
-            noExact: 'No exact matches', noExactText: 'Turn off "{best}" to see all results.',
             noSubs: 'No subtitles found', noSubsText: 'Try other languages or adjust the title.',
             noPermission: 'You can search, but downloading requires permission to manage subtitles. Ask an administrator.',
             count1: '{n} subtitle', countN: '{n} subtitles', countFiltered: '{n} of {m} subtitles',
@@ -33,10 +33,10 @@
             sdhTip: 'For the deaf and hard of hearing', forced: 'Forced', forcedTip: 'Forced (foreign parts only)'
         },
         sv: {
+            chipBest: 'Bästa träffar', chipNoSdh: 'Utan SDH', chipNoSdhTip: 'Dölj undertexter för döva och hörselskadade', chipNoForced: 'Utan tvingade', chipNoForcedTip: 'Dölj tvingade undertexter (bara främmande språk)', providerTip: 'Visa resultat från {name}', noFilterMatch: 'Inget matchar filtren', noFilterMatchText: 'Ändra eller rensa filtren för att se alla resultat.', clearFilters: 'Rensa filter',
             allLanguages: 'Alla språk', osdButton: 'Sök och ladda ner undertexter', activeVideo: 'Aktuell video',
             nothingPlaying: 'Inget spelas', nothingPlayingText: 'Kunde inte hitta det som spelas just nu.',
             searching: 'Söker…', searchFailed: 'Sökningen misslyckades',
-            noExact: 'Inga exakta träffar', noExactText: 'Stäng av "{best}" för att se alla resultat.',
             noSubs: 'Inga undertexter hittades', noSubsText: 'Prova andra språk eller ändra titeln.',
             noPermission: 'Du kan söka, men nedladdning kräver behörighet att hantera undertexter. Fråga en administratör.',
             count1: '{n} undertext', countN: '{n} undertexter', countFiltered: '{n} av {m} undertexter',
@@ -51,10 +51,10 @@
             sdhTip: 'För döva och hörselskadade', forced: 'Tvingad', forcedTip: 'Tvingad (bara främmande språk)'
         },
         da: {
+            chipBest: 'Bedste match', chipNoSdh: 'Uden SDH', chipNoSdhTip: 'Skjul undertekster for døve og hørehæmmede', chipNoForced: 'Uden tvungne', chipNoForcedTip: 'Skjul tvungne undertekster (kun fremmedsprog)', providerTip: 'Vis resultater fra {name}', noFilterMatch: 'Intet matcher filtrene', noFilterMatchText: 'Ret eller ryd filtrene for at se alle resultater.', clearFilters: 'Ryd filtre',
             allLanguages: 'Alle sprog', osdButton: 'Søg og download undertekster', activeVideo: 'Aktiv video',
             nothingPlaying: 'Intet afspilles', nothingPlayingText: 'Kunne ikke finde det, der afspilles.',
             searching: 'Søger…', searchFailed: 'Søgningen mislykkedes',
-            noExact: 'Ingen præcise match', noExactText: 'Slå "{best}" fra for at se alle resultater.',
             noSubs: 'Ingen undertekster fundet', noSubsText: 'Prøv andre sprog eller ret titlen.',
             noPermission: 'Du kan søge, men download kræver tilladelse til at administrere undertekster. Spørg en administrator.',
             count1: '{n} undertekst', countN: '{n} undertekster', countFiltered: '{n} af {m} undertekster',
@@ -69,10 +69,10 @@
             sdhTip: 'For døve og hørehæmmede', forced: 'Tvungen', forcedTip: 'Tvungen (kun fremmedsprog)'
         },
         no: {
+            chipBest: 'Beste treff', chipNoSdh: 'Uten SDH', chipNoSdhTip: 'Skjul undertekster for døve og hørselshemmede', chipNoForced: 'Uten tvungne', chipNoForcedTip: 'Skjul tvungne undertekster (kun fremmedspråk)', providerTip: 'Vis resultater fra {name}', noFilterMatch: 'Ingenting samsvarer med filtrene', noFilterMatchText: 'Endre eller fjern filtrene for å se alle resultater.', clearFilters: 'Fjern filtre',
             allLanguages: 'Alle språk', osdButton: 'Søk og last ned undertekster', activeVideo: 'Aktiv video',
             nothingPlaying: 'Ingenting spilles', nothingPlayingText: 'Fant ikke det som spilles nå.',
             searching: 'Søker…', searchFailed: 'Søket mislyktes',
-            noExact: 'Ingen eksakte treff', noExactText: 'Slå av "{best}" for å se alle resultater.',
             noSubs: 'Fant ingen undertekster', noSubsText: 'Prøv andre språk eller endre tittelen.',
             noPermission: 'Du kan søke, men nedlasting krever tillatelse til å administrere undertekster. Spør en administrator.',
             count1: '{n} undertekst', countN: '{n} undertekster', countFiltered: '{n} av {m} undertekster',
@@ -87,10 +87,10 @@
             sdhTip: 'For døve og hørselshemmede', forced: 'Tvunget', forcedTip: 'Tvunget (kun fremmedspråk)'
         },
         de: {
+            chipBest: 'Beste Treffer', chipNoSdh: 'Ohne SDH', chipNoSdhTip: 'Untertitel für Gehörlose und Hörgeschädigte ausblenden', chipNoForced: 'Ohne erzwungene', chipNoForcedTip: 'Erzwungene Untertitel (nur fremdsprachige Stellen) ausblenden', providerTip: 'Ergebnisse von {name} anzeigen', noFilterMatch: 'Nichts passt zu den Filtern', noFilterMatchText: 'Ändere oder entferne die Filter, um alle Ergebnisse zu sehen.', clearFilters: 'Filter zurücksetzen',
             allLanguages: 'Alle Sprachen', osdButton: 'Untertitel suchen und herunterladen', activeVideo: 'Aktuelles Video',
             nothingPlaying: 'Es wird nichts abgespielt', nothingPlayingText: 'Das aktuelle Medium wurde nicht erkannt.',
             searching: 'Suche…', searchFailed: 'Suche fehlgeschlagen',
-            noExact: 'Keine exakten Treffer', noExactText: 'Schalte "{best}" aus, um alle Ergebnisse zu sehen.',
             noSubs: 'Keine Untertitel gefunden', noSubsText: 'Versuche andere Sprachen oder passe den Titel an.',
             noPermission: 'Du kannst suchen, aber zum Herunterladen brauchst du die Berechtigung zur Untertitelverwaltung. Frag einen Administrator.',
             count1: '{n} Untertitel', countN: '{n} Untertitel', countFiltered: '{n} von {m} Untertiteln',
@@ -105,10 +105,10 @@
             sdhTip: 'Für Gehörlose und Hörgeschädigte', forced: 'Erzwungen', forcedTip: 'Erzwungen (nur fremdsprachige Stellen)'
         },
         fi: {
+            chipBest: 'Parhaat osumat', chipNoSdh: 'Ei SDH', chipNoSdhTip: 'Piilota kuuroille ja huonokuuloisille tarkoitetut tekstitykset', chipNoForced: 'Ei pakotettuja', chipNoForcedTip: 'Piilota pakotetut tekstitykset (vain vieraskieliset kohdat)', providerTip: 'Näytä tulokset lähteestä {name}', noFilterMatch: 'Mikään ei vastaa suodattimia', noFilterMatchText: 'Muuta tai tyhjennä suodattimet nähdäksesi kaikki tulokset.', clearFilters: 'Tyhjennä suodattimet',
             allLanguages: 'Kaikki kielet', osdButton: 'Hae ja lataa tekstityksiä', activeVideo: 'Toistettava video',
             nothingPlaying: 'Mitään ei toisteta', nothingPlayingText: 'Toistettavaa kohdetta ei tunnistettu.',
             searching: 'Haetaan…', searchFailed: 'Haku epäonnistui',
-            noExact: 'Ei tarkkoja osumia', noExactText: 'Poista "{best}" käytöstä nähdäksesi kaikki tulokset.',
             noSubs: 'Tekstityksiä ei löytynyt', noSubsText: 'Kokeile muita kieliä tai muokkaa nimeä.',
             noPermission: 'Voit hakea, mutta lataaminen vaatii oikeuden hallita tekstityksiä. Kysy ylläpitäjältä.',
             count1: '{n} tekstitys', countN: '{n} tekstitystä', countFiltered: '{n}/{m} tekstitystä',
@@ -175,6 +175,88 @@
     let selectedLanguages = null; // array of codes; empty array = all languages
 
     const LANG_STORAGE_KEY = 'subdl_preferred_langs';
+    const FILTER_STORAGE_KEY = 'subdl_filters';
+
+    // best: only hash/release matches; noSdh / noForced: hide those; hiddenProviders: provider names to hide
+    let filters = loadFilters();
+
+    function loadFilters() {
+        const defaults = { best: false, noSdh: false, noForced: false, hiddenProviders: [] };
+        try {
+            const saved = JSON.parse(localStorage.getItem(FILTER_STORAGE_KEY) || 'null');
+            if (saved && typeof saved === 'object') {
+                return {
+                    best: !!saved.best,
+                    noSdh: !!saved.noSdh,
+                    noForced: !!saved.noForced,
+                    hiddenProviders: Array.isArray(saved.hiddenProviders) ? saved.hiddenProviders.map(String) : []
+                };
+            }
+        } catch (e) {}
+        return defaults;
+    }
+
+    function saveFilters() {
+        try {
+            localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(filters));
+        } catch (e) {}
+    }
+
+    function filtersActive() {
+        return filters.best || filters.noSdh || filters.noForced || filters.hiddenProviders.length > 0;
+    }
+
+    function applyFilters(results) {
+        return results.filter(r =>
+            (!filters.best || r.IsHashMatch || r.IsReleaseMatch) &&
+            (!filters.noSdh || !r.HearingImpaired) &&
+            (!filters.noForced || !r.Forced) &&
+            !filters.hiddenProviders.includes(String(r.Provider || '')));
+    }
+
+    function renderFilterChips(results) {
+        const box = document.getElementById('subdlChips');
+        if (!box) return;
+        const providers = [...new Set((results || []).map(r => String(r.Provider || '')).filter(Boolean))];
+        const chip = (key, label, tip, pressed, extra = '') => `
+            <button type="button" class="subdl-chip" data-filter="${escapeHtml(key)}" aria-pressed="${pressed}" title="${escapeHtml(tip)}">
+                ${extra}<span>${escapeHtml(label)}</span>
+            </button>`;
+        let html =
+            chip('best', t('chipBest'), t('bestMatchesTip'), filters.best) +
+            chip('noSdh', t('chipNoSdh'), t('chipNoSdhTip'), filters.noSdh) +
+            chip('noForced', t('chipNoForced'), t('chipNoForcedTip'), filters.noForced);
+        // Provider chips only help when results come from more than one source
+        if (providers.length > 1) {
+            html += '<span class="subdl-chip-sep" aria-hidden="true"></span>' + providers.map(name => {
+                let cls = 'provider-os';
+                if (name.toLowerCase().includes('subdl')) cls = 'provider-subdl';
+                else if (name.toLowerCase().includes('jellyfin')) cls = 'provider-jf';
+                return chip(`provider:${name}`, name, t('providerTip', { name }), !filters.hiddenProviders.includes(name),
+                    `<span class="subdl-provider-dot ${cls}"></span>`);
+            }).join('');
+        }
+        box.innerHTML = html;
+    }
+
+    function onChipClick(e) {
+        const btn = e.target.closest && e.target.closest('[data-filter]');
+        if (!btn) return;
+        e.stopPropagation();
+        const key = btn.getAttribute('data-filter');
+        if (key === 'clear') {
+            filters = { best: false, noSdh: false, noForced: false, hiddenProviders: [] };
+        } else if (key.startsWith('provider:')) {
+            const name = key.slice('provider:'.length);
+            filters.hiddenProviders = filters.hiddenProviders.includes(name)
+                ? filters.hiddenProviders.filter(p => p !== name)
+                : [...filters.hiddenProviders, name];
+        } else if (key in filters) {
+            filters[key] = !filters[key];
+        }
+        saveFilters();
+        renderResults(cachedSearchResults);
+    }
 
     async function loadLanguages() {
         if (languagesLoaded || !window.ApiClient) return;
@@ -588,34 +670,38 @@
         if (!menu) return;
 
         const allChecked = selectedLanguages.length === 0;
-        menu.innerHTML = `
-            <label class="subdl-lang-option subdl-lang-all">
-                <input type="checkbox" data-code="all" ${allChecked ? 'checked' : ''} />
-                <span>${escapeHtml(t('allLanguages'))}</span>
-            </label>
-            ${SUPPORTED_LANGUAGES.map(l => `
-                <label class="subdl-lang-option">
-                    <input type="checkbox" data-code="${escapeHtml(l.code)}" ${selectedLanguages.includes(l.code) ? 'checked' : ''} />
-                    <span>${escapeHtml(l.name)}</span>
-                </label>
-            `).join('')}
-        `;
+        // Plain buttons, not <label>/<input>: other scripts on the player page can swallow
+        // the browser's default checkbox click, buttons with our own handler always work
+        const option = (code, name, checked, extraClass = '') => `
+            <button type="button" class="subdl-lang-option${extraClass}" role="menuitemcheckbox" aria-checked="${checked}" data-code="${escapeHtml(code)}">
+                <span class="subdl-check" aria-hidden="true"></span>
+                <span>${escapeHtml(name)}</span>
+            </button>`;
+        menu.innerHTML = option('all', t('allLanguages'), allChecked, ' subdl-lang-all') +
+            SUPPORTED_LANGUAGES.map(l => option(l.code, l.name, selectedLanguages.includes(l.code))).join('');
+    }
 
-        menu.querySelectorAll('.subdl-lang-option').forEach(label => {
-            const cb = label.querySelector('input[type="checkbox"]');
-            bindToggle(label, cb, () => {
-                const code = cb.getAttribute('data-code');
-                if (code === 'all') {
-                    selectedLanguages = [];
-                } else if (cb.checked) {
-                    if (!selectedLanguages.includes(code)) selectedLanguages.push(code);
-                } else {
-                    selectedLanguages = selectedLanguages.filter(c => c !== code);
-                }
-                saveLanguages();
-                renderLanguageMenu();
-            });
-        });
+    function onLanguageOptionClick(e) {
+        e.stopPropagation();
+        const btn = e.target.closest && e.target.closest('.subdl-lang-option');
+        if (!btn) return;
+        const code = btn.getAttribute('data-code');
+        if (code === 'all') {
+            selectedLanguages = [];
+        } else if (selectedLanguages.includes(code)) {
+            selectedLanguages = selectedLanguages.filter(c => c !== code);
+        } else {
+            selectedLanguages.push(code);
+        }
+        saveLanguages();
+        renderLanguageMenu();
+        // Keep keyboard focus on the same option after re-rendering
+        focusLanguageOption(code);
+    }
+
+    function focusLanguageOption(code) {
+        const el = document.querySelector(`#subdlLangMenu .subdl-lang-option[data-code="${CSS.escape(code)}"]`);
+        if (el) el.focus({ preventScroll: true });
     }
 
     function isLanguageMenuOpen() {
@@ -710,7 +796,6 @@
 
         const resultsEl = document.getElementById('subdlResults');
         const queryEl = document.getElementById('subdlQueryInput');
-        const syncOnlyEl = document.getElementById('subdlSyncOnly');
 
         const lang = (selectedLanguages && selectedLanguages.length > 0) ? selectedLanguages.join(',') : 'all';
         const query = queryEl.value.trim();
@@ -733,7 +818,7 @@
 
             cachedSearchResults = response.results || [];
             cachedSearchErrors = Array.isArray(response.errors) ? response.errors : [];
-            renderResults(cachedSearchResults, syncOnlyEl.checked);
+            renderResults(cachedSearchResults);
         } catch (ex) {
             resultsEl.innerHTML = stateHtml('cloud_off', t('searchFailed'), ex?.message || String(ex), true);
             setCount('');
@@ -749,17 +834,15 @@
         }
     })();
 
-    function renderResults(results, syncOnly) {
+    function renderResults(results) {
         const container = document.getElementById('subdlResults');
         results = results || [];
 
-        let filtered = results;
-        if (syncOnly) {
-            filtered = results.filter(r => r.IsHashMatch || r.IsReleaseMatch);
-        }
+        const filtered = applyFilters(results);
+        renderFilterChips(results);
 
         setCount(results.length === 0 ? '' :
-            syncOnly ? t('countFiltered', { n: filtered.length, m: results.length }) :
+            filtersActive() ? t('countFiltered', { n: filtered.length, m: results.length }) :
             t(results.length === 1 ? 'count1' : 'countN', { n: results.length }));
 
         // Provider problems (bad API key, rate limit, quota ...) are shown instead of a silent empty list
@@ -771,8 +854,9 @@
         ` : '';
 
         if (filtered.length === 0) {
-            container.innerHTML = errorBanner + (syncOnly && results.length > 0
-                ? stateHtml('filter_alt_off', t('noExact'), t('noExactText', { best: t('bestMatches') }))
+            container.innerHTML = errorBanner + (results.length > 0
+                ? stateHtml('filter_alt_off', t('noFilterMatch'), t('noFilterMatchText')) +
+                    `<div class="subdl-state-action"><button type="button" class="subdl-chip" data-filter="clear">${escapeHtml(t('clearFilters'))}</button></div>`
                 : stateHtml('subtitles_off', t('noSubs'), t('noSubsText')));
             return;
         }
@@ -1034,11 +1118,7 @@
                     </div>
                     <div class="subdl-filter-row">
                         <span id="subdlCount" class="subdl-count" aria-live="polite"></span>
-                        <label class="subdl-sync-filter" title="${escapeHtml(t('bestMatchesTip'))}">
-                            <input type="checkbox" id="subdlSyncOnly" />
-                            <span class="subdl-switch" aria-hidden="true"></span>
-                            <span>${escapeHtml(t('bestMatches'))}</span>
-                        </label>
+                        <div id="subdlChips" class="subdl-chips" role="group"></div>
                     </div>
                 </div>
 
@@ -1059,35 +1139,16 @@
                 openLanguageMenu();
             }
         };
-        backdrop.querySelector('#subdlLangMenu').onclick = (e) => e.stopPropagation();
+        backdrop.querySelector('#subdlLangMenu').onclick = onLanguageOptionClick;
         // Clicking anywhere else in the modal closes the language menu
         backdrop.querySelector('.subdl-modal').addEventListener('click', () => closeLanguageMenu());
 
         // Scrolling the results must not change the player volume
         backdrop.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
-        bindToggle(backdrop.querySelector('.subdl-sync-filter'), backdrop.querySelector('#subdlSyncOnly'), (checked) => {
-            renderResults(cachedSearchResults, checked);
-        });
+        backdrop.querySelector('#subdlChips').addEventListener('click', onChipClick);
+        backdrop.querySelector('#subdlResults').addEventListener('click', onChipClick);
 
         document.body.appendChild(backdrop);
-    }
-
-    // Toggle a checkbox from its label ourselves. Other scripts on the player page (the OSD,
-    // Jellyfin Enhanced ...) can cancel the browser's default label/checkbox click, which
-    // silently left the box unchanged.
-    function bindToggle(label, input, onToggle) {
-        if (!label || !input) return;
-        label.addEventListener('click', (e) => {
-            // A click on the checkbox itself (mouse or Space) has already flipped it before this runs
-            const next = e.target === input ? input.checked : !input.checked;
-            e.preventDefault();
-            e.stopPropagation();
-            // preventDefault restores the old state after dispatch, so set ours afterwards
-            setTimeout(() => {
-                input.checked = next;
-                onToggle(next);
-            }, 0);
-        });
     }
 
     function escapeHtml(str) {

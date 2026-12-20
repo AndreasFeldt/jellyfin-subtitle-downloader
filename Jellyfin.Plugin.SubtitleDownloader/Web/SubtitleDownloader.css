@@ -996,6 +996,14 @@
     display: none;
 }
 
+.subdl-modal.season-only .subdl-search-bar {
+    display: none;
+}
+
+.subdl-modal.season-only .subdl-season {
+    padding-top: 4px;
+}
+
 .subdl-modal.in-season .subdl-filter-row {
     display: none;
 }

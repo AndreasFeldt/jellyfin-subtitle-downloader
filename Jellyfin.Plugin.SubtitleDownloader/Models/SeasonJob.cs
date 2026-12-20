@@ -93,7 +93,7 @@ public class SeasonJobStatus
 /// </summary>
 public class SeasonDownloadRequest
 {
-    /// <summary>Gets or sets any episode of the season.</summary>
+    /// <summary>Gets or sets the season, or any episode of it.</summary>
     public Guid ItemId { get; set; }
 
     /// <summary>Gets or sets the language code.</summary>

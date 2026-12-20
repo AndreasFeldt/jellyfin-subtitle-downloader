@@ -44,13 +44,13 @@ public class SeasonDownloadService
     }
 
     /// <summary>
-    /// Starts a job for the season of <paramref name="episode"/>, or returns the one already running.
+    /// Starts a job for one season of a series, or returns the one already running.
     /// </summary>
-    public SeasonJobStatus Start(Guid userId, Episode episode, string language, bool noSdh, bool noForced)
+    public SeasonJobStatus Start(Guid userId, Guid seriesId, int? seasonNumber, string? seriesName, string language, bool noSdh, bool noForced)
     {
         Cleanup();
 
-        var seasonKey = $"{userId:N}|{episode.SeriesId:N}|{episode.ParentIndexNumber}|{language}";
+        var seasonKey = $"{userId:N}|{seriesId:N}|{seasonNumber}|{language}";
         var running = _jobs.Values.FirstOrDefault(j => j.SeasonKey == seasonKey && j.State == SeasonJobState.Running);
         if (running != null)
         {
@@ -61,8 +61,8 @@ public class SeasonDownloadService
         var episodes = _libraryManager.GetItemList(new InternalItemsQuery(user)
             {
                 IncludeItemTypes = new[] { BaseItemKind.Episode },
-                AncestorIds = new[] { episode.SeriesId },
-                ParentIndexNumber = episode.ParentIndexNumber,
+                AncestorIds = new[] { seriesId },
+                ParentIndexNumber = seasonNumber,
                 IsVirtualItem = false,
                 Recursive = true
             })
@@ -74,8 +74,8 @@ public class SeasonDownloadService
 
         var job = new Job(Guid.NewGuid(), userId, seasonKey)
         {
-            SeriesName = episode.SeriesName,
-            SeasonNumber = episode.ParentIndexNumber,
+            SeriesName = seriesName,
+            SeasonNumber = seasonNumber,
             Language = language,
             NoSdh = noSdh,
             NoForced = noForced

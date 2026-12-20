@@ -2,7 +2,7 @@
   "category": "Subtitles",
   "guid": "b40f9ae3-8758-468c-9514-0d0de741be1d",
   "name": "Subtitle Downloader Plus",
-  "description": "In-player subtitle search and download (OpenSubtitles, SubDL, Jellyfin providers) with multi-language search incl. Nordic languages. Fork of ghahramani/jellyfin-subtitle-downloader.",
+  "description": "Fork of ghahramani/jellyfin-subtitle-downloader",
   "overview": "Search and download subtitles from inside the video player, in several languages at once.",
   "owner": "AndreasFeldt",
   "targetAbi": "12.0",

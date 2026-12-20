@@ -9,6 +9,141 @@
         }
     })();
 
+
+    // =========================================================
+    // Translations: follows the Jellyfin display language (<html lang>), falls back to English
+    // =========================================================
+    const I18N = {
+        en: {
+            allLanguages: 'All languages', osdButton: 'Search & download subtitles', activeVideo: 'Active video',
+            nothingPlaying: 'Nothing is playing', nothingPlayingText: 'Could not detect the current media item.',
+            searching: 'Searching…', searchFailed: 'Search failed',
+            noExact: 'No exact matches', noExactText: 'Turn off "{best}" to see all results.',
+            noSubs: 'No subtitles found', noSubsText: 'Try other languages or adjust the title.',
+            noPermission: 'You can search, but downloading requires permission to manage subtitles. Ask an administrator.',
+            count1: '{n} subtitle', countN: '{n} subtitles', countFiltered: '{n} of {m} subtitles',
+            download: 'Download', downloading: 'Downloading…', downloadFailed: 'Download failed', applied: 'Applied',
+            subtitleDownloaded: 'Subtitle downloaded', retry: 'Retry', subtitleOn: 'Subtitle on: {name}',
+            title: 'Download subtitles', close: 'Close (Esc)', closeAria: 'Close', searchPlaceholder: 'Search by title',
+            subtitleLanguages: 'Subtitle languages', search: 'Search',
+            bestMatches: 'Best matches only', bestMatchesTip: 'Only show subtitles whose file hash or release matches your video',
+            perfectSync: 'Perfect sync', perfectSyncTip: 'File hash matches your video',
+            releaseMatch: 'Release match', releaseMatchTip: 'Same release group and source as your file',
+            sameSource: 'Same source', sameSourceTip: 'Same kind of source as your file (e.g. BluRay or the same streaming service). Timing often fits, but not always.',
+            sdhTip: 'For the deaf and hard of hearing', forced: 'Forced', forcedTip: 'Forced (foreign parts only)'
+        },
+        sv: {
+            allLanguages: 'Alla språk', osdButton: 'Sök och ladda ner undertexter', activeVideo: 'Aktuell video',
+            nothingPlaying: 'Inget spelas', nothingPlayingText: 'Kunde inte hitta det som spelas just nu.',
+            searching: 'Söker…', searchFailed: 'Sökningen misslyckades',
+            noExact: 'Inga exakta träffar', noExactText: 'Stäng av "{best}" för att se alla resultat.',
+            noSubs: 'Inga undertexter hittades', noSubsText: 'Prova andra språk eller ändra titeln.',
+            noPermission: 'Du kan söka, men nedladdning kräver behörighet att hantera undertexter. Fråga en administratör.',
+            count1: '{n} undertext', countN: '{n} undertexter', countFiltered: '{n} av {m} undertexter',
+            download: 'Ladda ner', downloading: 'Laddar ner…', downloadFailed: 'Nedladdningen misslyckades', applied: 'Tillagd',
+            subtitleDownloaded: 'Undertext nedladdad', retry: 'Försök igen', subtitleOn: 'Undertext på: {name}',
+            title: 'Ladda ner undertexter', close: 'Stäng (Esc)', closeAria: 'Stäng', searchPlaceholder: 'Sök på titel',
+            subtitleLanguages: 'Undertextspråk', search: 'Sök',
+            bestMatches: 'Bara bästa träffar', bestMatchesTip: 'Visa bara undertexter vars hash eller release matchar din video',
+            perfectSync: 'Perfekt synk', perfectSyncTip: 'Filens hash matchar din video',
+            releaseMatch: 'Samma release', releaseMatchTip: 'Samma releasegrupp och källa som din fil',
+            sameSource: 'Samma källa', sameSourceTip: 'Samma typ av källa som din fil (t.ex. BluRay eller samma streamingtjänst). Synken passar ofta, men inte alltid.',
+            sdhTip: 'För döva och hörselskadade', forced: 'Tvingad', forcedTip: 'Tvingad (bara främmande språk)'
+        },
+        da: {
+            allLanguages: 'Alle sprog', osdButton: 'Søg og download undertekster', activeVideo: 'Aktiv video',
+            nothingPlaying: 'Intet afspilles', nothingPlayingText: 'Kunne ikke finde det, der afspilles.',
+            searching: 'Søger…', searchFailed: 'Søgningen mislykkedes',
+            noExact: 'Ingen præcise match', noExactText: 'Slå "{best}" fra for at se alle resultater.',
+            noSubs: 'Ingen undertekster fundet', noSubsText: 'Prøv andre sprog eller ret titlen.',
+            noPermission: 'Du kan søge, men download kræver tilladelse til at administrere undertekster. Spørg en administrator.',
+            count1: '{n} undertekst', countN: '{n} undertekster', countFiltered: '{n} af {m} undertekster',
+            download: 'Download', downloading: 'Downloader…', downloadFailed: 'Download mislykkedes', applied: 'Tilføjet',
+            subtitleDownloaded: 'Undertekst downloadet', retry: 'Prøv igen', subtitleOn: 'Undertekst slået til: {name}',
+            title: 'Download undertekster', close: 'Luk (Esc)', closeAria: 'Luk', searchPlaceholder: 'Søg efter titel',
+            subtitleLanguages: 'Undertekstsprog', search: 'Søg',
+            bestMatches: 'Kun bedste match', bestMatchesTip: 'Vis kun undertekster, hvis hash eller release matcher din video',
+            perfectSync: 'Perfekt synk', perfectSyncTip: 'Filens hash matcher din video',
+            releaseMatch: 'Samme release', releaseMatchTip: 'Samme releasegruppe og kilde som din fil',
+            sameSource: 'Samme kilde', sameSourceTip: 'Samme type kilde som din fil (f.eks. BluRay eller samme streamingtjeneste). Timingen passer ofte, men ikke altid.',
+            sdhTip: 'For døve og hørehæmmede', forced: 'Tvungen', forcedTip: 'Tvungen (kun fremmedsprog)'
+        },
+        no: {
+            allLanguages: 'Alle språk', osdButton: 'Søk og last ned undertekster', activeVideo: 'Aktiv video',
+            nothingPlaying: 'Ingenting spilles', nothingPlayingText: 'Fant ikke det som spilles nå.',
+            searching: 'Søker…', searchFailed: 'Søket mislyktes',
+            noExact: 'Ingen eksakte treff', noExactText: 'Slå av "{best}" for å se alle resultater.',
+            noSubs: 'Fant ingen undertekster', noSubsText: 'Prøv andre språk eller endre tittelen.',
+            noPermission: 'Du kan søke, men nedlasting krever tillatelse til å administrere undertekster. Spør en administrator.',
+            count1: '{n} undertekst', countN: '{n} undertekster', countFiltered: '{n} av {m} undertekster',
+            download: 'Last ned', downloading: 'Laster ned…', downloadFailed: 'Nedlastingen mislyktes', applied: 'Lagt til',
+            subtitleDownloaded: 'Undertekst lastet ned', retry: 'Prøv igjen', subtitleOn: 'Undertekst på: {name}',
+            title: 'Last ned undertekster', close: 'Lukk (Esc)', closeAria: 'Lukk', searchPlaceholder: 'Søk etter tittel',
+            subtitleLanguages: 'Undertekstspråk', search: 'Søk',
+            bestMatches: 'Bare beste treff', bestMatchesTip: 'Vis bare undertekster der hash eller release samsvarer med videoen',
+            perfectSync: 'Perfekt synk', perfectSyncTip: 'Filens hash samsvarer med videoen',
+            releaseMatch: 'Samme release', releaseMatchTip: 'Samme releasegruppe og kilde som filen din',
+            sameSource: 'Samme kilde', sameSourceTip: 'Samme type kilde som filen din (f.eks. BluRay eller samme strømmetjeneste). Timingen passer ofte, men ikke alltid.',
+            sdhTip: 'For døve og hørselshemmede', forced: 'Tvunget', forcedTip: 'Tvunget (kun fremmedspråk)'
+        },
+        de: {
+            allLanguages: 'Alle Sprachen', osdButton: 'Untertitel suchen und herunterladen', activeVideo: 'Aktuelles Video',
+            nothingPlaying: 'Es wird nichts abgespielt', nothingPlayingText: 'Das aktuelle Medium wurde nicht erkannt.',
+            searching: 'Suche…', searchFailed: 'Suche fehlgeschlagen',
+            noExact: 'Keine exakten Treffer', noExactText: 'Schalte "{best}" aus, um alle Ergebnisse zu sehen.',
+            noSubs: 'Keine Untertitel gefunden', noSubsText: 'Versuche andere Sprachen oder passe den Titel an.',
+            noPermission: 'Du kannst suchen, aber zum Herunterladen brauchst du die Berechtigung zur Untertitelverwaltung. Frag einen Administrator.',
+            count1: '{n} Untertitel', countN: '{n} Untertitel', countFiltered: '{n} von {m} Untertiteln',
+            download: 'Herunterladen', downloading: 'Lädt…', downloadFailed: 'Download fehlgeschlagen', applied: 'Hinzugefügt',
+            subtitleDownloaded: 'Untertitel heruntergeladen', retry: 'Erneut versuchen', subtitleOn: 'Untertitel an: {name}',
+            title: 'Untertitel herunterladen', close: 'Schließen (Esc)', closeAria: 'Schließen', searchPlaceholder: 'Nach Titel suchen',
+            subtitleLanguages: 'Untertitelsprachen', search: 'Suchen',
+            bestMatches: 'Nur beste Treffer', bestMatchesTip: 'Nur Untertitel zeigen, deren Hash oder Release zu deinem Video passt',
+            perfectSync: 'Perfekt synchron', perfectSyncTip: 'Der Datei-Hash passt zu deinem Video',
+            releaseMatch: 'Gleiches Release', releaseMatchTip: 'Gleiche Release-Gruppe und Quelle wie deine Datei',
+            sameSource: 'Gleiche Quelle', sameSourceTip: 'Gleiche Art von Quelle wie deine Datei (z. B. BluRay oder derselbe Streamingdienst). Das Timing passt oft, aber nicht immer.',
+            sdhTip: 'Für Gehörlose und Hörgeschädigte', forced: 'Erzwungen', forcedTip: 'Erzwungen (nur fremdsprachige Stellen)'
+        },
+        fi: {
+            allLanguages: 'Kaikki kielet', osdButton: 'Hae ja lataa tekstityksiä', activeVideo: 'Toistettava video',
+            nothingPlaying: 'Mitään ei toisteta', nothingPlayingText: 'Toistettavaa kohdetta ei tunnistettu.',
+            searching: 'Haetaan…', searchFailed: 'Haku epäonnistui',
+            noExact: 'Ei tarkkoja osumia', noExactText: 'Poista "{best}" käytöstä nähdäksesi kaikki tulokset.',
+            noSubs: 'Tekstityksiä ei löytynyt', noSubsText: 'Kokeile muita kieliä tai muokkaa nimeä.',
+            noPermission: 'Voit hakea, mutta lataaminen vaatii oikeuden hallita tekstityksiä. Kysy ylläpitäjältä.',
+            count1: '{n} tekstitys', countN: '{n} tekstitystä', countFiltered: '{n}/{m} tekstitystä',
+            download: 'Lataa', downloading: 'Ladataan…', downloadFailed: 'Lataus epäonnistui', applied: 'Lisätty',
+            subtitleDownloaded: 'Tekstitys ladattu', retry: 'Yritä uudelleen', subtitleOn: 'Tekstitys päällä: {name}',
+            title: 'Lataa tekstityksiä', close: 'Sulje (Esc)', closeAria: 'Sulje', searchPlaceholder: 'Hae nimellä',
+            subtitleLanguages: 'Tekstityskielet', search: 'Hae',
+            bestMatches: 'Vain parhaat osumat', bestMatchesTip: 'Näytä vain tekstitykset, joiden hash tai julkaisu vastaa videotasi',
+            perfectSync: 'Täydellinen synkka', perfectSyncTip: 'Tiedoston hash vastaa videotasi',
+            releaseMatch: 'Sama julkaisu', releaseMatchTip: 'Sama julkaisuryhmä ja lähde kuin tiedostossasi',
+            sameSource: 'Sama lähde', sameSourceTip: 'Samanlainen lähde kuin tiedostossasi (esim. BluRay tai sama suoratoistopalvelu). Ajoitus sopii usein, mutta ei aina.',
+            sdhTip: 'Kuuroille ja huonokuuloisille', forced: 'Pakotettu', forcedTip: 'Pakotettu (vain vieraskieliset kohdat)'
+        }
+    };
+
+    function uiLanguage() {
+        const candidates = [document.documentElement.getAttribute('lang'), ...(navigator.languages || [navigator.language])];
+        for (const c of candidates) {
+            if (!c) continue;
+            let base = String(c).toLowerCase().split(/[-_]/)[0];
+            if (base === 'nb' || base === 'nn') base = 'no';
+            if (I18N[base]) return base;
+        }
+        return 'en';
+    }
+
+    function t(key, vars) {
+        const lang = uiLanguage();
+        let text = (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+        if (vars) {
+            Object.keys(vars).forEach(k => { text = text.split(`{${k}}`).join(String(vars[k])); });
+        }
+        return text;
+    }
+
     console.log('[SubtitleDownloader] In-player script initializing...');
 
     // Inject CSS stylesheet into page
@@ -109,7 +244,7 @@
     }
 
     function languageButtonLabel() {
-        if (!selectedLanguages || selectedLanguages.length === 0) return 'All languages';
+        if (!selectedLanguages || selectedLanguages.length === 0) return t('allLanguages');
         return selectedLanguages
             .map(c => (findLanguage(c)?.name || c).split(' / ').pop())
             .join(', ');
@@ -276,7 +411,7 @@
                     console.log('[SubtitleDownloader] Auto-selecting new subtitle stream index:', match.Index, match.DisplayTitle);
                     pm.setSubtitleStreamIndex(match.Index, player);
                     sessionStorage.removeItem('subdl_pending_selection');
-                    showToast(`Subtitle on: ${match.DisplayTitle || match.Language || pending.language}`);
+                    showToast(t('subtitleOn', { name: match.DisplayTitle || match.Language || pending.language }));
                 }
             }
         }
@@ -317,8 +452,8 @@
             btn.id = 'btnSubtitleDownloader';
             btn.type = 'button';
             btn.className = 'paper-icon-button-light autoSize btnDownloadSubtitles osdIconButton';
-            btn.setAttribute('title', 'Search & Download Subtitles');
-            btn.setAttribute('aria-label', 'Search & Download Subtitles');
+            btn.setAttribute('title', t('osdButton'));
+            btn.setAttribute('aria-label', t('osdButton'));
             btn.innerHTML = `
                 <span class="subdl-osd-icon">
                     <span class="material-icons" aria-hidden="true">closed_caption</span>
@@ -415,7 +550,7 @@
             metaEl.textContent = metaText;
             inputEl.value = currentItemData.SeriesName || currentItemData.Name;
         } else {
-            titleEl.textContent = 'Active Video';
+            titleEl.textContent = t('activeVideo');
             metaEl.textContent = '';
             inputEl.value = '';
         }
@@ -456,7 +591,7 @@
         menu.innerHTML = `
             <label class="subdl-lang-option subdl-lang-all">
                 <input type="checkbox" data-code="all" ${allChecked ? 'checked' : ''} />
-                <span>All languages</span>
+                <span>${escapeHtml(t('allLanguages'))}</span>
             </label>
             ${SUPPORTED_LANGUAGES.map(l => `
                 <label class="subdl-lang-option">
@@ -466,8 +601,9 @@
             `).join('')}
         `;
 
-        menu.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-            cb.onchange = () => {
+        menu.querySelectorAll('.subdl-lang-option').forEach(label => {
+            const cb = label.querySelector('input[type="checkbox"]');
+            bindToggle(label, cb, () => {
                 const code = cb.getAttribute('data-code');
                 if (code === 'all') {
                     selectedLanguages = [];
@@ -478,7 +614,7 @@
                 }
                 saveLanguages();
                 renderLanguageMenu();
-            };
+            });
         });
     }
 
@@ -567,7 +703,7 @@
 
     async function performSearch() {
         if (!currentItemData) {
-            document.getElementById('subdlResults').innerHTML = stateHtml('error_outline', 'Nothing is playing', 'Could not detect the current media item.', true);
+            document.getElementById('subdlResults').innerHTML = stateHtml('error_outline', t('nothingPlaying'), t('nothingPlayingText'), true);
             setCount('');
             return;
         }
@@ -580,7 +716,7 @@
         const query = queryEl.value.trim();
 
         resultsEl.innerHTML = skeletonHtml();
-        setCount('Searching…');
+        setCount(t('searching'));
 
         try {
             const url = window.ApiClient.getUrl('SubtitleDownloader/Search', {
@@ -599,7 +735,7 @@
             cachedSearchErrors = Array.isArray(response.errors) ? response.errors : [];
             renderResults(cachedSearchResults, syncOnlyEl.checked);
         } catch (ex) {
-            resultsEl.innerHTML = stateHtml('cloud_off', 'Search failed', ex?.message || String(ex), true);
+            resultsEl.innerHTML = stateHtml('cloud_off', t('searchFailed'), ex?.message || String(ex), true);
             setCount('');
         }
     }
@@ -623,8 +759,8 @@
         }
 
         setCount(results.length === 0 ? '' :
-            syncOnly ? `${filtered.length} of ${results.length} subtitles` :
-            `${results.length} subtitle${results.length === 1 ? '' : 's'}`);
+            syncOnly ? t('countFiltered', { n: filtered.length, m: results.length }) :
+            t(results.length === 1 ? 'count1' : 'countN', { n: results.length }));
 
         // Provider problems (bad API key, rate limit, quota ...) are shown instead of a silent empty list
         const errorBanner = cachedSearchErrors.length > 0 ? `
@@ -636,15 +772,15 @@
 
         if (filtered.length === 0) {
             container.innerHTML = errorBanner + (syncOnly && results.length > 0
-                ? stateHtml('filter_alt_off', 'No exact matches', 'Turn off "Best matches only" to see all results.')
-                : stateHtml('subtitles_off', 'No subtitles found', 'Try other languages or adjust the title.'));
+                ? stateHtml('filter_alt_off', t('noExact'), t('noExactText', { best: t('bestMatches') }))
+                : stateHtml('subtitles_off', t('noSubs'), t('noSubsText')));
             return;
         }
 
         container.innerHTML = errorBanner + (canDownload ? '' : `
             <div class="subdl-error-banner is-info">
                 <span class="material-icons">lock</span>
-                <div>You can search, but downloading requires the "Allow subtitle management" permission. Ask an administrator.</div>
+                <div>${escapeHtml(t('noPermission'))}</div>
             </div>
         `);
 
@@ -660,9 +796,9 @@
 
             const matchIcon = item.IsHashMatch ? 'verified' : item.IsReleaseMatch ? 'movie_filter' : item.IsSourceMatch ? 'album' : 'subtitles';
             const matchPill = item.IsHashMatch
-                ? '<span class="subdl-match-pill hash" title="File hash matches your video">Perfect sync</span>'
-                : item.IsReleaseMatch ? '<span class="subdl-match-pill release" title="Same release group and source as your file">Release match</span>'
-                : item.IsSourceMatch ? '<span class="subdl-match-pill source" title="Same kind of source as your file (e.g. BluRay or the same streaming service). Timing often fits, but not always.">Same source</span>' : '';
+                ? `<span class="subdl-match-pill hash" title="${escapeHtml(t('perfectSyncTip'))}">${escapeHtml(t('perfectSync'))}</span>`
+                : item.IsReleaseMatch ? `<span class="subdl-match-pill release" title="${escapeHtml(t('releaseMatchTip'))}">${escapeHtml(t('releaseMatch'))}</span>`
+                : item.IsSourceMatch ? `<span class="subdl-match-pill source" title="${escapeHtml(t('sameSourceTip'))}">${escapeHtml(t('sameSource'))}</span>` : '';
 
             const meta = [
                 `<span class="subdl-meta-item ${providerClass}"><span class="subdl-provider-dot"></span>${escapeHtml(provider)}</span>`,
@@ -670,8 +806,8 @@
                 item.DownloadCount ? `<span class="subdl-meta-item"><span class="material-icons">download</span>${compactNumber(item.DownloadCount)}</span>` : '',
                 item.Rating ? `<span class="subdl-meta-item"><span class="material-icons">star</span>${Number(item.Rating).toFixed(1)}</span>` : ''
             ].join('');
-            const flags = (item.HearingImpaired ? '<span class="subdl-tag" title="For the deaf and hard of hearing">SDH</span>' : '') +
-                (item.Forced ? '<span class="subdl-tag" title="Forced (foreign parts only)">Forced</span>' : '');
+            const flags = (item.HearingImpaired ? `<span class="subdl-tag" title="${escapeHtml(t('sdhTip'))}">SDH</span>` : '') +
+                (item.Forced ? `<span class="subdl-tag" title="${escapeHtml(t('forcedTip'))}">${escapeHtml(t('forced'))}</span>` : '');
 
             card.innerHTML = `
                 <div class="subdl-match-icon"><span class="material-icons">${matchIcon}</span></div>
@@ -684,7 +820,7 @@
                 </div>
                 <button type="button" class="subdl-download-btn${index === 0 && (item.IsHashMatch || item.IsReleaseMatch) ? ' primary' : ''}" id="btnDl_${index}">
                     <span class="material-icons">download</span>
-                    <span>Download</span>
+                    <span>${escapeHtml(t('download'))}</span>
                 </button>
             `;
 
@@ -703,7 +839,7 @@
         btnElement.disabled = true;
         btnElement.innerHTML = `
             <div class="subdl-spinner"></div>
-            <span>Downloading…</span>
+            <span>${escapeHtml(t('downloading'))}</span>
         `;
 
         try {
@@ -735,7 +871,7 @@
             btnElement.className = 'subdl-download-btn applied';
             btnElement.innerHTML = `
                 <span class="material-icons">check</span>
-                <span>Applied</span>
+                <span>${escapeHtml(t('applied'))}</span>
             `;
 
             // Capture current playback tick position and item details
@@ -766,7 +902,7 @@
             }
 
             closeModal();
-            showToast('Subtitle downloaded', response.QuotaInfo);
+            showToast(t('subtitleDownloaded'), response.QuotaInfo);
 
             // Fetch fresh item metadata from server so updated media streams are known
             let targetItem = currentItemData;
@@ -813,7 +949,7 @@
             btnElement.className = 'subdl-download-btn';
             btnElement.innerHTML = `
                 <span class="material-icons">refresh</span>
-                <span>Retry</span>
+                <span>${escapeHtml(t('retry'))}</span>
             `;
             let reason = ex?.message || String(ex);
             // ApiClient rejects with the fetch Response; the server puts the reason in the body
@@ -828,7 +964,7 @@
                     }
                 } catch (e) {}
             }
-            showToast('Download failed', reason, true);
+            showToast(t('downloadFailed'), reason, true);
         }
     }
 
@@ -869,11 +1005,11 @@
                     <div class="subdl-title-box">
                         <div class="subdl-title-icon"><span class="material-icons">subtitles</span></div>
                         <div class="subdl-title-text">
-                            <h3 id="subdlTitle">Download Subtitles</h3>
+                            <h3 id="subdlTitle">${escapeHtml(t('title'))}</h3>
                             <div id="subdlMeta" class="subdl-subtitle-meta"></div>
                         </div>
                     </div>
-                    <button type="button" class="subdl-close-btn" id="subdlBtnClose" title="Close (Esc)" aria-label="Close">
+                    <button type="button" class="subdl-close-btn" id="subdlBtnClose" title="${escapeHtml(t('close'))}" aria-label="${escapeHtml(t('closeAria'))}">
                         <span class="material-icons">close</span>
                     </button>
                 </div>
@@ -882,10 +1018,10 @@
                     <div class="subdl-search-row">
                         <div class="subdl-search-field">
                             <span class="material-icons">search</span>
-                            <input type="text" id="subdlQueryInput" class="subdl-search-input" placeholder="Search by title" autocomplete="off" spellcheck="false" />
+                            <input type="text" id="subdlQueryInput" class="subdl-search-input" placeholder="${escapeHtml(t('searchPlaceholder'))}" autocomplete="off" spellcheck="false" />
                         </div>
                         <div class="subdl-lang-picker">
-                            <button type="button" id="subdlLangBtn" class="subdl-select-lang" title="Subtitle languages" aria-haspopup="true" aria-expanded="false">
+                            <button type="button" id="subdlLangBtn" class="subdl-select-lang" title="${escapeHtml(t('subtitleLanguages'))}" aria-haspopup="true" aria-expanded="false">
                                 <span class="material-icons">translate</span>
                                 <span id="subdlLangBtnLabel"></span>
                                 <span class="material-icons">expand_more</span>
@@ -893,15 +1029,15 @@
                             <div id="subdlLangMenu" class="subdl-lang-menu"></div>
                         </div>
                         <button type="button" id="subdlBtnSearch" class="subdl-search-btn">
-                            <span>Search</span>
+                            <span>${escapeHtml(t('search'))}</span>
                         </button>
                     </div>
                     <div class="subdl-filter-row">
                         <span id="subdlCount" class="subdl-count" aria-live="polite"></span>
-                        <label class="subdl-sync-filter" title="Only show subtitles whose file hash or release name matches your video">
+                        <label class="subdl-sync-filter" title="${escapeHtml(t('bestMatchesTip'))}">
                             <input type="checkbox" id="subdlSyncOnly" />
                             <span class="subdl-switch" aria-hidden="true"></span>
-                            <span>Best matches only</span>
+                            <span>${escapeHtml(t('bestMatches'))}</span>
                         </label>
                     </div>
                 </div>
@@ -929,12 +1065,29 @@
 
         // Scrolling the results must not change the player volume
         backdrop.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
-        backdrop.querySelector('#subdlSyncOnly').onchange = () => {
-            const syncOnly = backdrop.querySelector('#subdlSyncOnly').checked;
-            renderResults(cachedSearchResults, syncOnly);
-        };
+        bindToggle(backdrop.querySelector('.subdl-sync-filter'), backdrop.querySelector('#subdlSyncOnly'), (checked) => {
+            renderResults(cachedSearchResults, checked);
+        });
 
         document.body.appendChild(backdrop);
+    }
+
+    // Toggle a checkbox from its label ourselves. Other scripts on the player page (the OSD,
+    // Jellyfin Enhanced ...) can cancel the browser's default label/checkbox click, which
+    // silently left the box unchanged.
+    function bindToggle(label, input, onToggle) {
+        if (!label || !input) return;
+        label.addEventListener('click', (e) => {
+            // A click on the checkbox itself (mouse or Space) has already flipped it before this runs
+            const next = e.target === input ? input.checked : !input.checked;
+            e.preventDefault();
+            e.stopPropagation();
+            // preventDefault restores the old state after dispatch, so set ours afterwards
+            setTimeout(() => {
+                input.checked = next;
+                onToggle(next);
+            }, 0);
+        });
     }
 
     function escapeHtml(str) {

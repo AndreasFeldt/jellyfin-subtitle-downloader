@@ -20,4 +20,8 @@ public class DownloadSubtitleRequest
     public string? DownloadUrl { get; set; }
 
     public string? FileId { get; set; }
+
+    public bool Forced { get; set; }
+
+    public bool HearingImpaired { get; set; }
 }

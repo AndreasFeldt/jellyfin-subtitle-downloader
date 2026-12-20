@@ -24,6 +24,8 @@
         { code: 'es', threeLetter: 'spa', name: 'Spanish / Español' }
     ];
     let languagesLoaded = false;
+    let serverDefaultLanguages = [];
+    let cachedSearchErrors = [];
     let selectedLanguages = null; // array of codes; empty array = all languages
 
     const LANG_STORAGE_KEY = 'subdl_preferred_langs';
@@ -31,11 +33,15 @@
     async function loadLanguages() {
         if (languagesLoaded || !window.ApiClient) return;
         try {
-            const list = await window.ApiClient.ajax({
+            const response = await window.ApiClient.ajax({
                 type: 'GET',
                 url: window.ApiClient.getUrl('SubtitleDownloader/Languages'),
                 dataType: 'json'
             });
+            const list = Array.isArray(response) ? response : response?.languages;
+            if (Array.isArray(response?.defaults)) {
+                serverDefaultLanguages = response.defaults;
+            }
             if (Array.isArray(list) && list.length > 0) {
                 SUPPORTED_LANGUAGES = list.map(l => ({ code: l.code, threeLetter: l.threeLetter, name: l.name }));
             }
@@ -51,7 +57,7 @@
         return SUPPORTED_LANGUAGES.find(l => l.code === c || l.threeLetter === c) || null;
     }
 
-    // Saved choice > Jellyfin user's subtitle language preference (+ English) > English
+    // Saved choice > Jellyfin user's subtitle language preference (+ English) > server default > English
     async function resolveDefaultLanguages() {
         try {
             const saved = JSON.parse(localStorage.getItem(LANG_STORAGE_KEY) || 'null');
@@ -73,6 +79,11 @@
                 return pref.code === 'en' ? ['en'] : [pref.code, 'en'];
             }
         } catch (e) {}
+
+        const serverDefaults = serverDefaultLanguages.filter(c => findLanguage(c));
+        if (serverDefaults.length > 0) {
+            return serverDefaults;
+        }
 
         return ['en'];
     }
@@ -552,6 +563,7 @@
             });
 
             cachedSearchResults = response.results || [];
+            cachedSearchErrors = Array.isArray(response.errors) ? response.errors : [];
             renderResults(cachedSearchResults, syncOnlyEl.checked);
         } catch (ex) {
             resultsEl.innerHTML = `
@@ -571,8 +583,16 @@
             filtered = results.filter(r => r.IsHashMatch || r.IsReleaseMatch);
         }
 
+        // Provider problems (bad API key, rate limit, quota ...) are shown instead of a silent empty list
+        const errorBanner = cachedSearchErrors.length > 0 ? `
+            <div class="subdl-error-banner">
+                <span class="material-icons">warning</span>
+                <div>${cachedSearchErrors.map(e => `<div>${escapeHtml(e)}</div>`).join('')}</div>
+            </div>
+        ` : '';
+
         if (!filtered || filtered.length === 0) {
-            container.innerHTML = `
+            container.innerHTML = errorBanner + `
                 <div class="subdl-empty-state">
                     <span class="material-icons" style="font-size: 40px;">subtitles_off</span>
                     <span>No subtitles found for this selection. Try changing the language or query.</span>
@@ -581,7 +601,7 @@
             return;
         }
 
-        container.innerHTML = '';
+        container.innerHTML = errorBanner;
         filtered.forEach((item, index) => {
             const card = document.createElement('div');
             card.className = `subdl-result-card ${item.IsHashMatch ? 'is-hash-match' : ''} ${item.IsReleaseMatch ? 'is-release-match' : ''}`;
@@ -635,7 +655,9 @@
                 Format: item.Format || 'srt',
                 Language: item.Language || 'en',
                 DownloadUrl: item.DownloadUrl,
-                FileId: item.FileId
+                FileId: item.FileId,
+                Forced: !!item.Forced,
+                HearingImpaired: !!item.HearingImpaired
             };
 
             const response = await window.ApiClient.ajax({
@@ -684,7 +706,9 @@
             }
 
             closeModal();
-            showToast(`✓ Subtitle downloaded! Playing from current position...`);
+            showToast(response.QuotaInfo
+                ? `✓ Subtitle downloaded (${response.QuotaInfo}). Playing from current position...`
+                : `✓ Subtitle downloaded! Playing from current position...`);
 
             // Fetch fresh item metadata from server so updated media streams are known
             let targetItem = currentItemData;
@@ -733,7 +757,20 @@
                 <span class="material-icons" style="font-size: 18px;">download</span>
                 <span>Retry Download</span>
             `;
-            alert('Failed to download subtitle: ' + (ex.message || ex));
+            let reason = ex?.message || String(ex);
+            // ApiClient rejects with the fetch Response; the server puts the reason in the body
+            if (ex && typeof ex.text === 'function') {
+                try {
+                    const text = await ex.text();
+                    try {
+                        const body = JSON.parse(text);
+                        reason = body?.Message || body?.message || text;
+                    } catch (e) {
+                        reason = text || `HTTP ${ex.status}`;
+                    }
+                } catch (e) {}
+            }
+            alert('Failed to download subtitle: ' + reason);
         }
     }
 

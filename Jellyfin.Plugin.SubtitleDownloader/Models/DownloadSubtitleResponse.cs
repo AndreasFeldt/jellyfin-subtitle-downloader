@@ -31,5 +31,10 @@ public class DownloadSubtitleResponse
 
     public string? Provider { get; set; }
 
+    /// <summary>
+    /// Gets or sets provider quota information, e.g. remaining OpenSubtitles downloads today.
+    /// </summary>
+    public string? QuotaInfo { get; set; }
+
     public List<SubtitleTrackEventDto> TrackEvents { get; set; } = new();
 }

@@ -20,7 +20,7 @@ public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 
     public override Guid Id => PluginGuid;
 
-    public override string Description => "Search, select, and download synchronized subtitles directly inside the video player across multiple sources (OpenSubtitles, SubDL, Podnapisi, and Jellyfin).";
+    public override string Description => "Fork of ghahramani/jellyfin-subtitle-downloader";
 
     public static Plugin? Instance { get; private set; }
 

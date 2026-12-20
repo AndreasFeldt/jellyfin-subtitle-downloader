@@ -27,6 +27,10 @@ public class SubtitleAggregatorService
     private readonly IFileSystem _fileSystem;
     private readonly ILogger<SubtitleAggregatorService> _logger;
 
+    // One history for the whole server, whatever the DI lifetime of this service
+    private static readonly Lazy<DownloadHistory> SharedHistory = new(() => new DownloadHistory(
+        Path.Combine(Plugin.Instance?.DataFolderPath ?? Path.GetTempPath(), "download-history.json")));
+
     public SubtitleAggregatorService(
         IEnumerable<ISubtitleSourceProvider> providers,
         ILibraryManager libraryManager,
@@ -83,6 +87,8 @@ public class SubtitleAggregatorService
             .Select(g => g.First())
             .ToList();
 
+        MarkAlreadyDownloaded(query.ItemId, sorted);
+
         return sorted;
     }
 
@@ -130,21 +136,7 @@ public class SubtitleAggregatorService
         // Jellyfin reads ".forced" / ".sdh" in the file name and flags the track accordingly
         string flags = (request.Forced ? ".forced" : string.Empty) + (request.HearingImpaired ? ".sdh" : string.Empty);
 
-        // 2. Download raw bytes
-        byte[] rawBytes = await provider.DownloadAsync(request, cancellationToken).ConfigureAwait(false);
-        if (rawBytes == null || rawBytes.Length == 0)
-        {
-            return new DownloadSubtitleResponse
-            {
-                Success = false,
-                Message = "Downloaded subtitle file was empty."
-            };
-        }
-
-        // 3. Decode to clean UTF-8 string (fixing Windows-1256, ISO-8859, etc.)
-        string srtText = SubtitleFormatConverter.DecodeBytesToUtf8(rawBytes, language);
-
-        // 4. Save beside the video file so Jellyfin picks it up as an external subtitle
+        // The subtitle is saved beside the video file, so it must exist (checked before spending any download quota)
         var videoItem = _libraryManager.GetItemById(request.ItemId) as Video;
         if (videoItem == null || string.IsNullOrEmpty(videoItem.Path) || !File.Exists(videoItem.Path))
         {
@@ -155,6 +147,30 @@ public class SubtitleAggregatorService
             };
         }
 
+        // 2. Reuse the file if this exact subtitle was already downloaded for this video
+        var historyKey = DownloadHistory.KeyFor(provider.Name, request.FileId, request.DownloadUrl, request.SubtitleId);
+        var existingPath = SharedHistory.Value.Find(videoItem.Id, historyKey, path => IsBesideVideo(path, videoItem.Path));
+        if (existingPath != null)
+        {
+            _logger.LogInformation("Reusing already downloaded subtitle {Path}", existingPath);
+            return await FinishAsync(videoItem, existingPath, language, provider, alreadyDownloaded: true, cancellationToken).ConfigureAwait(false);
+        }
+
+        // 3. Download raw bytes
+        byte[] rawBytes = await provider.DownloadAsync(request, cancellationToken).ConfigureAwait(false);
+        if (rawBytes == null || rawBytes.Length == 0)
+        {
+            return new DownloadSubtitleResponse
+            {
+                Success = false,
+                Message = "Downloaded subtitle file was empty."
+            };
+        }
+
+        // 4. Decode to clean UTF-8 string (fixing Windows-1256, ISO-8859, etc.)
+        string srtText = SubtitleFormatConverter.DecodeBytesToUtf8(rawBytes, language);
+
+        // 5. Save beside the video file so Jellyfin picks it up as an external subtitle
         string savedFilePath;
         try
         {
@@ -164,6 +180,7 @@ public class SubtitleAggregatorService
 
             await File.WriteAllTextAsync(savedFilePath, srtText, System.Text.Encoding.UTF8, cancellationToken).ConfigureAwait(false);
             _logger.LogInformation("Saved downloaded subtitle to {Path}", savedFilePath);
+            SharedHistory.Value.Add(videoItem.Id, historyKey, savedFilePath);
         }
         catch (Exception ex)
         {
@@ -175,7 +192,26 @@ public class SubtitleAggregatorService
             };
         }
 
-        // 5. Refresh the item so the new subtitle stream shows up in the player
+        return await FinishAsync(videoItem, savedFilePath, language, provider, alreadyDownloaded: false, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<DownloadSubtitleResponse> FinishAsync(
+        Video videoItem,
+        string savedFilePath,
+        string language,
+        ISubtitleSourceProvider provider,
+        bool alreadyDownloaded,
+        CancellationToken cancellationToken)
+    {
+        // Refresh the item so the subtitle stream shows up in the player (skipped when Jellyfin already knows the file)
+        var known = alreadyDownloaded
+            ? videoItem.GetMediaStreams()?.FirstOrDefault(s => s.Type == MediaStreamType.Subtitle && s.Path == savedFilePath)
+            : null;
+        if (known != null)
+        {
+            return BuildResponse(savedFilePath, language, provider, known.Index, alreadyDownloaded, null);
+        }
+
         int? discoveredIndex = null;
         try
         {
@@ -198,7 +234,7 @@ public class SubtitleAggregatorService
         }
 
         var quota = new List<string>();
-        if (provider is OpenSubtitlesProvider openSubtitles)
+        if (!alreadyDownloaded && provider is OpenSubtitlesProvider openSubtitles)
         {
             if (!string.IsNullOrEmpty(openSubtitles.LastLoginError))
             {
@@ -211,18 +247,73 @@ public class SubtitleAggregatorService
             }
         }
 
+        return BuildResponse(savedFilePath, language, provider, discoveredIndex, alreadyDownloaded, quota.Count > 0 ? string.Join("; ", quota) : null);
+    }
+
+    private static DownloadSubtitleResponse BuildResponse(string savedFilePath, string language, ISubtitleSourceProvider provider, int? streamIndex, bool alreadyDownloaded, string? quotaInfo)
+    {
         return new DownloadSubtitleResponse
         {
             Success = true,
-            Message = "Subtitle downloaded and saved beside the video file.",
+            AlreadyDownloaded = alreadyDownloaded,
+            Message = alreadyDownloaded
+                ? "This subtitle was already downloaded; using the saved file."
+                : "Subtitle downloaded and saved beside the video file.",
             FileName = Path.GetFileName(savedFilePath),
             FilePath = savedFilePath,
             Language = language,
             LanguageName = LanguageCodes.DisplayName(language),
             Provider = provider.Name,
-            StreamIndex = discoveredIndex,
-            QuotaInfo = quota.Count > 0 ? string.Join("; ", quota) : null
+            StreamIndex = streamIndex,
+            QuotaInfo = quotaInfo
         };
+    }
+
+    /// <summary>
+    /// True when a saved subtitle still exists in the video's folder (the video may have been moved or renamed).
+    /// </summary>
+    /// <param name="subtitlePath">Saved subtitle path.</param>
+    /// <param name="videoPath">Video file path.</param>
+    /// <returns>Whether the subtitle can be reused.</returns>
+    public static bool IsBesideVideo(string subtitlePath, string videoPath)
+    {
+        if (string.IsNullOrEmpty(subtitlePath) || string.IsNullOrEmpty(videoPath) || !File.Exists(subtitlePath))
+        {
+            return false;
+        }
+
+        var subDir = Path.GetDirectoryName(Path.GetFullPath(subtitlePath));
+        var videoDir = Path.GetDirectoryName(Path.GetFullPath(videoPath));
+        var videoBase = Path.GetFileNameWithoutExtension(videoPath);
+        return string.Equals(subDir, videoDir, StringComparison.Ordinal)
+            && Path.GetFileName(subtitlePath).StartsWith(videoBase + ".", StringComparison.Ordinal);
+    }
+
+    private void MarkAlreadyDownloaded(Guid itemId, List<SubtitleSearchResult> results)
+    {
+        try
+        {
+            var video = _libraryManager.GetItemById(itemId) as Video;
+            if (video == null || string.IsNullOrEmpty(video.Path) || results.Count == 0)
+            {
+                return;
+            }
+
+            var keys = SharedHistory.Value.KeysFor(itemId, path => IsBesideVideo(path, video.Path));
+            if (keys.Count == 0)
+            {
+                return;
+            }
+
+            foreach (var result in results)
+            {
+                result.AlreadyDownloaded = keys.Contains(DownloadHistory.KeyFor(result.Provider, result.FileId, result.DownloadUrl, result.Id));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogDebug(ex, "Could not check download history for {ItemId}", itemId);
+        }
     }
 
     /// <summary>

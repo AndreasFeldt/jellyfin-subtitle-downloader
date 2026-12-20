@@ -539,10 +539,17 @@
         return new URLSearchParams(query).get('id');
     }
 
+    // Jellyfin keeps earlier pages (e.g. the series page) in the DOM; use the one that is actually shown
+    function visibleDetailButtons() {
+        const pages = Array.from(document.querySelectorAll('.itemDetailPage:not(.hide)'))
+            .filter(p => p.getClientRects().length > 0 && getComputedStyle(p).visibility !== 'hidden');
+        const page = pages[pages.length - 1];
+        return page ? page.querySelector('.mainDetailButtons') : null;
+    }
+
     async function attachDetailButton() {
         const id = detailItemId();
-        const page = document.querySelector('.itemDetailPage:not(.hide)');
-        const bar = page && page.querySelector('.mainDetailButtons');
+        const bar = visibleDetailButtons();
         if (!id || !bar || !window.ApiClient) return;
 
         const existing = bar.querySelector('.btnSubdlDetail');
@@ -566,8 +573,14 @@
 
         if (!item || (item.Type !== 'Episode' && item.Type !== 'Season')) return;
         if (item.Type === 'Season' && !canDownload) return;
-        // The page may have moved on while we were asking the server
-        if (detailItemId() !== id || !bar.isConnected || bar.querySelector('.btnSubdlDetail')) return;
+        // The page may have moved on while we were asking the server: try again on the page shown now
+        if (detailItemId() !== id) return;
+        if (!bar.isConnected || visibleDetailButtons() !== bar) {
+            setTimeout(attachDetailButton, 200);
+            return;
+        }
+
+        if (bar.querySelector('.btnSubdlDetail')) return;
 
         const isSeason = item.Type === 'Season';
         const label = t(isSeason ? 'detailSeason' : 'detailEpisode');
@@ -603,7 +616,12 @@
             attachDetailButton();
             checkPendingSubtitleSelection();
         });
-        window.addEventListener('hashchange', () => attachDetailButton());
+        // Pages swap in after the URL changes; look again once the new page is shown
+        window.addEventListener('hashchange', () => {
+            attachDetailButton();
+            setTimeout(attachDetailButton, 400);
+            setTimeout(attachDetailButton, 1200);
+        });
         observer.observe(document.body, { childList: true, subtree: true });
 
         attachPlayerControls();

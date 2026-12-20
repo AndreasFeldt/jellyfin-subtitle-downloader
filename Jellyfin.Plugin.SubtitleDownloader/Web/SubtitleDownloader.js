@@ -15,6 +15,7 @@
     // =========================================================
     const I18N = {
         en: {
+            wholeSeason: 'Whole season', wholeSeasonTip: 'Download subtitles for every episode in this season', seasonTitle: 'Season {season}', seasonIntro: 'Downloads the best match for every episode that has no subtitle in the chosen language. Episodes that already have one are skipped. It keeps running if you close this window.', seasonLanguage: 'Language', seasonFiltersNote: 'Your filters are used: {filters}.', seasonQuotaNote: 'OpenSubtitles counts every episode against your daily downloads. SubDL season packs are downloaded once for the whole season.', seasonStart: 'Download season', back: 'Back', backToResults: 'Back to results', cancel: 'Stop', seasonProgress: '{n} of {m} episodes handled', seasonSummary: '{done} downloaded, {skipped} already had one, {failed} not found', seasonDone: 'Done', seasonCancelled: 'Stopped', seasonWaiting: 'Waiting', seasonWorking: 'Searching…', seasonReused: 'Already downloaded, reused', seasonHasSub: 'Already has a subtitle', seasonNotFound: 'No subtitle found', seasonFailed: 'Could not start the season download',
             seasonPack: 'Season pack', seasonPackTip: 'Subtitles for a whole season. Only the episode you are watching is taken from it.',
             downloaded: 'Downloaded', downloadedTip: 'Already saved next to the video. Using it again does not download it a second time.', use: 'Use', usingExisting: 'Using the subtitle that was already downloaded',
             chipBest: 'Best matches', chipNoSdh: 'No SDH', chipNoSdhTip: 'Hide subtitles for the deaf and hard of hearing', chipNoForced: 'No forced', chipNoForcedTip: 'Hide forced (foreign parts only) subtitles', providerTip: 'Show results from {name}', noFilterMatch: 'Nothing matches the filters', noFilterMatchText: 'Change or clear the filters to see all results.', clearFilters: 'Clear filters',
@@ -35,6 +36,7 @@
             sdhTip: 'For the deaf and hard of hearing', forced: 'Forced', forcedTip: 'Forced (foreign parts only)'
         },
         sv: {
+            wholeSeason: 'Hela säsongen', wholeSeasonTip: 'Ladda ner undertexter till alla avsnitt i säsongen', seasonTitle: 'Säsong {season}', seasonIntro: 'Laddar ner bästa träffen till varje avsnitt som saknar undertext på valt språk. Avsnitt som redan har en hoppas över. Det fortsätter även om du stänger fönstret.', seasonLanguage: 'Språk', seasonFiltersNote: 'Dina filter används: {filters}.', seasonQuotaNote: 'OpenSubtitles räknar varje avsnitt mot dina nedladdningar per dag. Säsongspaket från SubDL laddas ner en gång för hela säsongen.', seasonStart: 'Ladda ner säsongen', back: 'Tillbaka', backToResults: 'Tillbaka till resultaten', cancel: 'Stoppa', seasonProgress: '{n} av {m} avsnitt klara', seasonSummary: '{done} nedladdade, {skipped} hade redan, {failed} hittades inte', seasonDone: 'Klart', seasonCancelled: 'Stoppad', seasonWaiting: 'Väntar', seasonWorking: 'Söker…', seasonReused: 'Redan nedladdad, återanvänd', seasonHasSub: 'Har redan undertext', seasonNotFound: 'Ingen undertext hittades', seasonFailed: 'Kunde inte starta nedladdningen av säsongen',
             seasonPack: 'Säsongspaket', seasonPackTip: 'Undertexter för en hel säsong. Bara avsnittet du tittar på plockas ut.',
             downloaded: 'Nedladdad', downloadedTip: 'Finns redan sparad bredvid videon. Används den igen laddas den inte ner en gång till.', use: 'Använd', usingExisting: 'Använder undertexten som redan var nedladdad',
             chipBest: 'Bästa träffar', chipNoSdh: 'Utan SDH', chipNoSdhTip: 'Dölj undertexter för döva och hörselskadade', chipNoForced: 'Utan tvingade', chipNoForcedTip: 'Dölj tvingade undertexter (bara främmande språk)', providerTip: 'Visa resultat från {name}', noFilterMatch: 'Inget matchar filtren', noFilterMatchText: 'Ändra eller rensa filtren för att se alla resultat.', clearFilters: 'Rensa filter',
@@ -55,6 +57,7 @@
             sdhTip: 'För döva och hörselskadade', forced: 'Tvingad', forcedTip: 'Tvingad (bara främmande språk)'
         },
         da: {
+            wholeSeason: 'Hele sæsonen', wholeSeasonTip: 'Download undertekster til alle episoder i sæsonen', seasonTitle: 'Sæson {season}', seasonIntro: 'Downloader det bedste match til hver episode uden undertekst på det valgte sprog. Episoder, der allerede har en, springes over. Det fortsætter, selv om du lukker vinduet.', seasonLanguage: 'Sprog', seasonFiltersNote: 'Dine filtre bruges: {filters}.', seasonQuotaNote: 'OpenSubtitles tæller hver episode med i dine daglige downloads. Sæsonpakker fra SubDL downloades én gang for hele sæsonen.', seasonStart: 'Download sæsonen', back: 'Tilbage', backToResults: 'Tilbage til resultaterne', cancel: 'Stop', seasonProgress: '{n} af {m} episoder færdige', seasonSummary: '{done} downloadet, {skipped} havde allerede, {failed} ikke fundet', seasonDone: 'Færdig', seasonCancelled: 'Stoppet', seasonWaiting: 'Venter', seasonWorking: 'Søger…', seasonReused: 'Allerede downloadet, genbrugt', seasonHasSub: 'Har allerede undertekst', seasonNotFound: 'Ingen undertekst fundet', seasonFailed: 'Kunne ikke starte download af sæsonen',
             seasonPack: 'Sæsonpakke', seasonPackTip: 'Undertekster til en hel sæson. Kun episoden, du ser, tages ud.',
             downloaded: 'Downloadet', downloadedTip: 'Er allerede gemt ved siden af videoen. Bruges den igen, downloades den ikke en gang til.', use: 'Brug', usingExisting: 'Bruger underteksten, der allerede var downloadet',
             chipBest: 'Bedste match', chipNoSdh: 'Uden SDH', chipNoSdhTip: 'Skjul undertekster for døve og hørehæmmede', chipNoForced: 'Uden tvungne', chipNoForcedTip: 'Skjul tvungne undertekster (kun fremmedsprog)', providerTip: 'Vis resultater fra {name}', noFilterMatch: 'Intet matcher filtrene', noFilterMatchText: 'Ret eller ryd filtrene for at se alle resultater.', clearFilters: 'Ryd filtre',
@@ -75,6 +78,7 @@
             sdhTip: 'For døve og hørehæmmede', forced: 'Tvungen', forcedTip: 'Tvungen (kun fremmedsprog)'
         },
         no: {
+            wholeSeason: 'Hele sesongen', wholeSeasonTip: 'Last ned undertekster til alle episoder i sesongen', seasonTitle: 'Sesong {season}', seasonIntro: 'Laster ned beste treff til hver episode som mangler undertekst på valgt språk. Episoder som allerede har en, hoppes over. Det fortsetter selv om du lukker vinduet.', seasonLanguage: 'Språk', seasonFiltersNote: 'Filtrene dine brukes: {filters}.', seasonQuotaNote: 'OpenSubtitles teller hver episode mot dine daglige nedlastinger. Sesongpakker fra SubDL lastes ned én gang for hele sesongen.', seasonStart: 'Last ned sesongen', back: 'Tilbake', backToResults: 'Tilbake til resultatene', cancel: 'Stopp', seasonProgress: '{n} av {m} episoder ferdige', seasonSummary: '{done} lastet ned, {skipped} hadde allerede, {failed} ikke funnet', seasonDone: 'Ferdig', seasonCancelled: 'Stoppet', seasonWaiting: 'Venter', seasonWorking: 'Søker…', seasonReused: 'Allerede lastet ned, gjenbrukt', seasonHasSub: 'Har allerede undertekst', seasonNotFound: 'Fant ingen undertekst', seasonFailed: 'Kunne ikke starte nedlastingen av sesongen',
             seasonPack: 'Sesongpakke', seasonPackTip: 'Undertekster for en hel sesong. Bare episoden du ser på, hentes ut.',
             downloaded: 'Lastet ned', downloadedTip: 'Er allerede lagret ved siden av videoen. Brukes den igjen, lastes den ikke ned på nytt.', use: 'Bruk', usingExisting: 'Bruker underteksten som allerede var lastet ned',
             chipBest: 'Beste treff', chipNoSdh: 'Uten SDH', chipNoSdhTip: 'Skjul undertekster for døve og hørselshemmede', chipNoForced: 'Uten tvungne', chipNoForcedTip: 'Skjul tvungne undertekster (kun fremmedspråk)', providerTip: 'Vis resultater fra {name}', noFilterMatch: 'Ingenting samsvarer med filtrene', noFilterMatchText: 'Endre eller fjern filtrene for å se alle resultater.', clearFilters: 'Fjern filtre',
@@ -95,6 +99,7 @@
             sdhTip: 'For døve og hørselshemmede', forced: 'Tvunget', forcedTip: 'Tvunget (kun fremmedspråk)'
         },
         de: {
+            wholeSeason: 'Ganze Staffel', wholeSeasonTip: 'Untertitel für alle Folgen dieser Staffel herunterladen', seasonTitle: 'Staffel {season}', seasonIntro: 'Lädt für jede Folge ohne Untertitel in der gewählten Sprache den besten Treffer. Folgen, die schon einen haben, werden übersprungen. Es läuft weiter, auch wenn du das Fenster schließt.', seasonLanguage: 'Sprache', seasonFiltersNote: 'Deine Filter werden verwendet: {filters}.', seasonQuotaNote: 'OpenSubtitles zählt jede Folge gegen deine täglichen Downloads. Staffelpakete von SubDL werden einmal für die ganze Staffel geladen.', seasonStart: 'Staffel herunterladen', back: 'Zurück', backToResults: 'Zurück zu den Ergebnissen', cancel: 'Stoppen', seasonProgress: '{n} von {m} Folgen erledigt', seasonSummary: '{done} heruntergeladen, {skipped} hatten schon einen, {failed} nicht gefunden', seasonDone: 'Fertig', seasonCancelled: 'Gestoppt', seasonWaiting: 'Wartet', seasonWorking: 'Suche…', seasonReused: 'Schon heruntergeladen, wiederverwendet', seasonHasSub: 'Hat schon einen Untertitel', seasonNotFound: 'Kein Untertitel gefunden', seasonFailed: 'Der Staffel-Download konnte nicht gestartet werden',
             seasonPack: 'Staffelpaket', seasonPackTip: 'Untertitel für eine ganze Staffel. Nur die Folge, die du gerade schaust, wird daraus genommen.',
             downloaded: 'Heruntergeladen', downloadedTip: 'Bereits neben dem Video gespeichert. Erneutes Verwenden lädt sie nicht noch einmal herunter.', use: 'Verwenden', usingExisting: 'Verwende den bereits heruntergeladenen Untertitel',
             chipBest: 'Beste Treffer', chipNoSdh: 'Ohne SDH', chipNoSdhTip: 'Untertitel für Gehörlose und Hörgeschädigte ausblenden', chipNoForced: 'Ohne erzwungene', chipNoForcedTip: 'Erzwungene Untertitel (nur fremdsprachige Stellen) ausblenden', providerTip: 'Ergebnisse von {name} anzeigen', noFilterMatch: 'Nichts passt zu den Filtern', noFilterMatchText: 'Ändere oder entferne die Filter, um alle Ergebnisse zu sehen.', clearFilters: 'Filter zurücksetzen',
@@ -115,6 +120,7 @@
             sdhTip: 'Für Gehörlose und Hörgeschädigte', forced: 'Erzwungen', forcedTip: 'Erzwungen (nur fremdsprachige Stellen)'
         },
         fi: {
+            wholeSeason: 'Koko kausi', wholeSeasonTip: 'Lataa tekstitykset kauden kaikkiin jaksoihin', seasonTitle: 'Kausi {season}', seasonIntro: 'Lataa parhaan osuman jokaiseen jaksoon, jolta puuttuu tekstitys valitulla kielellä. Jaksot, joilla se jo on, ohitetaan. Lataus jatkuu, vaikka suljet ikkunan.', seasonLanguage: 'Kieli', seasonFiltersNote: 'Suodattimiasi käytetään: {filters}.', seasonQuotaNote: 'OpenSubtitles laskee jokaisen jakson päivittäisiin latauksiisi. SubDL:n kausipaketit ladataan kerran koko kaudelle.', seasonStart: 'Lataa kausi', back: 'Takaisin', backToResults: 'Takaisin tuloksiin', cancel: 'Pysäytä', seasonProgress: '{n}/{m} jaksoa käsitelty', seasonSummary: '{done} ladattu, {skipped} oli jo, {failed} ei löytynyt', seasonDone: 'Valmis', seasonCancelled: 'Pysäytetty', seasonWaiting: 'Odottaa', seasonWorking: 'Haetaan…', seasonReused: 'Jo ladattu, käytetty uudelleen', seasonHasSub: 'Tekstitys on jo olemassa', seasonNotFound: 'Tekstitystä ei löytynyt', seasonFailed: 'Kauden latausta ei voitu aloittaa',
             seasonPack: 'Kausipaketti', seasonPackTip: 'Tekstitykset koko kaudelle. Siitä otetaan vain jakso, jota katsot.',
             downloaded: 'Ladattu', downloadedTip: 'Tallennettu jo videon viereen. Uudelleenkäyttö ei lataa sitä uudestaan.', use: 'Käytä', usingExisting: 'Käytetään jo ladattua tekstitystä',
             chipBest: 'Parhaat osumat', chipNoSdh: 'Ei SDH', chipNoSdhTip: 'Piilota kuuroille ja huonokuuloisille tarkoitetut tekstitykset', chipNoForced: 'Ei pakotettuja', chipNoForcedTip: 'Piilota pakotetut tekstitykset (vain vieraskieliset kohdat)', providerTip: 'Näytä tulokset lähteestä {name}', noFilterMatch: 'Mikään ei vastaa suodattimia', noFilterMatchText: 'Muuta tai tyhjennä suodattimet nähdäksesi kaikki tulokset.', clearFilters: 'Tyhjennä suodattimet',
@@ -252,6 +258,7 @@
     }
 
     function onChipClick(e) {
+        if (seasonView) return;
         const btn = e.target.closest && e.target.closest('[data-filter]');
         if (!btn) return;
         e.stopPropagation();
@@ -649,15 +656,286 @@
             inputEl.value = '';
         }
 
+        updateSeasonButton();
+        exitSeasonView();
+
         try {
             inputEl.focus({ preventScroll: true });
         } catch (e) {}
 
+        // A season download that is still running in the background is shown again
+        if (isEpisode() && savedSeasonJob()) {
+            openSeasonView();
+            return;
+        }
+
         performSearch();
+    }
+
+    // =========================================================
+    // Whole season: the server works through every episode in the background
+    // =========================================================
+    const SEASON_JOB_KEY = 'subdl_season_job';
+    let seasonView = false;
+    let seasonPollTimer = null;
+    let seasonJob = null;
+
+    function isEpisode() {
+        return !!(currentItemData && (currentItemData.Type === 'Episode' || currentItemData.SeriesName));
+    }
+
+    function seasonKeyOf(item) {
+        return item ? `${item.SeriesId || item.SeriesName}|${item.ParentIndexNumber}` : '';
+    }
+
+    function savedSeasonJob() {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(SEASON_JOB_KEY) || 'null');
+            return saved && saved.season === seasonKeyOf(currentItemData) ? saved.id : null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    function updateSeasonButton() {
+        const btn = document.getElementById('subdlBtnSeason');
+        if (btn) btn.hidden = !isEpisode() || !canDownload;
+    }
+
+    function stopSeasonPolling() {
+        clearTimeout(seasonPollTimer);
+        seasonPollTimer = null;
+    }
+
+    function exitSeasonView() {
+        seasonView = false;
+        stopSeasonPolling();
+        document.querySelector('.subdl-modal')?.classList.remove('in-season');
+    }
+
+    function enterSeasonView() {
+        seasonView = true;
+        document.querySelector('.subdl-modal')?.classList.add('in-season');
+        setCount('');
+    }
+
+    async function openSeasonView() {
+        if (!isEpisode()) return;
+        closeLanguageMenu(false);
+        enterSeasonView();
+        const running = savedSeasonJob();
+        if (running) {
+            await pollSeason(running);
+            return;
+        }
+
+        renderSeasonSetup();
+    }
+
+    function seasonLanguages() {
+        const codes = (selectedLanguages && selectedLanguages.length > 0)
+            ? selectedLanguages
+            : SUPPORTED_LANGUAGES.map(l => l.code);
+        return codes.map(c => ({ code: c, name: (findLanguage(c)?.name || c).split(' / ').pop() }));
+    }
+
+    function renderSeasonSetup() {
+        const container = document.getElementById('subdlResults');
+        const season = currentItemData.ParentIndexNumber || 1;
+        const langs = seasonLanguages();
+        const activeFilters = [filters.noSdh ? t('chipNoSdh') : null, filters.noForced ? t('chipNoForced') : null].filter(Boolean);
+        container.innerHTML = `
+            <div class="subdl-season">
+                <div class="subdl-season-head">
+                    <div class="subdl-state-icon"><span class="material-icons">playlist_add_check</span></div>
+                    <div class="subdl-state-title">${escapeHtml(t('seasonTitle', { season }))}</div>
+                    <div class="subdl-season-text">${escapeHtml(t('seasonIntro'))}</div>
+                </div>
+                <div class="subdl-season-form">
+                    <span class="subdl-season-label">${escapeHtml(t('seasonLanguage'))}</span>
+                    <div class="subdl-season-langs" role="radiogroup">
+                        ${langs.map((l, i) => `
+                            <button type="button" class="subdl-chip" role="radio" data-season-lang="${escapeHtml(l.code)}" aria-pressed="${i === 0}" aria-checked="${i === 0}">${escapeHtml(l.name)}</button>
+                        `).join('')}
+                    </div>
+                </div>
+                ${activeFilters.length ? `<div class="subdl-season-note">${escapeHtml(t('seasonFiltersNote', { filters: activeFilters.join(', ') }))}</div>` : ''}
+                <div class="subdl-season-note">${escapeHtml(t('seasonQuotaNote'))}</div>
+                <div class="subdl-season-actions">
+                    <button type="button" class="subdl-chip" data-season-action="back">${escapeHtml(t('back'))}</button>
+                    <button type="button" class="subdl-search-btn" data-season-action="start">
+                        <span class="material-icons">playlist_add_check</span><span>${escapeHtml(t('seasonStart'))}</span>
+                    </button>
+                </div>
+            </div>`;
+    }
+
+    async function startSeason() {
+        const chosen = document.querySelector('[data-season-lang][aria-pressed="true"]')?.getAttribute('data-season-lang');
+        if (!chosen) return;
+        try {
+            const status = await window.ApiClient.ajax({
+                type: 'POST',
+                url: window.ApiClient.getUrl('SubtitleDownloader/SeasonDownload'),
+                data: JSON.stringify({ ItemId: currentItemData.Id, Language: chosen, NoSdh: filters.noSdh, NoForced: filters.noForced }),
+                contentType: 'application/json',
+                dataType: 'json'
+            });
+            try {
+                sessionStorage.setItem(SEASON_JOB_KEY, JSON.stringify({ id: status.Id, season: seasonKeyOf(currentItemData) }));
+            } catch (e) {}
+            renderSeasonStatus(status);
+            scheduleSeasonPoll(status);
+        } catch (ex) {
+            showToast(t('seasonFailed'), await errorText(ex), true);
+        }
+    }
+
+    async function pollSeason(jobId) {
+        try {
+            const status = await window.ApiClient.ajax({
+                type: 'GET',
+                url: window.ApiClient.getUrl(`SubtitleDownloader/SeasonDownload/${jobId}`),
+                dataType: 'json'
+            });
+            if (!seasonView) return;
+            renderSeasonStatus(status);
+            scheduleSeasonPoll(status);
+        } catch (e) {
+            // The job is gone (server restarted or too old): start over
+            try { sessionStorage.removeItem(SEASON_JOB_KEY); } catch (err) {}
+            if (seasonView) renderSeasonSetup();
+        }
+    }
+
+    function scheduleSeasonPoll(status) {
+        stopSeasonPolling();
+        if (status && status.State === 'Running' && seasonView && isModalOpen()) {
+            seasonPollTimer = setTimeout(() => pollSeason(status.Id), 1500);
+        }
+    }
+
+    const SEASON_ICONS = {
+        Pending: 'schedule', Working: 'sync', Done: 'check_circle', Reused: 'download_done',
+        Skipped: 'remove_circle_outline', NotFound: 'search_off', Failed: 'error_outline'
+    };
+
+    function seasonEpisodeText(e) {
+        switch (e.State) {
+            case 'Pending': return t('seasonWaiting');
+            case 'Working': return t('seasonWorking');
+            case 'Done': return [e.Provider, e.ReleaseName].filter(Boolean).join(' · ');
+            case 'Reused': return t('seasonReused');
+            case 'Skipped': return t('seasonHasSub');
+            case 'NotFound': return t('seasonNotFound');
+            default: return e.Message || t('downloadFailed');
+        }
+    }
+
+    function renderSeasonStatus(status) {
+        seasonJob = status;
+        const container = document.getElementById('subdlResults');
+        const eps = status.Episodes || [];
+        const handled = eps.filter(e => e.State !== 'Pending' && e.State !== 'Working').length;
+        const count = s => eps.filter(e => e.State === s).length;
+        const running = status.State === 'Running';
+        const pct = eps.length ? Math.round(handled / eps.length * 100) : 100;
+        const summary = running
+            ? t('seasonProgress', { n: handled, m: eps.length })
+            : t('seasonSummary', {
+                done: count('Done') + count('Reused'),
+                skipped: count('Skipped'),
+                failed: count('NotFound') + count('Failed')
+            });
+
+        container.innerHTML = `
+            <div class="subdl-season">
+                <div class="subdl-season-progress-head">
+                    <div>
+                        <div class="subdl-state-title">${escapeHtml(t('seasonTitle', { season: status.SeasonNumber ?? '' }))} · ${escapeHtml(status.LanguageName || status.Language)}</div>
+                        <div class="subdl-season-text">${escapeHtml(running ? summary : `${t(status.State === 'Cancelled' ? 'seasonCancelled' : 'seasonDone')}: ${summary}`)}</div>
+                    </div>
+                    ${running
+                        ? `<button type="button" class="subdl-chip" data-season-action="cancel">${escapeHtml(t('cancel'))}</button>`
+                        : `<button type="button" class="subdl-chip" data-season-action="back">${escapeHtml(t('backToResults'))}</button>`}
+                </div>
+                <div class="subdl-season-bar${running ? ' running' : ''}"><span style="width:${pct}%"></span></div>
+                ${(status.Notes || []).map(n => `<div class="subdl-error-banner"><span class="material-icons">info</span><div>${escapeHtml(n)}</div></div>`).join('')}
+                <ul class="subdl-season-list">
+                    ${eps.map(e => `
+                        <li class="subdl-season-ep state-${escapeHtml(e.State)}">
+                            <span class="material-icons">${SEASON_ICONS[e.State] || 'help_outline'}</span>
+                            <span class="subdl-season-ep-label">${escapeHtml(e.Label)}</span>
+                            <span class="subdl-season-ep-text" title="${escapeHtml(seasonEpisodeText(e))}">${escapeHtml(seasonEpisodeText(e))}</span>
+                        </li>`).join('')}
+                </ul>
+            </div>`;
+
+        if (!running) {
+            try { sessionStorage.removeItem(SEASON_JOB_KEY); } catch (e) {}
+        }
+    }
+
+    async function onSeasonClick(e) {
+        const lang = e.target.closest && e.target.closest('[data-season-lang]');
+        if (lang) {
+            e.stopPropagation();
+            document.querySelectorAll('[data-season-lang]').forEach(b => {
+                const on = b === lang;
+                b.setAttribute('aria-pressed', String(on));
+                b.setAttribute('aria-checked', String(on));
+            });
+            return;
+        }
+
+        const action = e.target.closest && e.target.closest('[data-season-action]');
+        if (!action) return;
+        e.stopPropagation();
+        switch (action.getAttribute('data-season-action')) {
+            case 'start':
+                action.disabled = true;
+                await startSeason();
+                break;
+            case 'cancel':
+                action.disabled = true;
+                try {
+                    await window.ApiClient.ajax({
+                        type: 'POST',
+                        url: window.ApiClient.getUrl(`SubtitleDownloader/SeasonDownload/${seasonJob?.Id}/Cancel`)
+                    });
+                } catch (err) {}
+                if (seasonJob) await pollSeason(seasonJob.Id);
+                break;
+            case 'back':
+                exitSeasonView();
+                if (cachedSearchResults && cachedSearchResults.length) {
+                    renderResults(cachedSearchResults);
+                } else {
+                    performSearch();
+                }
+                break;
+        }
+    }
+
+    async function errorText(ex) {
+        let reason = ex?.message || String(ex);
+        if (ex && typeof ex.text === 'function') {
+            try {
+                const text = await ex.text();
+                try {
+                    const body = JSON.parse(text);
+                    reason = body?.Message || body?.message || body?.title || text;
+                } catch (e) {
+                    reason = text || `HTTP ${ex.status}`;
+                }
+            } catch (e) {}
+        }
+        return reason;
     }
 
     function closeModal() {
         closeLanguageMenu(false);
+        stopSeasonPolling();
         const backdrop = document.getElementById('subdlModalBackdrop');
         if (backdrop) {
             backdrop.classList.remove('active');
@@ -800,6 +1078,7 @@
     }
 
     async function performSearch() {
+        if (seasonView) exitSeasonView();
         if (!currentItemData) {
             document.getElementById('subdlResults').innerHTML = stateHtml('error_outline', t('nothingPlaying'), t('nothingPlayingText'), true);
             setCount('');
@@ -1113,9 +1392,14 @@
                             <div id="subdlMeta" class="subdl-subtitle-meta"></div>
                         </div>
                     </div>
+                    <div class="subdl-header-actions">
+                        <button type="button" class="subdl-chip subdl-season-btn" id="subdlBtnSeason" hidden title="${escapeHtml(t('wholeSeasonTip'))}">
+                            <span class="material-icons">playlist_add_check</span><span>${escapeHtml(t('wholeSeason'))}</span>
+                        </button>
                     <button type="button" class="subdl-close-btn" id="subdlBtnClose" title="${escapeHtml(t('close'))}" aria-label="${escapeHtml(t('closeAria'))}">
                         <span class="material-icons">close</span>
                     </button>
+                    </div>
                 </div>
 
                 <div class="subdl-search-bar">
@@ -1148,6 +1432,11 @@
 
         backdrop.onclick = closeModal;
         backdrop.querySelector('#subdlBtnClose').onclick = closeModal;
+        backdrop.querySelector('#subdlBtnSeason').onclick = (e) => {
+            e.stopPropagation();
+            openSeasonView();
+        };
+        backdrop.querySelector('#subdlResults').addEventListener('click', onSeasonClick);
 
         backdrop.querySelector('#subdlBtnSearch').onclick = performSearch;
 

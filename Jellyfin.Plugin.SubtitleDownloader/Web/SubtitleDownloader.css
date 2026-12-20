@@ -914,6 +914,15 @@
     font-size: 17px;
 }
 
+.subdl-toast.is-error {
+    border-color: rgba(255, 107, 107, 0.35);
+}
+
+.subdl-toast.is-error .subdl-toast-icon {
+    color: var(--subdl-red);
+    background: rgba(255, 107, 107, 0.14);
+}
+
 .subdl-toast-text {
     display: flex;
     flex-direction: column;

@@ -312,7 +312,7 @@
             btn.innerHTML = `
                 <span class="material-icons closed_caption" style="position:relative;display:inline-flex;align-items:center;justify-content:center;">
                     <span style="font-size:24px;">closed_caption</span>
-                    <span style="position:absolute;bottom:-3px;right:-3px;font-size:10px;font-weight:900;background:#00a4dc;color:#fff;border-radius:50%;width:13px;height:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 4px rgba(0,0,0,0.6);line-height:1;">↓</span>
+                    <span style="position:absolute;bottom:-3px;right:-3px;font-size:10px;font-weight:900;background:linear-gradient(135deg,#00a4dc,#5b6cff);color:#fff;border-radius:50%;width:13px;height:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 4px rgba(0,0,0,0.6);line-height:1;">↓</span>
                 </span>
             `;
 
@@ -796,7 +796,7 @@
             document.body.appendChild(toast);
         }
 
-        toast.innerHTML = `<span class="material-icons" style="color: #52b54b;">check_circle</span><span>${escapeHtml(message)}</span>`;
+        toast.innerHTML = `<span class="material-icons" style="color: #34d399;">check_circle</span><span>${escapeHtml(message)}</span>`;
         toast.classList.add('show');
 
         setTimeout(() => {

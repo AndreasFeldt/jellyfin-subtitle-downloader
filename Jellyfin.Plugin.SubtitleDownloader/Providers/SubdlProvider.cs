@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
@@ -32,6 +33,9 @@ public class SubdlProvider : ISubtitleSourceProvider
         _logger = logger;
     }
 
+    private static readonly string UserAgent =
+        $"SubtitleDownloaderPlus v{typeof(SubdlProvider).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"}";
+
     public string Name => "SubDL";
 
     public bool IsEnabled => Plugin.Instance?.Configuration.SubdlEnabled ?? true;
@@ -60,126 +64,29 @@ public class SubdlProvider : ISubtitleSourceProvider
             return results;
         }
 
+        // Search by IMDb/TMDb id first (most precise); fall back to the title when SubDL does not know the id
+        var attempts = new List<string>();
+        if (!string.IsNullOrEmpty(query.ImdbId))
+        {
+            string imdb = query.ImdbId.StartsWith("tt", StringComparison.OrdinalIgnoreCase) ? query.ImdbId : $"tt{query.ImdbId}";
+            attempts.Add($"imdb_id={Uri.EscapeDataString(imdb)}");
+        }
+        else if (!string.IsNullOrEmpty(query.TmdbId))
+        {
+            attempts.Add($"tmdb_id={Uri.EscapeDataString(query.TmdbId)}");
+        }
+
+        if (!string.IsNullOrEmpty(query.CleanTitle))
+        {
+            attempts.Add($"film_name={Uri.EscapeDataString(query.CleanTitle)}");
+        }
+
         try
         {
-            var queryParams = new List<string>
+            for (int i = 0; i < attempts.Count && results.Count == 0; i++)
             {
-                $"api_key={apiKey}",
-                "releases=1",
-                "hi=1"
-            };
-
-            if (!string.IsNullOrEmpty(query.ImdbId))
-            {
-                string imdb = query.ImdbId.StartsWith("tt", StringComparison.OrdinalIgnoreCase) ? query.ImdbId : $"tt{query.ImdbId}";
-                queryParams.Add($"imdb_id={imdb}");
-            }
-            else if (!string.IsNullOrEmpty(query.TmdbId))
-            {
-                queryParams.Add($"tmdb_id={query.TmdbId}");
-            }
-            else if (!string.IsNullOrEmpty(query.CleanTitle))
-            {
-                queryParams.Add($"film_name={Uri.EscapeDataString(query.CleanTitle)}");
-            }
-
-            if (query.IsSeries)
-            {
-                queryParams.Add("type=tv");
-                if (query.SeasonNumber.HasValue) queryParams.Add($"season_number={query.SeasonNumber.Value}");
-                if (query.EpisodeNumber.HasValue) queryParams.Add($"episode_number={query.EpisodeNumber.Value}");
-            }
-            else
-            {
-                queryParams.Add("type=movie");
-                if (query.ProductionYear.HasValue) queryParams.Add($"year={query.ProductionYear.Value}");
-            }
-
-            var subdlLanguages = LanguageCodes.ToSubdl(LanguageCodes.ParseList(query.Language));
-            if (subdlLanguages.Length > 0)
-            {
-                queryParams.Add($"languages={subdlLanguages}");
-            }
-
-            var requestUrl = $"{BaseApiUrl}?" + string.Join("&", queryParams);
-            using var client = _httpClientFactory.CreateClient("SubDL");
-            client.DefaultRequestHeaders.Add("User-Agent", "Jellyfin-Server/12.0.0");
-
-            var response = await client.GetAsync(requestUrl, cancellationToken).ConfigureAwait(false);
-            if (!response.IsSuccessStatusCode)
-            {
-                int code = (int)response.StatusCode;
-                query.AddError(code switch
-                {
-                    401 or 403 => $"SubDL: the API key was rejected (HTTP {code})",
-                    429 => $"SubDL: too many requests, try again in a minute (HTTP {code})",
-                    _ => $"SubDL: request failed (HTTP {code})"
-                });
-                return results;
-            }
-
-            var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
-            var doc = JsonNode.Parse(json);
-            if (doc?["status"]?.GetValue<bool>() != true)
-            {
-                var apiError = doc?["error"]?.ToString();
-                if (!string.IsNullOrWhiteSpace(apiError))
-                {
-                    query.AddError($"SubDL: {apiError}");
-                }
-
-                return results;
-            }
-
-            var subs = doc["subtitles"]?.AsArray();
-            if (subs == null)
-            {
-                return results;
-            }
-
-            foreach (var item in subs)
-            {
-                try
-                {
-                    var release = item?["release_name"]?.ToString() ?? string.Empty;
-                    var lang = item?["lang"]?.ToString() ?? "en";
-                    var url = item?["url"]?.ToString() ?? string.Empty;
-                    var author = item?["author"]?.ToString() ?? string.Empty;
-                    bool hi = item?["hi"]?.GetValue<bool>() ?? false;
-
-                    if (string.IsNullOrEmpty(url)) continue;
-
-                    string fullDlUrl = url.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? url : $"{BaseDlUrl}{url}";
-                    string subId = $"subdl:{url.GetHashCode():x8}";
-
-                    var matchLevel = ReleaseMatcher.Compare(query.ReleaseName, release);
-                    bool isReleaseMatch = matchLevel == ReleaseMatchLevel.Release;
-                    bool isSourceMatch = matchLevel == ReleaseMatchLevel.Source;
-
-                    int score = isReleaseMatch ? 60 : isSourceMatch ? 35 : 20;
-
-                    results.Add(new SubtitleSearchResult
-                    {
-                        Id = subId,
-                        Provider = Name,
-                        Language = LanguageCodes.Normalize(lang),
-                        LanguageName = LanguageCodes.DisplayName(lang),
-                        ReleaseName = string.IsNullOrWhiteSpace(release) ? (query.CleanTitle + " (SubDL)") : release,
-                        Format = "srt",
-                        IsHashMatch = false,
-                        IsReleaseMatch = isReleaseMatch,
-                        IsSourceMatch = isSourceMatch,
-                        HearingImpaired = hi,
-                        Forced = false,
-                        DownloadUrl = fullDlUrl,
-                        Comment = string.IsNullOrEmpty(author) ? null : $"Author: {author}",
-                        SyncScore = score
-                    });
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogDebug(ex, "Failed to parse SubDL entry.");
-                }
+                bool isLast = i == attempts.Count - 1;
+                await SearchOnceAsync(apiKey, attempts[i], query, results, reportApiErrors: isLast, cancellationToken).ConfigureAwait(false);
             }
         }
         catch (Exception ex)
@@ -189,6 +96,174 @@ public class SubdlProvider : ISubtitleSourceProvider
         }
 
         return results;
+    }
+
+    private async Task SearchOnceAsync(
+        string apiKey,
+        string searchParam,
+        SubtitleSearchQuery query,
+        List<SubtitleSearchResult> results,
+        bool reportApiErrors,
+        CancellationToken cancellationToken)
+    {
+        var queryParams = new List<string>
+        {
+            $"api_key={Uri.EscapeDataString(apiKey)}",
+            searchParam,
+            "releases=1",
+            "subs_per_page=30",
+            "client=custom_integration"
+            // No "hi" parameter: hi=1 means hearing-impaired ONLY and hi=0 means none of them
+        };
+
+        if (query.IsSeries)
+        {
+            queryParams.Add("type=tv");
+            if (query.SeasonNumber.HasValue) queryParams.Add($"season_number={query.SeasonNumber.Value}");
+            if (query.EpisodeNumber.HasValue) queryParams.Add($"episode_number={query.EpisodeNumber.Value}");
+        }
+        else
+        {
+            queryParams.Add("type=movie");
+            if (query.ProductionYear.HasValue && searchParam.StartsWith("film_name=", StringComparison.Ordinal))
+            {
+                queryParams.Add($"year={query.ProductionYear.Value}");
+            }
+        }
+
+        var subdlLanguages = LanguageCodes.ToSubdl(LanguageCodes.ParseList(query.Language));
+        if (subdlLanguages.Length > 0)
+        {
+            queryParams.Add($"languages={subdlLanguages}");
+        }
+
+        var requestUrl = $"{BaseApiUrl}?" + string.Join("&", queryParams);
+        using var client = _httpClientFactory.CreateClient("SubDL");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
+        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+
+        using var response = await client.GetAsync(requestUrl, cancellationToken).ConfigureAwait(false);
+        if (!response.IsSuccessStatusCode)
+        {
+            int code = (int)response.StatusCode;
+            query.AddError(code switch
+            {
+                401 or 403 => $"SubDL: the API key was rejected (HTTP {code})",
+                429 => $"SubDL: too many requests, try again in a minute (HTTP {code})",
+                _ => $"SubDL: request failed (HTTP {code})"
+            });
+            return;
+        }
+
+        var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+        var doc = JsonNode.Parse(json);
+        if (!IsTrue(doc?["status"]))
+        {
+            var apiError = doc?["error"]?.ToString();
+            _logger.LogDebug("SubDL returned no results for {Param}: {Error}", searchParam.Split('=')[0], apiError);
+            // "Not found" for an id is expected before the title fallback; only report the final attempt
+            if (reportApiErrors && !string.IsNullOrWhiteSpace(apiError) && !apiError.Contains("can't find", StringComparison.OrdinalIgnoreCase)
+                && !apiError.Contains("not found", StringComparison.OrdinalIgnoreCase))
+            {
+                query.AddError($"SubDL: {apiError}");
+            }
+
+            return;
+        }
+
+        var subs = doc?["subtitles"] as JsonArray;
+        if (subs == null)
+        {
+            return;
+        }
+
+        int skipped = 0;
+        foreach (var item in subs)
+        {
+            try
+            {
+                var release = item?["release_name"]?.ToString() ?? string.Empty;
+                // "language" is a code such as EN or BR_PT; older responses only had "lang" (e.g. "english")
+                var langRaw = item?["language"]?.ToString();
+                if (string.IsNullOrWhiteSpace(langRaw))
+                {
+                    langRaw = item?["lang"]?.ToString();
+                }
+
+                var lang = string.IsNullOrWhiteSpace(langRaw) ? "und" : langRaw;
+                var url = item?["url"]?.ToString() ?? string.Empty;
+                var author = item?["author"]?.ToString() ?? string.Empty;
+                bool hi = IsTrue(item?["hi"]);
+
+                if (string.IsNullOrEmpty(url))
+                {
+                    continue;
+                }
+
+                string fullDlUrl = url.StartsWith("http", StringComparison.OrdinalIgnoreCase) ? url : $"{BaseDlUrl}{url}";
+                string subId = $"subdl:{url.GetHashCode():x8}";
+
+                var matchLevel = ReleaseMatcher.Compare(query.ReleaseName, release);
+                bool isReleaseMatch = matchLevel == ReleaseMatchLevel.Release;
+                bool isSourceMatch = matchLevel == ReleaseMatchLevel.Source;
+
+                int score = isReleaseMatch ? 60 : isSourceMatch ? 35 : 20;
+
+                results.Add(new SubtitleSearchResult
+                {
+                    Id = subId,
+                    Provider = Name,
+                    Language = LanguageCodes.Normalize(lang),
+                    LanguageName = LanguageCodes.DisplayName(lang),
+                    ReleaseName = string.IsNullOrWhiteSpace(release) ? (query.CleanTitle + " (SubDL)") : release,
+                    Format = "srt",
+                    IsHashMatch = false,
+                    IsReleaseMatch = isReleaseMatch,
+                    IsSourceMatch = isSourceMatch,
+                    HearingImpaired = hi,
+                    Forced = false,
+                    DownloadUrl = fullDlUrl,
+                    Comment = string.IsNullOrEmpty(author) ? null : $"Author: {author}",
+                    SyncScore = score
+                });
+            }
+            catch (Exception ex)
+            {
+                skipped++;
+                _logger.LogDebug(ex, "Failed to parse SubDL entry.");
+            }
+        }
+
+        if (skipped > 0)
+        {
+            _logger.LogWarning("SubDL: skipped {Count} results that could not be read", skipped);
+        }
+    }
+
+    // SubDL sends booleans as true/false, but also 1/0 or "1"/"0" in places
+    public static bool IsTrue(JsonNode? node)
+    {
+        if (node is not JsonValue value)
+        {
+            return false;
+        }
+
+        if (value.TryGetValue<bool>(out var b))
+        {
+            return b;
+        }
+
+        if (value.TryGetValue<int>(out var i))
+        {
+            return i != 0;
+        }
+
+        if (value.TryGetValue<string>(out var s))
+        {
+            return s == "1" || s.Equals("true", StringComparison.OrdinalIgnoreCase);
+        }
+
+        return false;
     }
 
     /// <summary>
@@ -227,7 +302,7 @@ public class SubdlProvider : ISubtitleSourceProvider
 
         using var client = _httpClientFactory.CreateClient("SubDL");
         client.MaxResponseContentBufferSize = MaxDownloadBytes;
-        client.DefaultRequestHeaders.Add("User-Agent", "Jellyfin-Server/12.0.0");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
 
         var data = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
 

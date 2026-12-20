@@ -9,6 +9,14 @@
     "imageUrl": "https://raw.githubusercontent.com/AndreasFeldt/jellyfin-subtitle-downloader/main/Jellyfin.Plugin.SubtitleDownloader/icon.png",
     "versions": [
       {
+        "version": "1.5.0.0",
+        "changelog": "https://github.com/AndreasFeldt/jellyfin-subtitle-downloader/releases/tag/v1.5.0.0",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/AndreasFeldt/jellyfin-subtitle-downloader/releases/download/v1.5.0.0/Jellyfin.Plugin.SubtitleDownloader_1.5.0.0.zip",
+        "checksum": "f3b964910cb06d7e7f9386be2d1df535",
+        "timestamp": "2026-12-20T17:59:51Z"
+      },
+      {
         "version": "1.4.0.0",
         "changelog": "https://github.com/AndreasFeldt/jellyfin-subtitle-downloader/releases/tag/v1.4.0.0",
         "targetAbi": "12.0.0.0",

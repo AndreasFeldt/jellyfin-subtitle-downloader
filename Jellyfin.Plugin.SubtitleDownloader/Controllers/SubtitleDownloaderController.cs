@@ -305,7 +305,7 @@ public class SubtitleDownloaderController : ControllerBase
     }
 
     /// <summary>
-    /// Starts downloading subtitles for every episode of the season the given episode belongs to.
+    /// Starts downloading subtitles for every episode of a season (given a season, or any episode of it).
     /// </summary>
     [HttpPost("SeasonDownload")]
     [Authorize]
@@ -316,9 +316,23 @@ public class SubtitleDownloaderController : ControllerBase
             return BadRequest("Invalid request.");
         }
 
-        if (_libraryManager.GetItemById(request.ItemId) is not Episode episode || !CanAccess(episode))
+        var item = _libraryManager.GetItemById(request.ItemId);
+        if (item == null || !CanAccess(item))
         {
-            return NotFound($"Episode with ID {request.ItemId} not found.");
+            return NotFound($"Item with ID {request.ItemId} not found.");
+        }
+
+        (Guid SeriesId, int? Season, string? SeriesName) target;
+        switch (item)
+        {
+            case Episode episode:
+                target = (episode.SeriesId, episode.ParentIndexNumber, episode.SeriesName);
+                break;
+            case Season season:
+                target = (season.SeriesId, season.IndexNumber, season.SeriesName);
+                break;
+            default:
+                return BadRequest("Choose a season or an episode.");
         }
 
         if (!await CanDownloadAsync().ConfigureAwait(false))
@@ -332,7 +346,7 @@ public class SubtitleDownloaderController : ControllerBase
             return BadRequest("Choose one language.");
         }
 
-        return Ok(_seasonDownloads.Start(userId, episode, language, request.NoSdh, request.NoForced));
+        return Ok(_seasonDownloads.Start(userId, target.SeriesId, target.Season, target.SeriesName, language, request.NoSdh, request.NoForced));
     }
 
     /// <summary>

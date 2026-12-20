@@ -27,19 +27,26 @@ namespace Jellyfin.Plugin.SubtitleDownloader.Controllers;
 [Route("SubtitleDownloader")]
 public class SubtitleDownloaderController : ControllerBase
 {
+    // Jellyfin's admin-only policy and the claim that carries the signed-in user's id
+    private const string AdminPolicy = "RequiresElevation";
+    private const string UserIdClaim = "Jellyfin-UserId";
+
     private readonly SubtitleAggregatorService _aggregatorService;
     private readonly ILibraryManager _libraryManager;
+    private readonly IUserManager _userManager;
     private readonly IConfigurationManager _configManager;
     private readonly ILogger<SubtitleDownloaderController> _logger;
 
     public SubtitleDownloaderController(
         SubtitleAggregatorService aggregatorService,
         ILibraryManager libraryManager,
+        IUserManager userManager,
         IConfigurationManager configManager,
         ILogger<SubtitleDownloaderController> logger)
     {
         _aggregatorService = aggregatorService;
         _libraryManager = libraryManager;
+        _userManager = userManager;
         _configManager = configManager;
         _logger = logger;
     }
@@ -86,7 +93,7 @@ public class SubtitleDownloaderController : ControllerBase
     /// Gets the current plugin configuration.
     /// </summary>
     [HttpGet("Configuration")]
-    [Authorize]
+    [Authorize(Policy = AdminPolicy)]
     public ActionResult<PluginConfiguration> GetConfiguration()
     {
         var config = Plugin.Instance?.Configuration ?? new PluginConfiguration();
@@ -97,7 +104,7 @@ public class SubtitleDownloaderController : ControllerBase
     /// Updates the plugin configuration.
     /// </summary>
     [HttpPost("Configuration")]
-    [Authorize]
+    [Authorize(Policy = AdminPolicy)]
     public ActionResult UpdateConfiguration([FromBody] PluginConfiguration newConfig)
     {
         if (newConfig == null)
@@ -113,7 +120,7 @@ public class SubtitleDownloaderController : ControllerBase
     /// Tests connectivity for one or all providers.
     /// </summary>
     [HttpPost("TestProvider")]
-    [Authorize]
+    [Authorize(Policy = AdminPolicy)]
     public async Task<ActionResult> TestProvider([FromQuery] string? provider, CancellationToken cancellationToken)
     {
         var results = await _aggregatorService.TestProvidersAsync(provider, cancellationToken).ConfigureAwait(false);
@@ -127,7 +134,30 @@ public class SubtitleDownloaderController : ControllerBase
     [Authorize]
     public ActionResult GetLanguages()
     {
-        return Ok(LanguageCodes.All.Select(l => new { code = l.Code, threeLetter = l.ThreeLetter, name = l.Name }));
+        var defaults = LanguageCodes.ParseList(Plugin.Instance?.Configuration.PreferredLanguages)
+            .Where(c => LanguageCodes.Find(c) != null)
+            .ToList();
+
+        return Ok(new
+        {
+            languages = LanguageCodes.All.Select(l => new { code = l.Code, threeLetter = l.ThreeLetter, name = l.Name }),
+            defaults
+        });
+    }
+
+    /// <summary>
+    /// True if the signed-in user may see the item (library access, parental rating).
+    /// </summary>
+    private bool CanAccess(BaseItem item)
+    {
+        var claim = User.FindFirst(UserIdClaim)?.Value;
+        if (!Guid.TryParse(claim, out var userId))
+        {
+            return false;
+        }
+
+        var user = _userManager.GetUserById(userId);
+        return user != null && item.IsVisibleStandalone(user);
     }
 
     /// <summary>
@@ -159,7 +189,7 @@ public class SubtitleDownloaderController : ControllerBase
         CancellationToken cancellationToken)
     {
         var item = _libraryManager.GetItemById(itemId) as Video;
-        if (item == null)
+        if (item == null || !CanAccess(item))
         {
             return NotFound($"Item with ID {itemId} not found.");
         }
@@ -232,7 +262,8 @@ public class SubtitleDownloaderController : ControllerBase
                 movieHash,
                 hasHash = !string.IsNullOrEmpty(movieHash)
             },
-            results
+            results,
+            errors = searchQuery.Errors.Distinct().OrderBy(e => e, StringComparer.Ordinal).ToList()
         });
     }
 
@@ -248,6 +279,12 @@ public class SubtitleDownloaderController : ControllerBase
         if (request == null || string.IsNullOrEmpty(request.SubtitleId))
         {
             return BadRequest("Invalid download request.");
+        }
+
+        var item = _libraryManager.GetItemById(request.ItemId) as Video;
+        if (item == null || !CanAccess(item))
+        {
+            return NotFound($"Item with ID {request.ItemId} not found.");
         }
 
         try

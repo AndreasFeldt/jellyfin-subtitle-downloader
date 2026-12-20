@@ -138,6 +138,22 @@ public static class LanguageCodes
     }
 
     /// <summary>
+    /// Returns a language code that is safe to use in a file name: a known language's code,
+    /// otherwise a plain ISO-style code (e.g. "xx" or "xx-yy"), otherwise "und".
+    /// </summary>
+    public static string SafeFileCode(string? codeOrName)
+    {
+        var known = Find(codeOrName);
+        if (known != null)
+        {
+            return known.Code;
+        }
+
+        var candidate = (codeOrName ?? string.Empty).Trim().ToLowerInvariant();
+        return System.Text.RegularExpressions.Regex.IsMatch(candidate, "^[a-z]{2,3}(-[a-z]{2,4})?$") ? candidate : "und";
+    }
+
+    /// <summary>
     /// Gets a display name for a code or name.
     /// </summary>
     public static string DisplayName(string? codeOrName)

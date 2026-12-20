@@ -20,6 +20,7 @@ namespace Jellyfin.Plugin.SubtitleDownloader.Providers;
 public class OpenSubtitlesProvider : ISubtitleSourceProvider
 {
     private const string BaseUrl = "https://api.opensubtitles.com/api/v1";
+    private const long MaxSubtitleBytes = 10 * 1024 * 1024;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<OpenSubtitlesProvider> _logger;
     private string? _cachedJwtToken;
@@ -32,6 +33,44 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
     }
 
     public string Name => "OpenSubtitles";
+
+    /// <summary>
+    /// Gets quota information from the last download, e.g. "4 OpenSubtitles downloads left today".
+    /// </summary>
+    public string? LastQuotaInfo { get; private set; }
+
+    /// <summary>
+    /// Turns an unsuccessful OpenSubtitles response into a readable message.
+    /// </summary>
+    private static async Task<string> DescribeErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        string? apiMessage = null;
+        try
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            var node = JsonNode.Parse(body);
+            apiMessage = node?["message"]?.ToString() ?? node?["errors"]?[0]?.ToString();
+        }
+        catch
+        {
+            // Body was not JSON
+        }
+
+        int code = (int)response.StatusCode;
+        string reason = code switch
+        {
+            401 => "the API key or login was rejected",
+            403 => "access denied",
+            406 => "the daily download limit has been reached",
+            429 => "too many requests, try again in a minute",
+            >= 500 => "the service is having problems",
+            _ => "request failed"
+        };
+
+        return string.IsNullOrWhiteSpace(apiMessage)
+            ? $"OpenSubtitles: {reason} (HTTP {code})"
+            : $"OpenSubtitles: {reason} (HTTP {code}): {apiMessage}";
+    }
 
     public bool IsEnabled => Plugin.Instance?.Configuration.OpenSubtitlesEnabled ?? true;
 
@@ -122,6 +161,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "OpenSubtitles hash search failed for hash {Hash}", query.MovieHash);
+                query.AddError(ex is HttpRequestException ? ex.Message : $"OpenSubtitles: {ex.Message}");
             }
         }
 
@@ -183,6 +223,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "OpenSubtitles metadata search failed for title {Title}", query.CleanTitle);
+            query.AddError(ex is HttpRequestException ? ex.Message : $"OpenSubtitles: {ex.Message}");
         }
 
         return results;
@@ -199,7 +240,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         var response = await client.GetAsync(url, cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            return list;
+            throw new HttpRequestException(await DescribeErrorAsync(response, cancellationToken).ConfigureAwait(false));
         }
 
         var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
@@ -319,12 +360,17 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         var response = await client.PostAsync($"{BaseUrl}/download", jsonContent, cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
-            throw new InvalidOperationException($"OpenSubtitles download failed with status {response.StatusCode}.");
+            throw new InvalidOperationException(await DescribeErrorAsync(response, cancellationToken).ConfigureAwait(false));
         }
 
         var responseJson = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
         var doc = JsonNode.Parse(responseJson);
         var downloadLink = doc?["link"]?.GetValue<string>();
+
+        var remaining = doc?["remaining"]?.ToString();
+        LastQuotaInfo = string.IsNullOrWhiteSpace(remaining)
+            ? null
+            : $"{remaining} OpenSubtitles downloads left today";
 
         if (string.IsNullOrEmpty(downloadLink))
         {
@@ -332,7 +378,8 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         }
 
         // Fetch actual subtitle bytes from downloadLink
-        using var fileClient = new HttpClient();
+        using var fileClient = _httpClientFactory.CreateClient("OpenSubtitlesFiles");
+        fileClient.MaxResponseContentBufferSize = MaxSubtitleBytes;
         fileClient.DefaultRequestHeaders.Add("User-Agent", "Jellyfin-Server/12.0.0");
         return await fileClient.GetByteArrayAsync(downloadLink, cancellationToken).ConfigureAwait(false);
     }

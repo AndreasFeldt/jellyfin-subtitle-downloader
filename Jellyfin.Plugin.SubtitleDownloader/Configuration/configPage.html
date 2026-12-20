@@ -25,9 +25,9 @@
 
                         <div class="subdl-input-container">
                             <div class="inputContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="txtPreferredLanguages">Preferred Languages</label>
-                                <input is="emby-input" type="text" id="txtPreferredLanguages" label="Preferred Languages" />
-                                <div class="fieldDescription">Comma-separated language codes, e.g. <code>en,fa,es,fr</code>. These appear at the top of the in-player language selector.</div>
+                                <label class="inputLabel inputLabelUnfocused" for="txtPreferredLanguages">Default Search Languages</label>
+                                <input is="emby-input" type="text" id="txtPreferredLanguages" label="Default Search Languages" />
+                                <div class="fieldDescription">Comma-separated language codes, e.g. <code>sv,en</code>. Used when a user has not picked languages in the player and has no subtitle language set in their Jellyfin profile.</div>
                             </div>
                         </div>
 
@@ -35,13 +35,6 @@
                             <label class="checkboxContainer">
                                 <input is="emby-checkbox" type="checkbox" id="chkSaveToMediaDirectory" />
                                 <span>Save downloaded subtitles beside video file in media library (e.g. <code>Movie.en.srt</code>)</span>
-                            </label>
-                        </div>
-
-                        <div class="subdl-input-container">
-                            <label class="checkboxContainer">
-                                <input is="emby-checkbox" type="checkbox" id="chkHighlightSyncMatches" />
-                                <span>Highlight exact hash & release sync matches in player</span>
                             </label>
                         </div>
 
@@ -183,9 +176,8 @@
                         url: ApiClient.getUrl("SubtitleDownloader/Configuration"),
                         dataType: "json"
                     }).then(function (config) {
-                        page.querySelector("#txtPreferredLanguages").value = config.PreferredLanguages || "en,fa";
+                        page.querySelector("#txtPreferredLanguages").value = config.PreferredLanguages || "en";
                         page.querySelector("#chkSaveToMediaDirectory").checked = config.SaveToMediaDirectory !== false;
-                        page.querySelector("#chkHighlightSyncMatches").checked = config.HighlightSyncMatches !== false;
                         page.querySelector("#chkDisableScriptInjectionMiddleware").checked = config.DisableScriptInjectionMiddleware === true;
 
                         page.querySelector("#chkOpenSubtitlesEnabled").checked = config.OpenSubtitlesEnabled !== false;
@@ -210,7 +202,6 @@
                     var config = {
                         PreferredLanguages: page.querySelector("#txtPreferredLanguages").value,
                         SaveToMediaDirectory: page.querySelector("#chkSaveToMediaDirectory").checked,
-                        HighlightSyncMatches: page.querySelector("#chkHighlightSyncMatches").checked,
                         DisableScriptInjectionMiddleware: page.querySelector("#chkDisableScriptInjectionMiddleware").checked,
 
                         OpenSubtitlesEnabled: page.querySelector("#chkOpenSubtitlesEnabled").checked,

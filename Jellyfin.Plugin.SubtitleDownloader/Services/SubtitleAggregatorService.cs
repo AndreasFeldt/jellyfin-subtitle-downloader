@@ -96,6 +96,7 @@ public class SubtitleAggregatorService
             catch (Exception ex)
             {
                 _logger.LogWarning(ex, "Provider {Provider} search failed for {Title}", p.Name, query.CleanTitle);
+                query.AddError($"{p.Name}: {ex.Message}");
                 return new List<SubtitleSearchResult>();
             }
         });
@@ -114,6 +115,9 @@ public class SubtitleAggregatorService
             .ThenByDescending(r => r.SyncScore)
             .ThenByDescending(r => r.DownloadCount ?? 0)
             .ThenByDescending(r => r.Rating ?? 0)
+            // The same file can come back from several searches (hash + title); keep the best-ranked copy
+            .GroupBy(r => $"{r.Provider}|{(string.IsNullOrEmpty(r.FileId) ? (r.DownloadUrl ?? r.Id) : r.FileId)}", StringComparer.OrdinalIgnoreCase)
+            .Select(g => g.First())
             .ToList();
 
         return sorted;
@@ -157,6 +161,12 @@ public class SubtitleAggregatorService
             };
         }
 
+        // Never trust the language from the browser in a file name ("../" etc.)
+        string language = LanguageCodes.SafeFileCode(request.Language);
+
+        // Jellyfin reads ".forced" / ".sdh" in the file name and flags the track accordingly
+        string flags = (request.Forced ? ".forced" : string.Empty) + (request.HearingImpaired ? ".sdh" : string.Empty);
+
         // 2. Download raw bytes
         byte[] rawBytes = await provider.DownloadAsync(request, cancellationToken).ConfigureAwait(false);
         if (rawBytes == null || rawBytes.Length == 0)
@@ -169,13 +179,13 @@ public class SubtitleAggregatorService
         }
 
         // 3. Decode to clean UTF-8 string (fixing Persian Windows-1256, ISO-8859, etc.)
-        string srtText = SubtitleFormatConverter.DecodeBytesToUtf8(rawBytes, request.Language);
+        string srtText = SubtitleFormatConverter.DecodeBytesToUtf8(rawBytes, language);
         string vttText = SubtitleFormatConverter.ConvertSrtToVtt(srtText);
         var trackEvents = SubtitleFormatConverter.ParseSrtToTrackEvents(srtText);
 
         string downloadId = Guid.NewGuid().ToString("N");
         string? savedFilePath = null;
-        string fileName = $"{request.Language}.srt";
+        string fileName = $"{language}{flags}.srt";
         int? discoveredIndex = null;
 
         var videoItem = _libraryManager.GetItemById(request.ItemId) as Video;
@@ -190,12 +200,12 @@ public class SubtitleAggregatorService
                 {
                     string dir = Path.GetDirectoryName(videoItem.Path)!;
                     string baseName = Path.GetFileNameWithoutExtension(videoItem.Path);
-                    string targetFile = Path.Combine(dir, $"{baseName}.{request.Language}.srt");
+                    string targetFile = Path.Combine(dir, $"{baseName}.{language}{flags}.srt");
 
                     // If file exists, try appending provider
                     if (File.Exists(targetFile))
                     {
-                        targetFile = Path.Combine(dir, $"{baseName}.{request.Language}.{provider.Name.ToLowerInvariant()}.srt");
+                        targetFile = Path.Combine(dir, $"{baseName}.{language}{flags}.{provider.Name.ToLowerInvariant()}.srt");
                     }
 
                     File.WriteAllText(targetFile, srtText, System.Text.Encoding.UTF8);
@@ -243,7 +253,7 @@ public class SubtitleAggregatorService
             SrtContent = srtText,
             VttContent = vttText,
             TrackEvents = trackEvents,
-            Language = request.Language,
+            Language = language,
             FilePath = savedFilePath
         };
         _streamCache[downloadId] = cacheEntry;
@@ -258,10 +268,11 @@ public class SubtitleAggregatorService
             TrackEvents = trackEvents,
             FileName = fileName,
             FilePath = savedFilePath,
-            Language = request.Language,
+            Language = language,
             LanguageName = provider.Name,
             Provider = provider.Name,
-            StreamIndex = discoveredIndex
+            StreamIndex = discoveredIndex,
+            QuotaInfo = (provider as OpenSubtitlesProvider)?.LastQuotaInfo
         };
     }
 

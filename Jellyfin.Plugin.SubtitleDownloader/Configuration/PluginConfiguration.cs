@@ -39,29 +39,20 @@ public class PluginConfiguration : BasePluginConfiguration
     public string SubdlApiKey { get; set; } = string.Empty;
 
     /// <summary>
-    /// Gets or sets a value indicating whether Podnapisi provider is enabled.
-    /// </summary>
-    public bool PodnapisiEnabled { get; set; } = true;
-
-    /// <summary>
     /// Gets or sets a value indicating whether internal Jellyfin subtitle providers are enabled.
     /// </summary>
     public bool JellyfinInternalEnabled { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets comma-separated preferred languages (e.g. "en,fa,es").
+    /// Gets or sets the comma-separated default search languages (e.g. "sv,en"), used when a user has
+    /// neither chosen languages in the player nor set a subtitle language in their Jellyfin profile.
     /// </summary>
-    public string PreferredLanguages { get; set; } = "en,fa";
+    public string PreferredLanguages { get; set; } = "en";
 
     /// <summary>
     /// Gets or sets a value indicating whether downloaded subtitles should be saved directly next to media files.
     /// </summary>
     public bool SaveToMediaDirectory { get; set; } = true;
-
-    /// <summary>
-    /// Gets or sets a value indicating whether exact hash/sync matches should be automatically highlighted.
-    /// </summary>
-    public bool HighlightSyncMatches { get; set; } = true;
 
     /// <summary>
     /// Gets or sets a value indicating whether to disable request-time script injection middleware.

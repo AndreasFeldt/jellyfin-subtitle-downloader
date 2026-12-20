@@ -20,6 +20,9 @@ public class SubdlProvider : ISubtitleSourceProvider
 {
     private const string BaseApiUrl = "https://api.subdl.com/api/v1/subtitles";
     private const string BaseDlUrl = "https://dl.subdl.com";
+    private const string DownloadHost = "dl.subdl.com";
+    private const long MaxDownloadBytes = 20 * 1024 * 1024;
+    private const long MaxSubtitleBytes = 10 * 1024 * 1024;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<SubdlProvider> _logger;
 
@@ -105,6 +108,13 @@ public class SubdlProvider : ISubtitleSourceProvider
             var response = await client.GetAsync(requestUrl, cancellationToken).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
+                int code = (int)response.StatusCode;
+                query.AddError(code switch
+                {
+                    401 or 403 => $"SubDL: the API key was rejected (HTTP {code})",
+                    429 => $"SubDL: too many requests, try again in a minute (HTTP {code})",
+                    _ => $"SubDL: request failed (HTTP {code})"
+                });
                 return results;
             }
 
@@ -112,6 +122,12 @@ public class SubdlProvider : ISubtitleSourceProvider
             var doc = JsonNode.Parse(json);
             if (doc?["status"]?.GetValue<bool>() != true)
             {
+                var apiError = doc?["error"]?.ToString();
+                if (!string.IsNullOrWhiteSpace(apiError))
+                {
+                    query.AddError($"SubDL: {apiError}");
+                }
+
                 return results;
             }
 
@@ -180,6 +196,7 @@ public class SubdlProvider : ISubtitleSourceProvider
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "SubDL search failed for {Title}", query.CleanTitle);
+            query.AddError($"SubDL: {ex.Message}");
         }
 
         return results;
@@ -193,10 +210,22 @@ public class SubdlProvider : ISubtitleSourceProvider
             throw new ArgumentException("Download URL is required for SubDL provider.");
         }
 
+        // The URL comes from the browser: only ever fetch from SubDL's own download host,
+        // otherwise any signed-in user could make the server request internal addresses (SSRF).
+        if (!Uri.TryCreate(downloadUrl, UriKind.Absolute, out var uri)
+            || uri.Scheme != Uri.UriSchemeHttps
+            || !string.Equals(uri.Host, DownloadHost, StringComparison.OrdinalIgnoreCase)
+            || !uri.IsDefaultPort
+            || !string.IsNullOrEmpty(uri.UserInfo))
+        {
+            throw new ArgumentException("Refusing to download a SubDL subtitle from an unexpected address.");
+        }
+
         using var client = _httpClientFactory.CreateClient("SubDL");
+        client.MaxResponseContentBufferSize = MaxDownloadBytes;
         client.DefaultRequestHeaders.Add("User-Agent", "Jellyfin-Server/12.0.0");
 
-        var data = await client.GetByteArrayAsync(downloadUrl, cancellationToken).ConfigureAwait(false);
+        var data = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
 
         // SubDL often returns zip files. Extract if zip.
         if (data.Length >= 4 && data[0] == 0x50 && data[1] == 0x4B && data[2] == 0x03 && data[3] == 0x04)
@@ -207,6 +236,12 @@ public class SubdlProvider : ISubtitleSourceProvider
             ZipArchiveEntry? bestEntry = null;
             foreach (var entry in archive.Entries)
             {
+                // Skip oversized entries (zip bombs)
+                if (entry.Length > MaxSubtitleBytes)
+                {
+                    continue;
+                }
+
                 if (entry.FullName.EndsWith(".srt", StringComparison.OrdinalIgnoreCase) ||
                     entry.FullName.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase))
                 {
@@ -221,7 +256,19 @@ public class SubdlProvider : ISubtitleSourceProvider
             {
                 using var entryStream = bestEntry.Open();
                 using var outMs = new MemoryStream();
-                await entryStream.CopyToAsync(outMs, cancellationToken).ConfigureAwait(false);
+                var buffer = new byte[81920];
+                int read;
+                while ((read = await entryStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+                {
+                    // entry.Length is only what the archive claims; enforce the limit while reading too
+                    if (outMs.Length + read > MaxSubtitleBytes)
+                    {
+                        throw new InvalidOperationException("Subtitle in SubDL archive is too large.");
+                    }
+
+                    outMs.Write(buffer, 0, read);
+                }
+
                 return outMs.ToArray();
             }
         }

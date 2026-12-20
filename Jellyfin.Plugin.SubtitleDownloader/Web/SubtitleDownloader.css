@@ -458,3 +458,22 @@ button.subdl-select-lang {
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
+
+/* Provider errors shown above the results */
+.subdl-error-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    color: #fde68a;
+    font-size: 0.85rem;
+    line-height: 1.4;
+}
+
+.subdl-error-banner .material-icons {
+    color: #f59e0b;
+    font-size: 20px;
+}

@@ -15,6 +15,7 @@
     // =========================================================
     const I18N = {
         en: {
+            seasonPack: 'Season pack', seasonPackTip: 'Subtitles for a whole season. Only the episode you are watching is taken from it.',
             downloaded: 'Downloaded', downloadedTip: 'Already saved next to the video. Using it again does not download it a second time.', use: 'Use', usingExisting: 'Using the subtitle that was already downloaded',
             chipBest: 'Best matches', chipNoSdh: 'No SDH', chipNoSdhTip: 'Hide subtitles for the deaf and hard of hearing', chipNoForced: 'No forced', chipNoForcedTip: 'Hide forced (foreign parts only) subtitles', providerTip: 'Show results from {name}', noFilterMatch: 'Nothing matches the filters', noFilterMatchText: 'Change or clear the filters to see all results.', clearFilters: 'Clear filters',
             allLanguages: 'All languages', osdButton: 'Search & download subtitles', activeVideo: 'Active video',
@@ -34,6 +35,7 @@
             sdhTip: 'For the deaf and hard of hearing', forced: 'Forced', forcedTip: 'Forced (foreign parts only)'
         },
         sv: {
+            seasonPack: 'Säsongspaket', seasonPackTip: 'Undertexter för en hel säsong. Bara avsnittet du tittar på plockas ut.',
             downloaded: 'Nedladdad', downloadedTip: 'Finns redan sparad bredvid videon. Används den igen laddas den inte ner en gång till.', use: 'Använd', usingExisting: 'Använder undertexten som redan var nedladdad',
             chipBest: 'Bästa träffar', chipNoSdh: 'Utan SDH', chipNoSdhTip: 'Dölj undertexter för döva och hörselskadade', chipNoForced: 'Utan tvingade', chipNoForcedTip: 'Dölj tvingade undertexter (bara främmande språk)', providerTip: 'Visa resultat från {name}', noFilterMatch: 'Inget matchar filtren', noFilterMatchText: 'Ändra eller rensa filtren för att se alla resultat.', clearFilters: 'Rensa filter',
             allLanguages: 'Alla språk', osdButton: 'Sök och ladda ner undertexter', activeVideo: 'Aktuell video',
@@ -53,6 +55,7 @@
             sdhTip: 'För döva och hörselskadade', forced: 'Tvingad', forcedTip: 'Tvingad (bara främmande språk)'
         },
         da: {
+            seasonPack: 'Sæsonpakke', seasonPackTip: 'Undertekster til en hel sæson. Kun episoden, du ser, tages ud.',
             downloaded: 'Downloadet', downloadedTip: 'Er allerede gemt ved siden af videoen. Bruges den igen, downloades den ikke en gang til.', use: 'Brug', usingExisting: 'Bruger underteksten, der allerede var downloadet',
             chipBest: 'Bedste match', chipNoSdh: 'Uden SDH', chipNoSdhTip: 'Skjul undertekster for døve og hørehæmmede', chipNoForced: 'Uden tvungne', chipNoForcedTip: 'Skjul tvungne undertekster (kun fremmedsprog)', providerTip: 'Vis resultater fra {name}', noFilterMatch: 'Intet matcher filtrene', noFilterMatchText: 'Ret eller ryd filtrene for at se alle resultater.', clearFilters: 'Ryd filtre',
             allLanguages: 'Alle sprog', osdButton: 'Søg og download undertekster', activeVideo: 'Aktiv video',
@@ -72,6 +75,7 @@
             sdhTip: 'For døve og hørehæmmede', forced: 'Tvungen', forcedTip: 'Tvungen (kun fremmedsprog)'
         },
         no: {
+            seasonPack: 'Sesongpakke', seasonPackTip: 'Undertekster for en hel sesong. Bare episoden du ser på, hentes ut.',
             downloaded: 'Lastet ned', downloadedTip: 'Er allerede lagret ved siden av videoen. Brukes den igjen, lastes den ikke ned på nytt.', use: 'Bruk', usingExisting: 'Bruker underteksten som allerede var lastet ned',
             chipBest: 'Beste treff', chipNoSdh: 'Uten SDH', chipNoSdhTip: 'Skjul undertekster for døve og hørselshemmede', chipNoForced: 'Uten tvungne', chipNoForcedTip: 'Skjul tvungne undertekster (kun fremmedspråk)', providerTip: 'Vis resultater fra {name}', noFilterMatch: 'Ingenting samsvarer med filtrene', noFilterMatchText: 'Endre eller fjern filtrene for å se alle resultater.', clearFilters: 'Fjern filtre',
             allLanguages: 'Alle språk', osdButton: 'Søk og last ned undertekster', activeVideo: 'Aktiv video',
@@ -91,6 +95,7 @@
             sdhTip: 'For døve og hørselshemmede', forced: 'Tvunget', forcedTip: 'Tvunget (kun fremmedspråk)'
         },
         de: {
+            seasonPack: 'Staffelpaket', seasonPackTip: 'Untertitel für eine ganze Staffel. Nur die Folge, die du gerade schaust, wird daraus genommen.',
             downloaded: 'Heruntergeladen', downloadedTip: 'Bereits neben dem Video gespeichert. Erneutes Verwenden lädt sie nicht noch einmal herunter.', use: 'Verwenden', usingExisting: 'Verwende den bereits heruntergeladenen Untertitel',
             chipBest: 'Beste Treffer', chipNoSdh: 'Ohne SDH', chipNoSdhTip: 'Untertitel für Gehörlose und Hörgeschädigte ausblenden', chipNoForced: 'Ohne erzwungene', chipNoForcedTip: 'Erzwungene Untertitel (nur fremdsprachige Stellen) ausblenden', providerTip: 'Ergebnisse von {name} anzeigen', noFilterMatch: 'Nichts passt zu den Filtern', noFilterMatchText: 'Ändere oder entferne die Filter, um alle Ergebnisse zu sehen.', clearFilters: 'Filter zurücksetzen',
             allLanguages: 'Alle Sprachen', osdButton: 'Untertitel suchen und herunterladen', activeVideo: 'Aktuelles Video',
@@ -110,6 +115,7 @@
             sdhTip: 'Für Gehörlose und Hörgeschädigte', forced: 'Erzwungen', forcedTip: 'Erzwungen (nur fremdsprachige Stellen)'
         },
         fi: {
+            seasonPack: 'Kausipaketti', seasonPackTip: 'Tekstitykset koko kaudelle. Siitä otetaan vain jakso, jota katsot.',
             downloaded: 'Ladattu', downloadedTip: 'Tallennettu jo videon viereen. Uudelleenkäyttö ei lataa sitä uudestaan.', use: 'Käytä', usingExisting: 'Käytetään jo ladattua tekstitystä',
             chipBest: 'Parhaat osumat', chipNoSdh: 'Ei SDH', chipNoSdhTip: 'Piilota kuuroille ja huonokuuloisille tarkoitetut tekstitykset', chipNoForced: 'Ei pakotettuja', chipNoForcedTip: 'Piilota pakotetut tekstitykset (vain vieraskieliset kohdat)', providerTip: 'Näytä tulokset lähteestä {name}', noFilterMatch: 'Mikään ei vastaa suodattimia', noFilterMatchText: 'Muuta tai tyhjennä suodattimet nähdäksesi kaikki tulokset.', clearFilters: 'Tyhjennä suodattimet',
             allLanguages: 'Kaikki kielet', osdButton: 'Hae ja lataa tekstityksiä', activeVideo: 'Toistettava video',
@@ -905,6 +911,7 @@
                     <div class="subdl-release-row">
                         <div class="subdl-release-name" title="${escapeHtml(item.ReleaseName)}">${escapeHtml(item.ReleaseName)}</div>
                         ${matchPill}
+                        ${item.IsSeasonPack ? `<span class="subdl-match-pill pack" title="${escapeHtml(t('seasonPackTip'))}">${escapeHtml(t('seasonPack'))}</span>` : ''}
                         ${item.AlreadyDownloaded ? `<span class="subdl-match-pill downloaded" title="${escapeHtml(t('downloadedTip'))}"><span class="material-icons">download_done</span>${escapeHtml(t('downloaded'))}</span>` : ''}
                     </div>
                     <div class="subdl-badges-row">${meta}${flags}</div>

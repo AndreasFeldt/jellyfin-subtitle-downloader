@@ -648,10 +648,11 @@
             if (provider.toLowerCase().includes('subdl')) providerClass = 'provider-subdl';
             else if (provider.toLowerCase().includes('jellyfin')) providerClass = 'provider-jf';
 
-            const matchIcon = item.IsHashMatch ? 'verified' : item.IsReleaseMatch ? 'movie_filter' : 'subtitles';
+            const matchIcon = item.IsHashMatch ? 'verified' : item.IsReleaseMatch ? 'movie_filter' : item.IsSourceMatch ? 'album' : 'subtitles';
             const matchPill = item.IsHashMatch
                 ? '<span class="subdl-match-pill hash" title="File hash matches your video">Perfect sync</span>'
-                : item.IsReleaseMatch ? '<span class="subdl-match-pill release" title="Release name matches your file">Release match</span>' : '';
+                : item.IsReleaseMatch ? '<span class="subdl-match-pill release" title="Same release group and source as your file">Release match</span>'
+                : item.IsSourceMatch ? '<span class="subdl-match-pill source" title="Same kind of source as your file (e.g. BluRay or the same streaming service). Timing often fits, but not always.">Same source</span>' : '';
 
             const meta = [
                 `<span class="subdl-meta-item ${providerClass}"><span class="subdl-provider-dot"></span>${escapeHtml(provider)}</span>`,

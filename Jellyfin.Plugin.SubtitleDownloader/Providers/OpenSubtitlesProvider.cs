@@ -301,25 +301,14 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
                 var comments = attributes["comments"]?.ToString();
 
                 // Compute release match
-                bool isReleaseMatch = false;
-                if (!string.IsNullOrEmpty(query.ReleaseName) && !string.IsNullOrEmpty(release))
-                {
-                    var cleanRelease = query.ReleaseName.ToLowerInvariant();
-                    var subRelease = release.ToLowerInvariant();
-                    string[] tokens = { "1080p", "720p", "2160p", "bluray", "web-dl", "webrip", "rarbg", "yts", "psa", "galaxyrg", "evo" };
-                    foreach (var token in tokens)
-                    {
-                        if (cleanRelease.Contains(token) && subRelease.Contains(token))
-                        {
-                            isReleaseMatch = true;
-                            break;
-                        }
-                    }
-                }
+                var matchLevel = ReleaseMatcher.Compare(query.ReleaseName, release);
+                bool isReleaseMatch = matchLevel == ReleaseMatchLevel.Release;
+                bool isSourceMatch = matchLevel == ReleaseMatchLevel.Source;
 
                 int score = 0;
                 if (isHashMatch) score += 100;
                 if (isReleaseMatch) score += 40;
+                if (isSourceMatch) score += 15;
                 if (downloads.HasValue && downloads.Value > 1000) score += 10;
                 if (rating.HasValue && rating.Value > 4) score += 10;
 
@@ -334,6 +323,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
                     Format = format,
                     IsHashMatch = isHashMatch,
                     IsReleaseMatch = isReleaseMatch,
+                    IsSourceMatch = isSourceMatch,
                     HearingImpaired = hearingImpaired,
                     Forced = forced,
                     Rating = rating,

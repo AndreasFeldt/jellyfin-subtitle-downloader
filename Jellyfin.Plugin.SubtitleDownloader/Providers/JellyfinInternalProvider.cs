@@ -73,26 +73,14 @@ public class JellyfinInternalProvider : ISubtitleSourceProvider
             foreach (var sub in remoteSubs)
             {
                 bool isHashMatch = sub.IsHashMatch ?? false;
-                bool isReleaseMatch = false;
-
-                if (!string.IsNullOrEmpty(query.ReleaseName) && !string.IsNullOrEmpty(sub.Name))
-                {
-                    var cleanRelease = query.ReleaseName.ToLowerInvariant();
-                    var subRelease = sub.Name.ToLowerInvariant();
-                    string[] tokens = { "1080p", "720p", "2160p", "bluray", "web-dl", "webrip", "rarbg", "yts", "psa", "galaxyrg", "evo" };
-                    foreach (var token in tokens)
-                    {
-                        if (cleanRelease.Contains(token) && subRelease.Contains(token))
-                        {
-                            isReleaseMatch = true;
-                            break;
-                        }
-                    }
-                }
+                var matchLevel = ReleaseMatcher.Compare(query.ReleaseName, sub.Name);
+                bool isReleaseMatch = matchLevel == ReleaseMatchLevel.Release;
+                bool isSourceMatch = matchLevel == ReleaseMatchLevel.Source;
 
                 int score = 0;
                 if (isHashMatch) score += 100;
                 if (isReleaseMatch) score += 50;
+                if (isSourceMatch) score += 20;
                 if (sub.DownloadCount.HasValue && sub.DownloadCount.Value > 1000) score += 10;
                 if (sub.CommunityRating.HasValue && sub.CommunityRating.Value > 4) score += 10;
 
@@ -107,6 +95,7 @@ public class JellyfinInternalProvider : ISubtitleSourceProvider
                     Format = string.IsNullOrWhiteSpace(sub.Format) ? "srt" : sub.Format.ToLowerInvariant(),
                     IsHashMatch = isHashMatch,
                     IsReleaseMatch = isReleaseMatch,
+                    IsSourceMatch = isSourceMatch,
                     HearingImpaired = sub.HearingImpaired ?? false,
                     Forced = sub.Forced ?? false,
                     Rating = sub.CommunityRating,

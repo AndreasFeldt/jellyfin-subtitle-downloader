@@ -72,6 +72,7 @@ public class SubtitleAggregatorService
         var sorted = allResults
             .OrderByDescending(r => r.IsHashMatch)
             .ThenByDescending(r => r.IsReleaseMatch)
+            .ThenByDescending(r => r.IsSourceMatch)
             .ThenByDescending(r => r.SyncScore)
             .ThenByDescending(r => r.DownloadCount ?? 0)
             .ThenByDescending(r => r.Rating ?? 0)

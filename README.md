@@ -1,4 +1,39 @@
-# Jellyfin Subtitle Downloader Plugin
+# Subtitle Downloader Plus (Jellyfin plugin)
+
+> Fork of [ghahramani/jellyfin-subtitle-downloader](https://github.com/ghahramani/jellyfin-subtitle-downloader) (MIT).
+> Installs as its own plugin (separate GUID and name). **Uninstall the original first**: both use the same API routes and player button.
+
+## Changes in this fork
+
+- **More languages**: 40+ languages including Swedish, Norwegian, Danish, Finnish and Icelandic. One language table (`Services/LanguageCodes.cs`) is shared by the UI and every provider, with the codes OpenSubtitles, SubDL and Jellyfin each expect.
+- **Several languages per search**: pick e.g. Swedish + English in one search.
+- **Sensible default**: the user's Jellyfin subtitle language (plus English) until they pick something else; the choice is remembered per browser.
+- **Keyboard stays in the dialog**: typing (space, arrows, letters) no longer pauses, seeks or mutes the video. **Escape** closes the language menu, then the dialog. **Enter** searches.
+- **Scrolling the results no longer changes the volume.**
+- **Legacy encodings per language**: non-UTF-8 files are decoded with the language's Windows code page (1250, 1251, 1253 ...) instead of always 1252.
+
+## Install
+
+Add this repository under **Dashboard → Plugins → Repositories**:
+
+```
+https://raw.githubusercontent.com/OWNER/REPO/main/manifest.json
+```
+
+## Release
+
+Push a four-part version tag; the `Release` workflow builds the plugin, attaches the zip to a GitHub release and adds the version to `manifest.json`:
+
+```
+git tag v1.1.0.0
+git push origin v1.1.0.0
+```
+
+---
+
+## Original README
+
+### Jellyfin Subtitle Downloader Plugin
 
 [![Jellyfin 10.10+](https://img.shields.io/badge/Jellyfin-10.10%2B%20%7C%2010.11%20%7C%2012.0-blue.svg)](https://jellyfin.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)

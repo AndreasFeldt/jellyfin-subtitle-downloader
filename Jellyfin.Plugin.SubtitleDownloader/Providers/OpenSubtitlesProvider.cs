@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.SubtitleDownloader.Configuration;
 using Jellyfin.Plugin.SubtitleDownloader.Models;
+using Jellyfin.Plugin.SubtitleDownloader.Services;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.SubtitleDownloader.Providers;
@@ -102,6 +103,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         }
 
         using var client = CreateClient();
+        string osLanguages = LanguageCodes.ToOpenSubtitles(LanguageCodes.ParseList(query.Language));
 
         // 1. If we have a MovieHash, query by hash first for guaranteed 100% sync match!
         if (!string.IsNullOrEmpty(query.MovieHash))
@@ -109,9 +111,9 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             try
             {
                 var hashUrl = $"{BaseUrl}/subtitles?moviehash={query.MovieHash}";
-                if (!string.IsNullOrWhiteSpace(query.Language) && !query.Language.Equals("all", StringComparison.OrdinalIgnoreCase))
+                if (osLanguages.Length > 0)
                 {
-                    hashUrl += $"&languages={query.Language}";
+                    hashUrl += $"&languages={osLanguages}";
                 }
 
                 var hashResults = await ExecuteSearchUrlAsync(client, hashUrl, isHashMatch: true, query, cancellationToken).ConfigureAwait(false);
@@ -142,9 +144,9 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
                 searchParams.Add($"query={Uri.EscapeDataString(query.CleanTitle)}");
             }
 
-            if (!string.IsNullOrWhiteSpace(query.Language) && !query.Language.Equals("all", StringComparison.OrdinalIgnoreCase))
+            if (osLanguages.Length > 0)
             {
-                searchParams.Add($"languages={query.Language}");
+                searchParams.Add($"languages={osLanguages}");
             }
 
             if (query.IsSeries)
@@ -271,8 +273,8 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
                     Id = $"os:{fileId}",
                     FileId = fileId,
                     Provider = Name,
-                    Language = lang,
-                    LanguageName = GetLanguageDisplayName(lang),
+                    Language = LanguageCodes.Normalize(lang),
+                    LanguageName = LanguageCodes.DisplayName(lang),
                     ReleaseName = string.IsNullOrWhiteSpace(release) ? (query.CleanTitle + " Subtitle") : release,
                     Format = format,
                     IsHashMatch = isHashMatch,
@@ -371,24 +373,4 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         }
     }
 
-    private static string GetLanguageDisplayName(string code)
-    {
-        return code.ToLowerInvariant() switch
-        {
-            "en" => "English",
-            "fa" or "per" or "fas" => "Persian / فارسی",
-            "es" or "spa" => "Spanish / Español",
-            "fr" or "fre" or "fra" => "French / Français",
-            "de" or "ger" or "deu" => "German / Deutsch",
-            "it" or "ita" => "Italian / Italiano",
-            "ar" or "ara" => "Arabic / العربية",
-            "pt" or "por" => "Portuguese / Português",
-            "ru" or "rus" => "Russian / Русский",
-            "tr" or "tur" => "Turkish / Türkçe",
-            "ja" or "jpn" => "Japanese / 日本語",
-            "ko" or "kor" => "Korean / 한국어",
-            "zh" or "zho" or "chi" => "Chinese / 中文",
-            _ => code.ToUpperInvariant()
-        };
-    }
 }

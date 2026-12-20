@@ -14,9 +14,9 @@ namespace Jellyfin.Plugin.SubtitleDownloader;
 /// </summary>
 public class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages
 {
-    public static readonly Guid PluginGuid = Guid.Parse("3f8c8710-4139-4d69-a1d2-06b3a32f6b89");
+    public static readonly Guid PluginGuid = Guid.Parse("b40f9ae3-8758-468c-9514-0d0de741be1d");
 
-    public override string Name => "Subtitle Downloader";
+    public override string Name => "Subtitle Downloader Plus";
 
     public override Guid Id => PluginGuid;
 

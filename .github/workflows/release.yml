@@ -1,0 +1,126 @@
+# Builds the plugin and publishes a release when a version tag is pushed:
+#
+#   git tag v1.1.0.0 && git push origin v1.1.0.0
+#
+# The tag sets the version. The workflow builds the plugin, attaches the zip to a
+# GitHub release and adds the version to manifest.json on main, so Jellyfin can
+# install it from:
+#   https://raw.githubusercontent.com/<owner>/<repo>/main/manifest.json
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version, e.g. 1.1.0.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_ABI: '12.0.0.0'
+      PROJECT_DIR: Jellyfin.Plugin.SubtitleDownloader
+      ASSEMBLY: Jellyfin.Plugin.SubtitleDownloader
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Work out version
+        id: v
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            VERSION="${{ github.event.inputs.version }}"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          if ! echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Version must have four parts, e.g. 1.1.0.0 (got '$VERSION')" >&2
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          echo "zip=${ASSEMBLY}_${VERSION}.zip" >> "$GITHUB_OUTPUT"
+          echo "timestamp=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build
+        run: >
+          dotnet publish "$PROJECT_DIR" -c Release -o publish
+          -p:Version=${{ steps.v.outputs.version }}
+          -p:AssemblyVersion=${{ steps.v.outputs.version }}
+          -p:FileVersion=${{ steps.v.outputs.version }}
+
+      - name: Package
+        run: |
+          mkdir -p package
+          cp "publish/${ASSEMBLY}.dll" package/
+          cp "$PROJECT_DIR/icon.png" package/
+          python3 - <<'EOF'
+          import json, os
+          p = os.path.join(os.environ["PROJECT_DIR"], "meta.json")
+          meta = json.load(open(p, encoding="utf-8"))
+          meta.update(
+              version="${{ steps.v.outputs.version }}",
+              targetAbi=os.environ["TARGET_ABI"],
+              timestamp="${{ steps.v.outputs.timestamp }}",
+              owner="${{ github.repository_owner }}",
+          )
+          json.dump(meta, open("package/meta.json", "w", encoding="utf-8"), indent=2, ensure_ascii=False)
+          EOF
+          (cd package && zip -r "../${{ steps.v.outputs.zip }}" .)
+          echo "CHECKSUM=$(md5sum '${{ steps.v.outputs.zip }}' | cut -d' ' -f1)" >> "$GITHUB_ENV"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "${{ steps.v.outputs.tag }}" >/dev/null 2>&1; then
+            gh release create "${{ steps.v.outputs.tag }}" \
+              --title "${{ steps.v.outputs.tag }}" \
+              --generate-notes \
+              --target "${{ github.sha }}"
+          fi
+          gh release upload "${{ steps.v.outputs.tag }}" "${{ steps.v.outputs.zip }}" --clobber
+
+      - name: Add version to manifest.json on main
+        run: |
+          git fetch origin main
+          git checkout -B main origin/main
+          python3 - <<'EOF'
+          import json, os
+          repo = "${{ github.repository }}"
+          owner = "${{ github.repository_owner }}"
+          version = "${{ steps.v.outputs.version }}"
+          manifest = json.load(open("manifest.json", encoding="utf-8"))
+          plugin = manifest[0]
+          plugin["owner"] = owner
+          plugin["imageUrl"] = f"https://raw.githubusercontent.com/{repo}/main/{os.environ['PROJECT_DIR']}/icon.png"
+          plugin["versions"] = [v for v in plugin.get("versions", []) if v.get("version") != version]
+          plugin["versions"].insert(0, {
+              "version": version,
+              "changelog": f"https://github.com/{repo}/releases/tag/v{version}",
+              "targetAbi": os.environ["TARGET_ABI"],
+              "sourceUrl": f"https://github.com/{repo}/releases/download/v{version}/${{ steps.v.outputs.zip }}",
+              "checksum": os.environ["CHECKSUM"],
+              "timestamp": "${{ steps.v.outputs.timestamp }}",
+          })
+          with open("manifest.json", "w", encoding="utf-8") as f:
+              json.dump(manifest, f, indent=2, ensure_ascii=False)
+              f.write("\n")
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          git commit -m "manifest: add ${{ steps.v.outputs.version }}" || echo "manifest unchanged"
+          git push origin main

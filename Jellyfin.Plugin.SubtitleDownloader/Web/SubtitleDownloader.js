@@ -15,6 +15,7 @@
     // =========================================================
     const I18N = {
         en: {
+            downloaded: 'Downloaded', downloadedTip: 'Already saved next to the video. Using it again does not download it a second time.', use: 'Use', usingExisting: 'Using the subtitle that was already downloaded',
             chipBest: 'Best matches', chipNoSdh: 'No SDH', chipNoSdhTip: 'Hide subtitles for the deaf and hard of hearing', chipNoForced: 'No forced', chipNoForcedTip: 'Hide forced (foreign parts only) subtitles', providerTip: 'Show results from {name}', noFilterMatch: 'Nothing matches the filters', noFilterMatchText: 'Change or clear the filters to see all results.', clearFilters: 'Clear filters',
             allLanguages: 'All languages', osdButton: 'Search & download subtitles', activeVideo: 'Active video',
             nothingPlaying: 'Nothing is playing', nothingPlayingText: 'Could not detect the current media item.',
@@ -33,6 +34,7 @@
             sdhTip: 'For the deaf and hard of hearing', forced: 'Forced', forcedTip: 'Forced (foreign parts only)'
         },
         sv: {
+            downloaded: 'Nedladdad', downloadedTip: 'Finns redan sparad bredvid videon. Används den igen laddas den inte ner en gång till.', use: 'Använd', usingExisting: 'Använder undertexten som redan var nedladdad',
             chipBest: 'Bästa träffar', chipNoSdh: 'Utan SDH', chipNoSdhTip: 'Dölj undertexter för döva och hörselskadade', chipNoForced: 'Utan tvingade', chipNoForcedTip: 'Dölj tvingade undertexter (bara främmande språk)', providerTip: 'Visa resultat från {name}', noFilterMatch: 'Inget matchar filtren', noFilterMatchText: 'Ändra eller rensa filtren för att se alla resultat.', clearFilters: 'Rensa filter',
             allLanguages: 'Alla språk', osdButton: 'Sök och ladda ner undertexter', activeVideo: 'Aktuell video',
             nothingPlaying: 'Inget spelas', nothingPlayingText: 'Kunde inte hitta det som spelas just nu.',
@@ -51,6 +53,7 @@
             sdhTip: 'För döva och hörselskadade', forced: 'Tvingad', forcedTip: 'Tvingad (bara främmande språk)'
         },
         da: {
+            downloaded: 'Downloadet', downloadedTip: 'Er allerede gemt ved siden af videoen. Bruges den igen, downloades den ikke en gang til.', use: 'Brug', usingExisting: 'Bruger underteksten, der allerede var downloadet',
             chipBest: 'Bedste match', chipNoSdh: 'Uden SDH', chipNoSdhTip: 'Skjul undertekster for døve og hørehæmmede', chipNoForced: 'Uden tvungne', chipNoForcedTip: 'Skjul tvungne undertekster (kun fremmedsprog)', providerTip: 'Vis resultater fra {name}', noFilterMatch: 'Intet matcher filtrene', noFilterMatchText: 'Ret eller ryd filtrene for at se alle resultater.', clearFilters: 'Ryd filtre',
             allLanguages: 'Alle sprog', osdButton: 'Søg og download undertekster', activeVideo: 'Aktiv video',
             nothingPlaying: 'Intet afspilles', nothingPlayingText: 'Kunne ikke finde det, der afspilles.',
@@ -69,6 +72,7 @@
             sdhTip: 'For døve og hørehæmmede', forced: 'Tvungen', forcedTip: 'Tvungen (kun fremmedsprog)'
         },
         no: {
+            downloaded: 'Lastet ned', downloadedTip: 'Er allerede lagret ved siden av videoen. Brukes den igjen, lastes den ikke ned på nytt.', use: 'Bruk', usingExisting: 'Bruker underteksten som allerede var lastet ned',
             chipBest: 'Beste treff', chipNoSdh: 'Uten SDH', chipNoSdhTip: 'Skjul undertekster for døve og hørselshemmede', chipNoForced: 'Uten tvungne', chipNoForcedTip: 'Skjul tvungne undertekster (kun fremmedspråk)', providerTip: 'Vis resultater fra {name}', noFilterMatch: 'Ingenting samsvarer med filtrene', noFilterMatchText: 'Endre eller fjern filtrene for å se alle resultater.', clearFilters: 'Fjern filtre',
             allLanguages: 'Alle språk', osdButton: 'Søk og last ned undertekster', activeVideo: 'Aktiv video',
             nothingPlaying: 'Ingenting spilles', nothingPlayingText: 'Fant ikke det som spilles nå.',
@@ -87,6 +91,7 @@
             sdhTip: 'For døve og hørselshemmede', forced: 'Tvunget', forcedTip: 'Tvunget (kun fremmedspråk)'
         },
         de: {
+            downloaded: 'Heruntergeladen', downloadedTip: 'Bereits neben dem Video gespeichert. Erneutes Verwenden lädt sie nicht noch einmal herunter.', use: 'Verwenden', usingExisting: 'Verwende den bereits heruntergeladenen Untertitel',
             chipBest: 'Beste Treffer', chipNoSdh: 'Ohne SDH', chipNoSdhTip: 'Untertitel für Gehörlose und Hörgeschädigte ausblenden', chipNoForced: 'Ohne erzwungene', chipNoForcedTip: 'Erzwungene Untertitel (nur fremdsprachige Stellen) ausblenden', providerTip: 'Ergebnisse von {name} anzeigen', noFilterMatch: 'Nichts passt zu den Filtern', noFilterMatchText: 'Ändere oder entferne die Filter, um alle Ergebnisse zu sehen.', clearFilters: 'Filter zurücksetzen',
             allLanguages: 'Alle Sprachen', osdButton: 'Untertitel suchen und herunterladen', activeVideo: 'Aktuelles Video',
             nothingPlaying: 'Es wird nichts abgespielt', nothingPlayingText: 'Das aktuelle Medium wurde nicht erkannt.',
@@ -105,6 +110,7 @@
             sdhTip: 'Für Gehörlose und Hörgeschädigte', forced: 'Erzwungen', forcedTip: 'Erzwungen (nur fremdsprachige Stellen)'
         },
         fi: {
+            downloaded: 'Ladattu', downloadedTip: 'Tallennettu jo videon viereen. Uudelleenkäyttö ei lataa sitä uudestaan.', use: 'Käytä', usingExisting: 'Käytetään jo ladattua tekstitystä',
             chipBest: 'Parhaat osumat', chipNoSdh: 'Ei SDH', chipNoSdhTip: 'Piilota kuuroille ja huonokuuloisille tarkoitetut tekstitykset', chipNoForced: 'Ei pakotettuja', chipNoForcedTip: 'Piilota pakotetut tekstitykset (vain vieraskieliset kohdat)', providerTip: 'Näytä tulokset lähteestä {name}', noFilterMatch: 'Mikään ei vastaa suodattimia', noFilterMatchText: 'Muuta tai tyhjennä suodattimet nähdäksesi kaikki tulokset.', clearFilters: 'Tyhjennä suodattimet',
             allLanguages: 'Kaikki kielet', osdButton: 'Hae ja lataa tekstityksiä', activeVideo: 'Toistettava video',
             nothingPlaying: 'Mitään ei toisteta', nothingPlayingText: 'Toistettavaa kohdetta ei tunnistettu.',
@@ -899,12 +905,13 @@
                     <div class="subdl-release-row">
                         <div class="subdl-release-name" title="${escapeHtml(item.ReleaseName)}">${escapeHtml(item.ReleaseName)}</div>
                         ${matchPill}
+                        ${item.AlreadyDownloaded ? `<span class="subdl-match-pill downloaded" title="${escapeHtml(t('downloadedTip'))}"><span class="material-icons">download_done</span>${escapeHtml(t('downloaded'))}</span>` : ''}
                     </div>
                     <div class="subdl-badges-row">${meta}${flags}</div>
                 </div>
-                <button type="button" class="subdl-download-btn${index === 0 && (item.IsHashMatch || item.IsReleaseMatch) ? ' primary' : ''}" id="btnDl_${index}">
-                    <span class="material-icons">download</span>
-                    <span>${escapeHtml(t('download'))}</span>
+                <button type="button" class="subdl-download-btn${item.AlreadyDownloaded ? ' reuse' : (index === 0 && (item.IsHashMatch || item.IsReleaseMatch) ? ' primary' : '')}" id="btnDl_${index}"${item.AlreadyDownloaded ? ` title="${escapeHtml(t('downloadedTip'))}"` : ''}>
+                    <span class="material-icons">${item.AlreadyDownloaded ? 'subtitles' : 'download'}</span>
+                    <span>${escapeHtml(t(item.AlreadyDownloaded ? 'use' : 'download'))}</span>
                 </button>
             `;
 
@@ -952,6 +959,8 @@
                 throw new Error(response.Message || 'Download failed');
             }
 
+            // Remember it, so a new render of this list shows it as downloaded
+            item.AlreadyDownloaded = true;
             btnElement.className = 'subdl-download-btn applied';
             btnElement.innerHTML = `
                 <span class="material-icons">check</span>
@@ -986,7 +995,11 @@
             }
 
             closeModal();
-            showToast(t('subtitleDownloaded'), response.QuotaInfo);
+            if (response.AlreadyDownloaded) {
+                showToast(t('usingExisting'));
+            } else {
+                showToast(t('subtitleDownloaded'), response.QuotaInfo);
+            }
 
             // Fetch fresh item metadata from server so updated media streams are known
             let targetItem = currentItemData;

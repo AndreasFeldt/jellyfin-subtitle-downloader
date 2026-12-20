@@ -646,6 +646,30 @@
     background: var(--subdl-accent-soft);
 }
 
+.subdl-match-pill.downloaded {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--subdl-green);
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgba(62, 207, 142, 0.35);
+}
+
+.subdl-match-pill.downloaded .material-icons {
+    font-size: 13px;
+}
+
+.subdl-download-btn.reuse {
+    color: var(--subdl-green);
+    background: var(--subdl-green-soft);
+}
+
+.subdl-result-card:hover .subdl-download-btn.reuse,
+.subdl-download-btn.reuse:hover {
+    color: #06281a;
+    background: var(--subdl-green);
+}
+
 .subdl-match-pill.source {
     color: var(--subdl-text-2);
     background: var(--subdl-surface-3);

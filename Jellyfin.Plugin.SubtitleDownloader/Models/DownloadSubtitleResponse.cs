@@ -7,6 +7,8 @@ public class DownloadSubtitleResponse
 {
     public bool Success { get; set; }
 
+    public bool AlreadyDownloaded { get; set; }
+
     public string Message { get; set; } = string.Empty;
 
     public int? StreamIndex { get; set; }

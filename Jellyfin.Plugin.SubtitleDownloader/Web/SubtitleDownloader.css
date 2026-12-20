@@ -631,6 +631,11 @@
     background: var(--subdl-accent-soft);
 }
 
+.subdl-match-pill.source {
+    color: var(--subdl-text-2);
+    background: var(--subdl-surface-3);
+}
+
 .subdl-badges-row {
     display: flex;
     flex-wrap: wrap;

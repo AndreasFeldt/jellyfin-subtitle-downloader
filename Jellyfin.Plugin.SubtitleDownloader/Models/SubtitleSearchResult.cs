@@ -21,6 +21,8 @@ public class SubtitleSearchResult
 
     public bool IsReleaseMatch { get; set; }
 
+    public bool IsSourceMatch { get; set; }
+
     public bool HearingImpaired { get; set; }
 
     public bool Forced { get; set; }

@@ -7,12 +7,32 @@ namespace Jellyfin.Plugin.SubtitleDownloader.Services;
 /// <summary>
 /// A subtitle language and the codes each provider expects for it.
 /// </summary>
-/// <param name="Code">ISO 639-1 code (OpenSubtitles variant for pt-br / pt-pt / zh-cn / zh-tw). Used in the UI, the API and file names.</param>
-/// <param name="ThreeLetter">ISO 639-2/B code, used by Jellyfin's own subtitle providers.</param>
-/// <param name="Name">Display name (English / native).</param>
-/// <param name="CodePage">Windows code page used when a downloaded file is not valid UTF-8.</param>
-/// <param name="Aliases">Other spellings providers return (ISO 639-2/T, English names, SubDL names).</param>
-public sealed record SubtitleLanguage(string Code, string ThreeLetter, string Name, int CodePage, params string[] Aliases);
+public sealed class SubtitleLanguage
+{
+    public SubtitleLanguage(string code, string threeLetter, string name, int codePage, params string[] aliases)
+    {
+        Code = code;
+        ThreeLetter = threeLetter;
+        Name = name;
+        CodePage = codePage;
+        Aliases = aliases;
+    }
+
+    /// <summary>Gets the ISO 639-1 code (OpenSubtitles variant for pt-br / pt-pt / zh-cn / zh-tw). Used in the UI, the API and file names.</summary>
+    public string Code { get; }
+
+    /// <summary>Gets the ISO 639-2/B code, used by Jellyfin's own subtitle providers.</summary>
+    public string ThreeLetter { get; }
+
+    /// <summary>Gets the display name (English / native).</summary>
+    public string Name { get; }
+
+    /// <summary>Gets the Windows code page used when a downloaded file is not valid UTF-8.</summary>
+    public int CodePage { get; }
+
+    /// <summary>Gets other spellings providers return (ISO 639-2/T, English names, SubDL names).</summary>
+    public IReadOnlyList<string> Aliases { get; }
+}
 
 /// <summary>
 /// Single source of truth for supported subtitle languages.

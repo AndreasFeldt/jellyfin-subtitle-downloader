@@ -135,6 +135,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         client.DefaultRequestHeaders.Clear();
         client.DefaultRequestHeaders.Add("Api-Key", ApiKey);
         client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
+        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         return client;
     }
 
@@ -398,7 +399,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
-        var downloadPayload = new { file_id = int.TryParse(fileId, out int fid) ? fid : 0 };
+        var downloadPayload = new { file_id = int.TryParse(fileId, out int fid) ? fid : 0, sub_format = "srt" };
         var payloadJson = JsonSerializer.Serialize(downloadPayload);
 
         using var response = await SendWithRetryAsync(

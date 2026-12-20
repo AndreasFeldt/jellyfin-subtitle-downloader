@@ -125,12 +125,17 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         }
     }
 
+    // OpenSubtitles asks for "AppName vX.Y"; generic or borrowed agents get throttled
+    private static readonly string UserAgent =
+        $"SubtitleDownloaderPlus v{typeof(OpenSubtitlesProvider).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"}";
+
     private HttpClient CreateClient()
     {
         var client = _httpClientFactory.CreateClient("OpenSubtitles");
         client.DefaultRequestHeaders.Clear();
         client.DefaultRequestHeaders.Add("Api-Key", ApiKey);
-        client.DefaultRequestHeaders.Add("User-Agent", "Jellyfin-Server/12.0.0");
+        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
+        client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         return client;
     }
 
@@ -394,7 +399,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
-        var downloadPayload = new { file_id = int.TryParse(fileId, out int fid) ? fid : 0 };
+        var downloadPayload = new { file_id = int.TryParse(fileId, out int fid) ? fid : 0, sub_format = "srt" };
         var payloadJson = JsonSerializer.Serialize(downloadPayload);
 
         using var response = await SendWithRetryAsync(
@@ -422,7 +427,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         // Fetch actual subtitle bytes from downloadLink
         using var fileClient = _httpClientFactory.CreateClient("OpenSubtitlesFiles");
         fileClient.MaxResponseContentBufferSize = MaxSubtitleBytes;
-        fileClient.DefaultRequestHeaders.Add("User-Agent", "Jellyfin-Server/12.0.0");
+        fileClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
         using var fileResponse = await SendWithRetryAsync(() => fileClient.GetAsync(downloadLink, cancellationToken), cancellationToken).ConfigureAwait(false);
         fileResponse.EnsureSuccessStatusCode();
         return await fileResponse.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);

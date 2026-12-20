@@ -1,6 +1,14 @@
 (function () {
     'use strict';
 
+    const SCRIPT_VERSION = (() => {
+        try {
+            return new URL(document.currentScript?.src || '', location.href).searchParams.get('v') || '';
+        } catch (e) {
+            return '';
+        }
+    })();
+
     console.log('[SubtitleDownloader] In-player script initializing...');
 
     // Inject CSS stylesheet into page
@@ -8,7 +16,9 @@
         const link = document.createElement('link');
         link.id = 'subdl-injected-style';
         link.rel = 'stylesheet';
-        link.href = (window.ApiClient ? window.ApiClient.getUrl('SubtitleDownloader/ClientStyle') : '../SubtitleDownloader/ClientStyle');
+        // Same version tag as the script, so a plugin update also replaces cached CSS
+        const href = (window.ApiClient ? window.ApiClient.getUrl('SubtitleDownloader/ClientStyle') : '../SubtitleDownloader/ClientStyle');
+        link.href = SCRIPT_VERSION ? `${href}${href.includes('?') ? '&' : '?'}v=${encodeURIComponent(SCRIPT_VERSION)}` : href;
         document.head.appendChild(link);
     }
 

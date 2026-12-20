@@ -27,5 +27,6 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
 
         // Core Aggregator Service
         serviceCollection.AddSingleton<SubtitleAggregatorService>();
+        serviceCollection.AddSingleton<SeasonDownloadService>();
     }
 }

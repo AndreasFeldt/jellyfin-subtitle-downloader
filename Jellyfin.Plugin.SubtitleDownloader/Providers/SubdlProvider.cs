@@ -37,6 +37,8 @@ public class SubdlProvider : ISubtitleSourceProvider
     private static readonly string UserAgent =
         $"SubtitleDownloaderPlus v{typeof(SubdlProvider).Assembly.GetName().Version?.ToString(3) ?? "1.0.0"}";
 
+    private static readonly DownloadCache PackCache = new(maxEntries: 6, lifetime: TimeSpan.FromMinutes(20));
+
     public string Name => "SubDL";
 
     public bool IsEnabled => Plugin.Instance?.Configuration.SubdlEnabled ?? true;
@@ -307,7 +309,13 @@ public class SubdlProvider : ISubtitleSourceProvider
         client.MaxResponseContentBufferSize = MaxDownloadBytes;
         client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
 
-        var data = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+        // Season packs are fetched once and reused for the other episodes (season downloads)
+        byte[] data;
+        if (!PackCache.TryGet(uri.AbsoluteUri, out data))
+        {
+            data = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+            PackCache.Set(uri.AbsoluteUri, data);
+        }
 
         // SubDL often returns zip files. Extract if zip.
         if (data.Length >= 4 && data[0] == 0x50 && data[1] == 0x4B && data[2] == 0x03 && data[3] == 0x04)

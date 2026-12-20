@@ -4,9 +4,9 @@
     "name": "Subtitle Downloader Plus",
     "description": "In-player subtitle search and download with multi-language search (incl. Swedish, Norwegian, Danish, Finnish), Escape to close and keyboard/scroll isolation from the player. Fork of ghahramani/jellyfin-subtitle-downloader.",
     "overview": "Search and download subtitles from inside the Jellyfin video player.",
-    "owner": "OWNER",
+    "owner": "AndreasFeldt",
     "category": "Subtitles",
-    "imageUrl": "https://raw.githubusercontent.com/OWNER/REPO/main/Jellyfin.Plugin.SubtitleDownloader/icon.png",
+    "imageUrl": "https://raw.githubusercontent.com/AndreasFeldt/jellyfin-subtitle-downloader/main/Jellyfin.Plugin.SubtitleDownloader/icon.png",
     "versions": []
   }
 ]

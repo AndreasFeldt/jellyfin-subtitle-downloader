@@ -17,7 +17,7 @@
 Add this repository under **Dashboard → Plugins → Repositories**:
 
 ```
-https://raw.githubusercontent.com/OWNER/REPO/main/manifest.json
+https://raw.githubusercontent.com/AndreasFeldt/jellyfin-subtitle-downloader/main/manifest.json
 ```
 
 ## Release

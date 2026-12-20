@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.SubtitleDownloader.Models;
+using Jellyfin.Plugin.SubtitleDownloader.Services;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Subtitles;
+using MediaBrowser.Model.Providers;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.SubtitleDownloader.Providers;
@@ -50,14 +53,21 @@ public class JellyfinInternalProvider : ISubtitleSourceProvider
                 return results;
             }
 
-            string lang = string.IsNullOrWhiteSpace(query.Language) || query.Language.Equals("all", StringComparison.OrdinalIgnoreCase)
-                ? "en"
-                : query.Language;
+            // Jellyfin's own subtitle providers expect ISO 639-2 (three-letter) codes, one language per search.
+            var languages = LanguageCodes.ParseList(query.Language);
+            var threeLetterCodes = languages.Count == 0
+                ? new List<string> { "eng" }
+                : languages.Select(c => LanguageCodes.Find(c)?.ThreeLetter ?? c).Distinct().ToList();
+            string lang = threeLetterCodes[0];
 
-            var remoteSubs = await _subtitleManager.SearchSubtitles(item, lang, false, false, cancellationToken).ConfigureAwait(false);
-            if (remoteSubs == null)
+            var remoteSubs = new List<RemoteSubtitleInfo>();
+            foreach (var code in threeLetterCodes)
             {
-                return results;
+                var found = await _subtitleManager.SearchSubtitles(item, code, false, false, cancellationToken).ConfigureAwait(false);
+                if (found != null)
+                {
+                    remoteSubs.AddRange(found);
+                }
             }
 
             foreach (var sub in remoteSubs)
@@ -91,8 +101,8 @@ public class JellyfinInternalProvider : ISubtitleSourceProvider
                     Id = $"jf:{sub.Id}",
                     FileId = sub.Id,
                     Provider = string.IsNullOrEmpty(sub.ProviderName) ? Name : sub.ProviderName,
-                    Language = sub.ThreeLetterISOLanguageName ?? lang,
-                    LanguageName = GetLanguageDisplayName(sub.ThreeLetterISOLanguageName ?? lang),
+                    Language = LanguageCodes.Normalize(sub.ThreeLetterISOLanguageName ?? lang),
+                    LanguageName = LanguageCodes.DisplayName(sub.ThreeLetterISOLanguageName ?? lang),
                     ReleaseName = string.IsNullOrWhiteSpace(sub.Name) ? (query.CleanTitle + " Subtitle") : sub.Name,
                     Format = string.IsNullOrWhiteSpace(sub.Format) ? "srt" : sub.Format.ToLowerInvariant(),
                     IsHashMatch = isHashMatch,
@@ -149,18 +159,4 @@ public class JellyfinInternalProvider : ISubtitleSourceProvider
         });
     }
 
-    private static string GetLanguageDisplayName(string code)
-    {
-        return code.ToLowerInvariant() switch
-        {
-            "en" or "eng" => "English",
-            "fa" or "per" or "fas" => "Persian / فارسی",
-            "es" or "spa" => "Spanish / Español",
-            "fr" or "fre" or "fra" => "French / Français",
-            "de" or "ger" or "deu" => "German / Deutsch",
-            "it" or "ita" => "Italian / Italiano",
-            "ar" or "ara" => "Arabic / العربية",
-            _ => code.ToUpperInvariant()
-        };
-    }
 }

@@ -121,6 +121,30 @@ public class SubtitleDownloaderController : ControllerBase
     }
 
     /// <summary>
+    /// Lists the subtitle languages the player can search for.
+    /// </summary>
+    [HttpGet("Languages")]
+    [Authorize]
+    public ActionResult GetLanguages()
+    {
+        return Ok(LanguageCodes.All.Select(l => new { code = l.Code, threeLetter = l.ThreeLetter, name = l.Name }));
+    }
+
+    /// <summary>
+    /// Turns the "language" query parameter ("sv,en", "swe", "all") into the normalized list providers expect.
+    /// </summary>
+    private static string NormalizeLanguageParameter(string? language)
+    {
+        if (string.IsNullOrWhiteSpace(language))
+        {
+            return "en";
+        }
+
+        var codes = LanguageCodes.ParseList(language);
+        return codes.Count == 0 ? "all" : string.Join(',', codes);
+    }
+
+    /// <summary>
     /// Searches for subtitles across all configured providers.
     /// </summary>
     [HttpGet("Search")]
@@ -188,7 +212,7 @@ public class SubtitleDownloaderController : ControllerBase
             EpisodeNumber = episodeNumber,
             ImdbId = imdbId,
             TmdbId = tmdbId,
-            Language = string.IsNullOrWhiteSpace(language) ? "en" : language.Trim(),
+            Language = NormalizeLanguageParameter(language),
             ReleaseName = releaseName
         };
 

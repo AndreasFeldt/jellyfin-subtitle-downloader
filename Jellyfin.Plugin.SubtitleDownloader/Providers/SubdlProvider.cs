@@ -8,6 +8,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using Jellyfin.Plugin.SubtitleDownloader.Models;
+using Jellyfin.Plugin.SubtitleDownloader.Services;
 using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.SubtitleDownloader.Providers;
@@ -91,9 +92,10 @@ public class SubdlProvider : ISubtitleSourceProvider
                 if (query.ProductionYear.HasValue) queryParams.Add($"year={query.ProductionYear.Value}");
             }
 
-            if (!string.IsNullOrWhiteSpace(query.Language) && !query.Language.Equals("all", StringComparison.OrdinalIgnoreCase))
+            var subdlLanguages = LanguageCodes.ToSubdl(LanguageCodes.ParseList(query.Language));
+            if (subdlLanguages.Length > 0)
             {
-                queryParams.Add($"languages={query.Language}");
+                queryParams.Add($"languages={subdlLanguages}");
             }
 
             var requestUrl = $"{BaseApiUrl}?" + string.Join("&", queryParams);
@@ -156,8 +158,8 @@ public class SubdlProvider : ISubtitleSourceProvider
                     {
                         Id = subId,
                         Provider = Name,
-                        Language = lang,
-                        LanguageName = GetLanguageDisplayName(lang),
+                        Language = LanguageCodes.Normalize(lang),
+                        LanguageName = LanguageCodes.DisplayName(lang),
                         ReleaseName = string.IsNullOrWhiteSpace(release) ? (query.CleanTitle + " (SubDL)") : release,
                         Format = "srt",
                         IsHashMatch = false,
@@ -272,18 +274,4 @@ public class SubdlProvider : ISubtitleSourceProvider
         }
     }
 
-    private static string GetLanguageDisplayName(string code)
-    {
-        return code.ToLowerInvariant() switch
-        {
-            "en" or "english" => "English",
-            "fa" or "farsi" or "persian" => "Persian / فارسی",
-            "es" or "spanish" => "Spanish / Español",
-            "fr" or "french" => "French / Français",
-            "de" or "german" => "German / Deutsch",
-            "it" or "italian" => "Italian / Italiano",
-            "ar" or "arabic" => "Arabic / العربية",
-            _ => code.ToUpperInvariant()
-        };
-    }
 }

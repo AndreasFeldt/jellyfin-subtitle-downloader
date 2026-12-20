@@ -12,19 +12,83 @@
         document.head.appendChild(link);
     }
 
-    const SUPPORTED_LANGUAGES = [
-        { code: 'en', name: 'English' },
-        { code: 'fa', name: 'Persian / فارسی' },
-        { code: 'es', name: 'Spanish / Español' },
-        { code: 'fr', name: 'French / Français' },
-        { code: 'de', name: 'German / Deutsch' },
-        { code: 'it', name: 'Italian / Italiano' },
-        { code: 'ar', name: 'Arabic / العربية' },
-        { code: 'tr', name: 'Turkish / Türkçe' },
-        { code: 'pt', name: 'Portuguese / Português' },
-        { code: 'ru', name: 'Russian / Русский' },
-        { code: 'all', name: 'All Languages' }
+    // Fallback list; the full list is loaded from the server (SubtitleDownloader/Languages).
+    let SUPPORTED_LANGUAGES = [
+        { code: 'en', threeLetter: 'eng', name: 'English' },
+        { code: 'sv', threeLetter: 'swe', name: 'Swedish / Svenska' },
+        { code: 'no', threeLetter: 'nor', name: 'Norwegian / Norsk' },
+        { code: 'da', threeLetter: 'dan', name: 'Danish / Dansk' },
+        { code: 'fi', threeLetter: 'fin', name: 'Finnish / Suomi' },
+        { code: 'de', threeLetter: 'ger', name: 'German / Deutsch' },
+        { code: 'fr', threeLetter: 'fre', name: 'French / Français' },
+        { code: 'es', threeLetter: 'spa', name: 'Spanish / Español' }
     ];
+    let languagesLoaded = false;
+    let selectedLanguages = null; // array of codes; empty array = all languages
+
+    const LANG_STORAGE_KEY = 'subdl_preferred_langs';
+
+    async function loadLanguages() {
+        if (languagesLoaded || !window.ApiClient) return;
+        try {
+            const list = await window.ApiClient.ajax({
+                type: 'GET',
+                url: window.ApiClient.getUrl('SubtitleDownloader/Languages'),
+                dataType: 'json'
+            });
+            if (Array.isArray(list) && list.length > 0) {
+                SUPPORTED_LANGUAGES = list.map(l => ({ code: l.code, threeLetter: l.threeLetter, name: l.name }));
+            }
+            languagesLoaded = true;
+        } catch (e) {
+            console.warn('[SubtitleDownloader] Could not load language list, using fallback:', e);
+        }
+    }
+
+    function findLanguage(code) {
+        if (!code) return null;
+        const c = String(code).toLowerCase();
+        return SUPPORTED_LANGUAGES.find(l => l.code === c || l.threeLetter === c) || null;
+    }
+
+    // Saved choice > Jellyfin user's subtitle language preference (+ English) > English
+    async function resolveDefaultLanguages() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(LANG_STORAGE_KEY) || 'null');
+            if (Array.isArray(saved)) {
+                return saved.filter(c => findLanguage(c));
+            }
+        } catch (e) {}
+
+        const legacy = localStorage.getItem('subdl_preferred_lang');
+        if (legacy) {
+            if (legacy === 'all') return [];
+            if (findLanguage(legacy)) return [findLanguage(legacy).code];
+        }
+
+        try {
+            const user = window.ApiClient && await window.ApiClient.getCurrentUser();
+            const pref = findLanguage(user?.Configuration?.SubtitleLanguagePreference);
+            if (pref) {
+                return pref.code === 'en' ? ['en'] : [pref.code, 'en'];
+            }
+        } catch (e) {}
+
+        return ['en'];
+    }
+
+    function saveLanguages() {
+        try {
+            localStorage.setItem(LANG_STORAGE_KEY, JSON.stringify(selectedLanguages));
+        } catch (e) {}
+    }
+
+    function languageButtonLabel() {
+        if (!selectedLanguages || selectedLanguages.length === 0) return 'All languages';
+        return selectedLanguages
+            .map(c => (findLanguage(c)?.name || c).split(' / ').pop())
+            .join(', ');
+    }
 
     let currentItemData = null;
     let cachedSearchResults = [];
@@ -296,7 +360,12 @@
     }
 
     async function openSubtitleModal() {
+        await loadLanguages();
+        if (selectedLanguages === null) {
+            selectedLanguages = await resolveDefaultLanguages();
+        }
         ensureModalDom();
+        renderLanguageMenu();
         const backdrop = document.getElementById('subdlModalBackdrop');
         backdrop.classList.add('active');
 
@@ -326,15 +395,123 @@
             inputEl.value = '';
         }
 
+        try {
+            inputEl.focus({ preventScroll: true });
+        } catch (e) {}
+
         performSearch();
     }
 
     function closeModal() {
+        closeLanguageMenu(false);
         const backdrop = document.getElementById('subdlModalBackdrop');
         if (backdrop) {
             backdrop.classList.remove('active');
         }
     }
+
+    function isModalOpen() {
+        const backdrop = document.getElementById('subdlModalBackdrop');
+        return !!(backdrop && backdrop.classList.contains('active'));
+    }
+
+    // =========================================================
+    // Language multi-select
+    // =========================================================
+    let languageMenuSnapshot = null;
+
+    function renderLanguageMenu() {
+        const btnLabel = document.getElementById('subdlLangBtnLabel');
+        if (btnLabel) btnLabel.textContent = languageButtonLabel();
+
+        const menu = document.getElementById('subdlLangMenu');
+        if (!menu) return;
+
+        const allChecked = selectedLanguages.length === 0;
+        menu.innerHTML = `
+            <label class="subdl-lang-option subdl-lang-all">
+                <input type="checkbox" data-code="all" ${allChecked ? 'checked' : ''} />
+                <span>All languages</span>
+            </label>
+            ${SUPPORTED_LANGUAGES.map(l => `
+                <label class="subdl-lang-option">
+                    <input type="checkbox" data-code="${escapeHtml(l.code)}" ${selectedLanguages.includes(l.code) ? 'checked' : ''} />
+                    <span>${escapeHtml(l.name)}</span>
+                </label>
+            `).join('')}
+        `;
+
+        menu.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.onchange = () => {
+                const code = cb.getAttribute('data-code');
+                if (code === 'all') {
+                    selectedLanguages = [];
+                } else if (cb.checked) {
+                    if (!selectedLanguages.includes(code)) selectedLanguages.push(code);
+                } else {
+                    selectedLanguages = selectedLanguages.filter(c => c !== code);
+                }
+                saveLanguages();
+                renderLanguageMenu();
+            };
+        });
+    }
+
+    function isLanguageMenuOpen() {
+        return !!document.getElementById('subdlLangMenu')?.classList.contains('open');
+    }
+
+    function openLanguageMenu() {
+        const menu = document.getElementById('subdlLangMenu');
+        if (!menu) return;
+        languageMenuSnapshot = JSON.stringify(selectedLanguages);
+        renderLanguageMenu();
+        menu.classList.add('open');
+    }
+
+    // Closing the menu searches again if the selection changed
+    function closeLanguageMenu(searchIfChanged = true) {
+        const menu = document.getElementById('subdlLangMenu');
+        if (!menu || !menu.classList.contains('open')) return;
+        menu.classList.remove('open');
+        const changed = languageMenuSnapshot !== JSON.stringify(selectedLanguages);
+        languageMenuSnapshot = null;
+        if (searchIfChanged && changed) performSearch();
+    }
+
+    // =========================================================
+    // Keep keyboard and mouse wheel inside the modal
+    // =========================================================
+    // Jellyfin's player listens for keys (space = pause, arrows = seek, m = mute ...)
+    // before the event reaches the modal, so stop it at the window capture phase
+    // while the modal is open. Typing still works because preventDefault is not called.
+    function onModalKey(e) {
+        if (!isModalOpen()) return;
+
+        e.stopImmediatePropagation();
+
+        // Keys aimed at something behind the modal (e.g. a focused player button) do nothing
+        const backdrop = document.getElementById('subdlModalBackdrop');
+        if (backdrop && !(e.target instanceof Node && backdrop.contains(e.target)) && e.key !== 'Escape') {
+            e.preventDefault();
+        }
+
+        if (e.type !== 'keydown') return;
+
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            if (isLanguageMenuOpen()) {
+                closeLanguageMenu();
+            } else {
+                closeModal();
+            }
+        } else if (e.key === 'Enter' && e.target && e.target.id === 'subdlQueryInput') {
+            e.preventDefault();
+            performSearch();
+        }
+    }
+
+    ['keydown', 'keypress', 'keyup'].forEach(type => window.addEventListener(type, onModalKey, true));
 
     async function performSearch() {
         if (!currentItemData) {
@@ -348,14 +525,11 @@
         }
 
         const resultsEl = document.getElementById('subdlResults');
-        const langEl = document.getElementById('subdlLangSelect');
         const queryEl = document.getElementById('subdlQueryInput');
         const syncOnlyEl = document.getElementById('subdlSyncOnly');
 
-        const lang = langEl.value;
+        const lang = (selectedLanguages && selectedLanguages.length > 0) ? selectedLanguages.join(',') : 'all';
         const query = queryEl.value.trim();
-
-        localStorage.setItem('subdl_preferred_lang', lang);
 
         resultsEl.innerHTML = `
             <div class="subdl-loading-state">
@@ -585,8 +759,6 @@
             return;
         }
 
-        const savedLang = localStorage.getItem('subdl_preferred_lang') || 'en';
-
         const backdrop = document.createElement('div');
         backdrop.id = 'subdlModalBackdrop';
         backdrop.className = 'subdl-modal-backdrop';
@@ -609,9 +781,14 @@
                 </div>
 
                 <div class="subdl-search-bar">
-                    <select id="subdlLangSelect" class="subdl-select-lang">
-                        ${SUPPORTED_LANGUAGES.map(l => `<option value="${l.code}" ${l.code === savedLang ? 'selected' : ''}>${l.name}</option>`).join('')}
-                    </select>
+                    <div class="subdl-lang-picker">
+                        <button type="button" id="subdlLangBtn" class="subdl-select-lang" title="Subtitle languages">
+                            <span class="material-icons" style="font-size: 18px;">translate</span>
+                            <span id="subdlLangBtnLabel"></span>
+                            <span class="material-icons" style="font-size: 18px;">arrow_drop_down</span>
+                        </button>
+                        <div id="subdlLangMenu" class="subdl-lang-menu"></div>
+                    </div>
 
                     <input type="text" id="subdlQueryInput" class="subdl-search-input" placeholder="Movie or Series title..." />
 
@@ -634,11 +811,21 @@
         backdrop.querySelector('#subdlBtnClose').onclick = closeModal;
 
         backdrop.querySelector('#subdlBtnSearch').onclick = performSearch;
-        backdrop.querySelector('#subdlQueryInput').onkeydown = (e) => {
-            if (e.key === 'Enter') performSearch();
-        };
 
-        backdrop.querySelector('#subdlLangSelect').onchange = performSearch;
+        backdrop.querySelector('#subdlLangBtn').onclick = (e) => {
+            e.stopPropagation();
+            if (isLanguageMenuOpen()) {
+                closeLanguageMenu();
+            } else {
+                openLanguageMenu();
+            }
+        };
+        backdrop.querySelector('#subdlLangMenu').onclick = (e) => e.stopPropagation();
+        // Clicking anywhere else in the modal closes the language menu
+        backdrop.querySelector('.subdl-modal').addEventListener('click', () => closeLanguageMenu());
+
+        // Scrolling the results must not change the player volume
+        backdrop.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
         backdrop.querySelector('#subdlSyncOnly').onchange = () => {
             const syncOnly = backdrop.querySelector('#subdlSyncOnly').checked;
             renderResults(cachedSearchResults, syncOnly);

@@ -72,19 +72,13 @@ public static class SubtitleFormatConverter
             // Not valid UTF-8, fall through
         }
 
-        // 3. Fallback based on language or Persian/Arabic detection
-        bool isPersianOrArabic = string.Equals(targetLanguage, "fa", StringComparison.OrdinalIgnoreCase) ||
-                                string.Equals(targetLanguage, "per", StringComparison.OrdinalIgnoreCase) ||
-                                string.Equals(targetLanguage, "fas", StringComparison.OrdinalIgnoreCase) ||
-                                string.Equals(targetLanguage, "ar", StringComparison.OrdinalIgnoreCase) ||
-                                string.Equals(targetLanguage, "ara", StringComparison.OrdinalIgnoreCase);
-
-        if (isPersianOrArabic)
+        // 3. Fallback to the legacy Windows code page for the subtitle language
+        int? codePage = LanguageCodes.Find(targetLanguage)?.CodePage;
+        if (codePage.HasValue && codePage.Value != 1252)
         {
             try
             {
-                var win1256 = Encoding.GetEncoding(1256); // Windows-1256 (Arabic / Persian)
-                return win1256.GetString(bytes);
+                return Encoding.GetEncoding(codePage.Value).GetString(bytes);
             }
             catch
             {

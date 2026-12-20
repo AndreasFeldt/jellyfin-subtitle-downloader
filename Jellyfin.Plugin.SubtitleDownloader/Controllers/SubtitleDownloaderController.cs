@@ -30,10 +30,12 @@ public class SubtitleDownloaderController : ControllerBase
     // Jellyfin's admin-only policy and the claim that carries the signed-in user's id
     private const string AdminPolicy = "RequiresElevation";
     private const string UserIdClaim = "Jellyfin-UserId";
+    private const string SubtitleManagementPolicy = "SubtitleManagement";
 
     private readonly SubtitleAggregatorService _aggregatorService;
     private readonly ILibraryManager _libraryManager;
     private readonly IUserManager _userManager;
+    private readonly IAuthorizationService _authorizationService;
     private readonly IConfigurationManager _configManager;
     private readonly ILogger<SubtitleDownloaderController> _logger;
 
@@ -41,12 +43,14 @@ public class SubtitleDownloaderController : ControllerBase
         SubtitleAggregatorService aggregatorService,
         ILibraryManager libraryManager,
         IUserManager userManager,
+        IAuthorizationService authorizationService,
         IConfigurationManager configManager,
         ILogger<SubtitleDownloaderController> logger)
     {
         _aggregatorService = aggregatorService;
         _libraryManager = libraryManager;
         _userManager = userManager;
+        _authorizationService = authorizationService;
         _configManager = configManager;
         _logger = logger;
     }
@@ -132,7 +136,7 @@ public class SubtitleDownloaderController : ControllerBase
     /// </summary>
     [HttpGet("Languages")]
     [Authorize]
-    public ActionResult GetLanguages()
+    public async Task<ActionResult> GetLanguages()
     {
         var defaults = LanguageCodes.ParseList(Plugin.Instance?.Configuration.PreferredLanguages)
             .Where(c => LanguageCodes.Find(c) != null)
@@ -141,8 +145,30 @@ public class SubtitleDownloaderController : ControllerBase
         return Ok(new
         {
             languages = LanguageCodes.All.Select(l => new { code = l.Code, threeLetter = l.ThreeLetter, name = l.Name }),
-            defaults
+            defaults,
+            canDownload = await CanDownloadAsync().ConfigureAwait(false)
         });
+    }
+
+    /// <summary>
+    /// True unless the admin requires Jellyfin's subtitle management permission and the user lacks it.
+    /// </summary>
+    private async Task<bool> CanDownloadAsync()
+    {
+        if (Plugin.Instance?.Configuration.RequireSubtitleManagementPermission != true)
+        {
+            return true;
+        }
+
+        // Administrators always may; Jellyfin's own permission check does not include them automatically
+        var admin = await _authorizationService.AuthorizeAsync(User, AdminPolicy).ConfigureAwait(false);
+        if (admin.Succeeded)
+        {
+            return true;
+        }
+
+        var result = await _authorizationService.AuthorizeAsync(User, SubtitleManagementPolicy).ConfigureAwait(false);
+        return result.Succeeded;
     }
 
     /// <summary>
@@ -287,6 +313,15 @@ public class SubtitleDownloaderController : ControllerBase
             return NotFound($"Item with ID {request.ItemId} not found.");
         }
 
+        if (!await CanDownloadAsync().ConfigureAwait(false))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, new DownloadSubtitleResponse
+            {
+                Success = false,
+                Message = "You don't have permission to download subtitles. Ask an administrator to enable \"Allow subtitle management\" for your user."
+            });
+        }
+
         try
         {
             var response = await _aggregatorService.DownloadAndApplyAsync(request, cancellationToken).ConfigureAwait(false);
@@ -302,56 +337,5 @@ public class SubtitleDownloaderController : ControllerBase
             _logger.LogError(ex, "Failed to download subtitle {Id}", request.SubtitleId);
             return StatusCode(500, new { success = false, message = ex.Message });
         }
-    }
-
-    /// <summary>
-    /// Serves subtitle cues in Jellyfin's TrackEvents JSON format (.js) for HtmlVideoPlayer.
-    /// </summary>
-    [HttpGet("Stream/{id}/subtitles.js")]
-    [HttpGet("Stream.js")]
-    [AllowAnonymous]
-    public ActionResult GetSubtitleStreamJs([FromRoute] string? id, [FromQuery(Name = "id")] string? queryId)
-    {
-        string actualId = !string.IsNullOrWhiteSpace(id) ? id : (queryId ?? string.Empty);
-        var entry = _aggregatorService.GetCachedStream(actualId);
-        if (entry == null)
-        {
-            return NotFound(new { message = $"Subtitle stream {actualId} not found or expired." });
-        }
-
-        return Ok(new { TrackEvents = entry.TrackEvents });
-    }
-
-    /// <summary>
-    /// Serves WebVTT format (.vtt) for native HTML5 video and web players.
-    /// </summary>
-    [HttpGet("Stream/{id}/subtitles.vtt")]
-    [HttpGet("Stream.vtt")]
-    [AllowAnonymous]
-    public ActionResult GetSubtitleStreamVtt([FromRoute] string? id, [FromQuery(Name = "id")] string? queryId)
-    {
-        string actualId = !string.IsNullOrWhiteSpace(id) ? id : (queryId ?? string.Empty);
-        var entry = _aggregatorService.GetCachedStream(actualId);
-        if (entry == null)
-        {
-            return NotFound("Subtitle stream not found.");
-        }
-
-        return Content(entry.VttContent, "text/vtt; charset=utf-8");
-    }
-
-    /// <summary>
-    /// Serves either TrackEvents JSON or WebVTT based on requested format parameter.
-    /// </summary>
-    [HttpGet("Stream")]
-    [AllowAnonymous]
-    public ActionResult GetSubtitleStream([FromQuery] string id, [FromQuery] string? format)
-    {
-        if (string.Equals(format, "js", StringComparison.OrdinalIgnoreCase))
-        {
-            return GetSubtitleStreamJs(null, id);
-        }
-
-        return GetSubtitleStreamVtt(null, id);
     }
 }

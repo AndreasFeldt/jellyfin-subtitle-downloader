@@ -25,6 +25,7 @@
     ];
     let languagesLoaded = false;
     let serverDefaultLanguages = [];
+    let canDownload = true;
     let cachedSearchErrors = [];
     let selectedLanguages = null; // array of codes; empty array = all languages
 
@@ -41,6 +42,9 @@
             const list = Array.isArray(response) ? response : response?.languages;
             if (Array.isArray(response?.defaults)) {
                 serverDefaultLanguages = response.defaults;
+            }
+            if (response && response.canDownload === false) {
+                canDownload = false;
             }
             if (Array.isArray(list) && list.length > 0) {
                 SUPPORTED_LANGUAGES = list.map(l => ({ code: l.code, threeLetter: l.threeLetter, name: l.name }));
@@ -601,7 +605,12 @@
             return;
         }
 
-        container.innerHTML = errorBanner;
+        container.innerHTML = errorBanner + (canDownload ? '' : `
+            <div class="subdl-error-banner">
+                <span class="material-icons">lock</span>
+                <div>You can search, but downloading subtitles requires the "Allow subtitle management" permission. Ask an administrator.</div>
+            </div>
+        `);
         filtered.forEach((item, index) => {
             const card = document.createElement('div');
             card.className = `subdl-result-card ${item.IsHashMatch ? 'is-hash-match' : ''} ${item.IsReleaseMatch ? 'is-release-match' : ''}`;
@@ -633,7 +642,11 @@
             `;
 
             const dlBtn = card.querySelector(`#btnDl_${index}`);
-            dlBtn.onclick = () => downloadAndApplySubtitle(item, dlBtn);
+            if (canDownload) {
+                dlBtn.onclick = () => downloadAndApplySubtitle(item, dlBtn);
+            } else {
+                dlBtn.remove();
+            }
 
             container.appendChild(card);
         });

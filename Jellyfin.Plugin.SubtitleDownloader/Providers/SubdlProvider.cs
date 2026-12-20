@@ -202,6 +202,25 @@ public class SubdlProvider : ISubtitleSourceProvider
         return results;
     }
 
+    /// <summary>
+    /// True only for https://dl.subdl.com/... on the default port without credentials.
+    /// </summary>
+    public static bool IsAllowedDownloadUrl(string? url, out Uri uri)
+    {
+        if (Uri.TryCreate(url, UriKind.Absolute, out var parsed)
+            && parsed.Scheme == Uri.UriSchemeHttps
+            && string.Equals(parsed.Host, DownloadHost, StringComparison.OrdinalIgnoreCase)
+            && parsed.IsDefaultPort
+            && string.IsNullOrEmpty(parsed.UserInfo))
+        {
+            uri = parsed;
+            return true;
+        }
+
+        uri = null!;
+        return false;
+    }
+
     public async Task<byte[]> DownloadAsync(DownloadSubtitleRequest request, CancellationToken cancellationToken)
     {
         string? downloadUrl = request.DownloadUrl;
@@ -212,11 +231,7 @@ public class SubdlProvider : ISubtitleSourceProvider
 
         // The URL comes from the browser: only ever fetch from SubDL's own download host,
         // otherwise any signed-in user could make the server request internal addresses (SSRF).
-        if (!Uri.TryCreate(downloadUrl, UriKind.Absolute, out var uri)
-            || uri.Scheme != Uri.UriSchemeHttps
-            || !string.Equals(uri.Host, DownloadHost, StringComparison.OrdinalIgnoreCase)
-            || !uri.IsDefaultPort
-            || !string.IsNullOrEmpty(uri.UserInfo))
+        if (!IsAllowedDownloadUrl(downloadUrl, out var uri))
         {
             throw new ArgumentException("Refusing to download a SubDL subtitle from an unexpected address.");
         }

@@ -54,6 +54,9 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Test
+        run: dotnet test tests/Jellyfin.Plugin.SubtitleDownloader.Tests -c Release
+
       - name: Build
         run: >
           dotnet publish "$PROJECT_DIR" -c Release -o publish

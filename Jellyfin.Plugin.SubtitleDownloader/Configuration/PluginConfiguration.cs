@@ -50,9 +50,10 @@ public class PluginConfiguration : BasePluginConfiguration
     public string PreferredLanguages { get; set; } = "en";
 
     /// <summary>
-    /// Gets or sets a value indicating whether downloaded subtitles should be saved directly next to media files.
+    /// Gets or sets a value indicating whether only users with Jellyfin's "Allow subtitle management"
+    /// permission may download subtitles (everyone signed in may still search).
     /// </summary>
-    public bool SaveToMediaDirectory { get; set; } = true;
+    public bool RequireSubtitleManagementPermission { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether to disable request-time script injection middleware.

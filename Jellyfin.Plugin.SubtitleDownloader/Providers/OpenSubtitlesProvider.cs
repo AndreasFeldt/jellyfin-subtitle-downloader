@@ -40,6 +40,12 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
     public string? LastQuotaInfo { get; private set; }
 
     /// <summary>
+    /// Gets the reason the last OpenSubtitles login failed, or null if it worked or no login is configured.
+    /// Without a working login, downloads use the smaller anonymous quota.
+    /// </summary>
+    public string? LastLoginError { get; private set; }
+
+    /// <summary>
     /// Turns an unsuccessful OpenSubtitles response into a readable message.
     /// </summary>
     private static async Task<string> DescribeErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
@@ -97,11 +103,13 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         var config = Plugin.Instance?.Configuration;
         if (config == null || string.IsNullOrWhiteSpace(config.OpenSubtitlesUsername) || string.IsNullOrWhiteSpace(config.OpenSubtitlesPassword))
         {
+            LastLoginError = null;
             return null;
         }
 
         if (!string.IsNullOrEmpty(_cachedJwtToken) && DateTime.UtcNow < _jwtExpiresAt)
         {
+            LastLoginError = null;
             return _cachedJwtToken;
         }
 
@@ -122,12 +130,18 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
                 var doc = JsonNode.Parse(json);
                 _cachedJwtToken = doc?["token"]?.GetValue<string>();
                 _jwtExpiresAt = DateTime.UtcNow.AddHours(12);
+                LastLoginError = null;
                 return _cachedJwtToken;
             }
+
+            var reason = await DescribeErrorAsync(response, cancellationToken).ConfigureAwait(false);
+            _logger.LogWarning("OpenSubtitles login failed: {Reason}", reason);
+            LastLoginError = $"OpenSubtitles login failed, using the anonymous download quota ({reason})";
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to authenticate with OpenSubtitles.com.");
+            LastLoginError = $"OpenSubtitles login failed, using the anonymous download quota ({ex.Message})";
         }
 
         return null;

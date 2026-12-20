@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Jellyfin.Plugin.SubtitleDownloader.Models;
 
 /// <summary>
@@ -11,15 +9,7 @@ public class DownloadSubtitleResponse
 
     public string Message { get; set; } = string.Empty;
 
-    public string DownloadId { get; set; } = string.Empty;
-
     public int? StreamIndex { get; set; }
-
-    public string? DeliveryUrl { get; set; }
-
-    public string? SubtitleText { get; set; }
-
-    public string? VttContent { get; set; }
 
     public string? FileName { get; set; }
 
@@ -35,6 +25,4 @@ public class DownloadSubtitleResponse
     /// Gets or sets provider quota information, e.g. remaining OpenSubtitles downloads today.
     /// </summary>
     public string? QuotaInfo { get; set; }
-
-    public List<SubtitleTrackEventDto> TrackEvents { get; set; } = new();
 }

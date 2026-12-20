@@ -33,8 +33,8 @@
 
                         <div class="subdl-input-container">
                             <label class="checkboxContainer">
-                                <input is="emby-checkbox" type="checkbox" id="chkSaveToMediaDirectory" />
-                                <span>Save downloaded subtitles beside video file in media library (e.g. <code>Movie.en.srt</code>)</span>
+                                <input is="emby-checkbox" type="checkbox" id="chkRequireSubtitleManagementPermission" />
+                                <span>Only users with the "Allow subtitle management" permission (Users → Profile) may download subtitles. Everyone signed in can still search.</span>
                             </label>
                         </div>
 
@@ -177,7 +177,7 @@
                         dataType: "json"
                     }).then(function (config) {
                         page.querySelector("#txtPreferredLanguages").value = config.PreferredLanguages || "en";
-                        page.querySelector("#chkSaveToMediaDirectory").checked = config.SaveToMediaDirectory !== false;
+                        page.querySelector("#chkRequireSubtitleManagementPermission").checked = config.RequireSubtitleManagementPermission === true;
                         page.querySelector("#chkDisableScriptInjectionMiddleware").checked = config.DisableScriptInjectionMiddleware === true;
 
                         page.querySelector("#chkOpenSubtitlesEnabled").checked = config.OpenSubtitlesEnabled !== false;
@@ -201,7 +201,7 @@
                     Dashboard.showLoadingMsg();
                     var config = {
                         PreferredLanguages: page.querySelector("#txtPreferredLanguages").value,
-                        SaveToMediaDirectory: page.querySelector("#chkSaveToMediaDirectory").checked,
+                        RequireSubtitleManagementPermission: page.querySelector("#chkRequireSubtitleManagementPermission").checked,
                         DisableScriptInjectionMiddleware: page.querySelector("#chkDisableScriptInjectionMiddleware").checked,
 
                         OpenSubtitlesEnabled: page.querySelector("#chkOpenSubtitlesEnabled").checked,

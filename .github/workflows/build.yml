@@ -15,4 +15,5 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build Jellyfin.Plugin.SubtitleDownloader -c Release
+      - run: dotnet test tests/Jellyfin.Plugin.SubtitleDownloader.Tests -c Release
       - run: node --check Jellyfin.Plugin.SubtitleDownloader/Web/SubtitleDownloader.js

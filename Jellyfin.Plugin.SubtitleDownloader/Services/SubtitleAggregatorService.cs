@@ -17,32 +17,10 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.SubtitleDownloader.Services;
 
 /// <summary>
-/// Cached in-memory entry for fast streaming of downloaded subtitles as .js TrackEvents and .vtt.
-/// </summary>
-public class SubtitleStreamCacheEntry
-{
-    public string DownloadId { get; set; } = string.Empty;
-
-    public string SrtContent { get; set; } = string.Empty;
-
-    public string VttContent { get; set; } = string.Empty;
-
-    public List<SubtitleTrackEventDto> TrackEvents { get; set; } = new();
-
-    public string Language { get; set; } = "und";
-
-    public string? FilePath { get; set; }
-
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-}
-
-/// <summary>
 /// Orchestrates multi-provider search, ranking, downloading, charset conversion, and saving to media folder.
 /// </summary>
 public class SubtitleAggregatorService
 {
-    private static readonly ConcurrentDictionary<string, SubtitleStreamCacheEntry> _streamCache = new();
-
     private readonly IEnumerable<ISubtitleSourceProvider> _providers;
     private readonly ILibraryManager _libraryManager;
     private readonly IProviderManager _providerManager;
@@ -61,24 +39,6 @@ public class SubtitleAggregatorService
         _providerManager = providerManager;
         _fileSystem = fileSystem;
         _logger = logger;
-    }
-
-    /// <summary>
-    /// Retrieves a cached subtitle stream by download ID.
-    /// </summary>
-    public SubtitleStreamCacheEntry? GetCachedStream(string id)
-    {
-        if (string.IsNullOrWhiteSpace(id))
-        {
-            return null;
-        }
-
-        if (_streamCache.TryGetValue(id, out var entry))
-        {
-            return entry;
-        }
-
-        return null;
     }
 
     /// <summary>
@@ -178,102 +138,117 @@ public class SubtitleAggregatorService
             };
         }
 
-        // 3. Decode to clean UTF-8 string (fixing Persian Windows-1256, ISO-8859, etc.)
+        // 3. Decode to clean UTF-8 string (fixing Windows-1256, ISO-8859, etc.)
         string srtText = SubtitleFormatConverter.DecodeBytesToUtf8(rawBytes, language);
-        string vttText = SubtitleFormatConverter.ConvertSrtToVtt(srtText);
-        var trackEvents = SubtitleFormatConverter.ParseSrtToTrackEvents(srtText);
 
-        string downloadId = Guid.NewGuid().ToString("N");
-        string? savedFilePath = null;
-        string fileName = $"{language}{flags}.srt";
-        int? discoveredIndex = null;
-
+        // 4. Save beside the video file so Jellyfin picks it up as an external subtitle
         var videoItem = _libraryManager.GetItemById(request.ItemId) as Video;
-
-        // 4. Save to media file folder if configured
-        var config = Plugin.Instance?.Configuration;
-        if (config?.SaveToMediaDirectory ?? true)
+        if (videoItem == null || string.IsNullOrEmpty(videoItem.Path) || !File.Exists(videoItem.Path))
         {
-            try
+            return new DownloadSubtitleResponse
             {
-                if (videoItem != null && !string.IsNullOrEmpty(videoItem.Path) && File.Exists(videoItem.Path))
-                {
-                    string dir = Path.GetDirectoryName(videoItem.Path)!;
-                    string baseName = Path.GetFileNameWithoutExtension(videoItem.Path);
-                    string targetFile = Path.Combine(dir, $"{baseName}.{language}{flags}.srt");
-
-                    // If file exists, try appending provider
-                    if (File.Exists(targetFile))
-                    {
-                        targetFile = Path.Combine(dir, $"{baseName}.{language}{flags}.{provider.Name.ToLowerInvariant()}.srt");
-                    }
-
-                    File.WriteAllText(targetFile, srtText, System.Text.Encoding.UTF8);
-                    savedFilePath = targetFile;
-                    fileName = Path.GetFileName(targetFile);
-
-                    _logger.LogInformation("Saved downloaded subtitle to {Path}", targetFile);
-
-                    // Refresh item metadata synchronously & queue provider manager refresh
-                    try
-                    {
-                        var refreshOptions = new MetadataRefreshOptions(new DirectoryService(_fileSystem))
-                        {
-                            MetadataRefreshMode = MetadataRefreshMode.FullRefresh,
-                            ImageRefreshMode = MetadataRefreshMode.None
-                        };
-
-                        await videoItem.RefreshMetadata(refreshOptions, cancellationToken).ConfigureAwait(false);
-                        _providerManager.QueueRefresh(videoItem.Id, refreshOptions, RefreshPriority.High);
-
-                        // Check if refreshed item now has the newly detected subtitle stream
-                        var streams = videoItem.GetMediaStreams();
-                        var subStream = streams?.FirstOrDefault(s => s.Type == MediaStreamType.Subtitle && s.Path == savedFilePath);
-                        if (subStream != null)
-                        {
-                            discoveredIndex = subStream.Index;
-                        }
-                    }
-                    catch (Exception refEx)
-                    {
-                        _logger.LogWarning(refEx, "Metadata refresh encountered a minor issue for {ItemId}", videoItem.Id);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Failed to write subtitle file to media directory.");
-            }
+                Success = false,
+                Message = "The video file could not be found, so the subtitle could not be saved beside it."
+            };
         }
 
-        // 5. Store in memory cache for streaming
-        var cacheEntry = new SubtitleStreamCacheEntry
+        string savedFilePath;
+        try
         {
-            DownloadId = downloadId,
-            SrtContent = srtText,
-            VttContent = vttText,
-            TrackEvents = trackEvents,
-            Language = language,
-            FilePath = savedFilePath
-        };
-        _streamCache[downloadId] = cacheEntry;
+            string dir = Path.GetDirectoryName(videoItem.Path)!;
+            string baseName = Path.GetFileNameWithoutExtension(videoItem.Path);
+            savedFilePath = GetAvailableSubtitlePath(dir, baseName, language, flags, provider.Name, File.Exists);
+
+            await File.WriteAllTextAsync(savedFilePath, srtText, System.Text.Encoding.UTF8, cancellationToken).ConfigureAwait(false);
+            _logger.LogInformation("Saved downloaded subtitle to {Path}", savedFilePath);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to write subtitle file beside {Path}", videoItem.Path);
+            return new DownloadSubtitleResponse
+            {
+                Success = false,
+                Message = $"The subtitle could not be saved beside the video file: {ex.Message}"
+            };
+        }
+
+        // 5. Refresh the item so the new subtitle stream shows up in the player
+        int? discoveredIndex = null;
+        try
+        {
+            var refreshOptions = new MetadataRefreshOptions(new DirectoryService(_fileSystem))
+            {
+                MetadataRefreshMode = MetadataRefreshMode.FullRefresh,
+                ImageRefreshMode = MetadataRefreshMode.None
+            };
+
+            await videoItem.RefreshMetadata(refreshOptions, cancellationToken).ConfigureAwait(false);
+            _providerManager.QueueRefresh(videoItem.Id, refreshOptions, RefreshPriority.High);
+
+            var subStream = videoItem.GetMediaStreams()?
+                .FirstOrDefault(s => s.Type == MediaStreamType.Subtitle && s.Path == savedFilePath);
+            discoveredIndex = subStream?.Index;
+        }
+        catch (Exception refEx)
+        {
+            _logger.LogWarning(refEx, "Metadata refresh encountered a minor issue for {ItemId}", videoItem.Id);
+        }
+
+        var quota = new List<string>();
+        if (provider is OpenSubtitlesProvider openSubtitles)
+        {
+            if (!string.IsNullOrEmpty(openSubtitles.LastLoginError))
+            {
+                quota.Add(openSubtitles.LastLoginError);
+            }
+
+            if (!string.IsNullOrEmpty(openSubtitles.LastQuotaInfo))
+            {
+                quota.Add(openSubtitles.LastQuotaInfo);
+            }
+        }
 
         return new DownloadSubtitleResponse
         {
             Success = true,
-            Message = "Subtitle downloaded and ready to display in player.",
-            DownloadId = downloadId,
-            SubtitleText = srtText,
-            VttContent = vttText,
-            TrackEvents = trackEvents,
-            FileName = fileName,
+            Message = "Subtitle downloaded and saved beside the video file.",
+            FileName = Path.GetFileName(savedFilePath),
             FilePath = savedFilePath,
             Language = language,
-            LanguageName = provider.Name,
+            LanguageName = LanguageCodes.DisplayName(language),
             Provider = provider.Name,
             StreamIndex = discoveredIndex,
-            QuotaInfo = (provider as OpenSubtitlesProvider)?.LastQuotaInfo
+            QuotaInfo = quota.Count > 0 ? string.Join("; ", quota) : null
         };
+    }
+
+    /// <summary>
+    /// Picks a file name that does not overwrite an existing subtitle:
+    /// Movie.sv.srt, then Movie.sv.opensubtitles.srt, then Movie.sv.opensubtitles.2.srt, .3 ...
+    /// </summary>
+    public static string GetAvailableSubtitlePath(string dir, string baseName, string language, string flags, string providerName, Func<string, bool> exists)
+    {
+        string plain = Path.Combine(dir, $"{baseName}.{language}{flags}.srt");
+        if (!exists(plain))
+        {
+            return plain;
+        }
+
+        string provider = new string(providerName.ToLowerInvariant().Where(char.IsLetterOrDigit).ToArray());
+        string withProvider = Path.Combine(dir, $"{baseName}.{language}{flags}.{provider}.srt");
+        if (!exists(withProvider))
+        {
+            return withProvider;
+        }
+
+        for (int i = 2; ; i++)
+        {
+            string numbered = Path.Combine(dir, $"{baseName}.{language}{flags}.{provider}.{i}.srt");
+            if (!exists(numbered))
+            {
+                return numbered;
+            }
+        }
     }
 
     /// <summary>

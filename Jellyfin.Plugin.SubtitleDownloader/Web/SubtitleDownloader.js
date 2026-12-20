@@ -266,7 +266,7 @@
                     console.log('[SubtitleDownloader] Auto-selecting new subtitle stream index:', match.Index, match.DisplayTitle);
                     pm.setSubtitleStreamIndex(match.Index, player);
                     sessionStorage.removeItem('subdl_pending_selection');
-                    showToast(`✓ Subtitle active: ${match.DisplayTitle || match.Language || pending.language}`);
+                    showToast(`Subtitle on: ${match.DisplayTitle || match.Language || pending.language}`);
                 }
             }
         }
@@ -310,9 +310,9 @@
             btn.setAttribute('title', 'Search & Download Subtitles');
             btn.setAttribute('aria-label', 'Search & Download Subtitles');
             btn.innerHTML = `
-                <span class="material-icons closed_caption" style="position:relative;display:inline-flex;align-items:center;justify-content:center;">
-                    <span style="font-size:24px;">closed_caption</span>
-                    <span style="position:absolute;bottom:-3px;right:-3px;font-size:10px;font-weight:900;background:linear-gradient(135deg,#00a4dc,#5b6cff);color:#fff;border-radius:50%;width:13px;height:13px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 4px rgba(0,0,0,0.6);line-height:1;">↓</span>
+                <span class="subdl-osd-icon">
+                    <span class="material-icons" aria-hidden="true">closed_caption</span>
+                    <span class="subdl-osd-badge material-icons" aria-hidden="true">arrow_downward</span>
                 </span>
             `;
 
@@ -396,9 +396,9 @@
 
             if (currentItemData.SeriesName) {
                 displayTitle = `${currentItemData.SeriesName} - S${String(currentItemData.ParentIndexNumber || 1).padStart(2, '0')}E${String(currentItemData.IndexNumber || 1).padStart(2, '0')}`;
-                metaText = `Episode: "${currentItemData.Name}"`;
+                metaText = currentItemData.Name || '';
             } else if (currentItemData.ProductionYear) {
-                metaText = `(${currentItemData.ProductionYear})`;
+                metaText = String(currentItemData.ProductionYear);
             }
 
             titleEl.textContent = displayTitle;
@@ -482,6 +482,7 @@
         languageMenuSnapshot = JSON.stringify(selectedLanguages);
         renderLanguageMenu();
         menu.classList.add('open');
+        document.getElementById('subdlLangBtn')?.setAttribute('aria-expanded', 'true');
     }
 
     // Closing the menu searches again if the selection changed
@@ -489,6 +490,7 @@
         const menu = document.getElementById('subdlLangMenu');
         if (!menu || !menu.classList.contains('open')) return;
         menu.classList.remove('open');
+        document.getElementById('subdlLangBtn')?.setAttribute('aria-expanded', 'false');
         const changed = languageMenuSnapshot !== JSON.stringify(selectedLanguages);
         languageMenuSnapshot = null;
         if (searchIfChanged && changed) performSearch();
@@ -528,14 +530,35 @@
 
     ['keydown', 'keypress', 'keyup'].forEach(type => window.addEventListener(type, onModalKey, true));
 
+    function stateHtml(icon, title, text, isError) {
+        return `
+            <div class="subdl-empty-state">
+                <div class="subdl-state-icon${isError ? ' is-error' : ''}"><span class="material-icons">${icon}</span></div>
+                <div class="subdl-state-title">${escapeHtml(title)}</div>
+                ${text ? `<div>${escapeHtml(text)}</div>` : ''}
+            </div>
+        `;
+    }
+
+    function setCount(text) {
+        const el = document.getElementById('subdlCount');
+        if (el) el.textContent = text || '';
+    }
+
+    function skeletonHtml() {
+        const row = (w1, w2) => `
+            <div class="subdl-skeleton" aria-hidden="true">
+                <span class="sk sk-icon"></span>
+                <div class="sk-lines"><span class="sk sk-line" style="width:${w1}%"></span><span class="sk sk-line" style="width:${w2}%"></span></div>
+                <span class="sk sk-btn"></span>
+            </div>`;
+        return row(72, 44) + row(58, 36) + row(66, 40) + row(50, 30);
+    }
+
     async function performSearch() {
         if (!currentItemData) {
-            document.getElementById('subdlResults').innerHTML = `
-                <div class="subdl-empty-state">
-                    <span class="material-icons" style="font-size: 40px; color: #ef4444;">error_outline</span>
-                    <span>Could not detect currently playing media item.</span>
-                </div>
-            `;
+            document.getElementById('subdlResults').innerHTML = stateHtml('error_outline', 'Nothing is playing', 'Could not detect the current media item.', true);
+            setCount('');
             return;
         }
 
@@ -546,12 +569,8 @@
         const lang = (selectedLanguages && selectedLanguages.length > 0) ? selectedLanguages.join(',') : 'all';
         const query = queryEl.value.trim();
 
-        resultsEl.innerHTML = `
-            <div class="subdl-loading-state">
-                <div class="subdl-spinner"></div>
-                <span>Searching OpenSubtitles, SubDL, and subtitle providers...</span>
-            </div>
-        `;
+        resultsEl.innerHTML = skeletonHtml();
+        setCount('Searching…');
 
         try {
             const url = window.ApiClient.getUrl('SubtitleDownloader/Search', {
@@ -570,74 +589,91 @@
             cachedSearchErrors = Array.isArray(response.errors) ? response.errors : [];
             renderResults(cachedSearchResults, syncOnlyEl.checked);
         } catch (ex) {
-            resultsEl.innerHTML = `
-                <div class="subdl-empty-state">
-                    <span class="material-icons" style="font-size: 40px; color: #ef4444;">cloud_off</span>
-                    <span>Search error: ${ex.message || ex}</span>
-                </div>
-            `;
+            resultsEl.innerHTML = stateHtml('cloud_off', 'Search failed', ex?.message || String(ex), true);
+            setCount('');
         }
     }
 
+    const compactNumber = (() => {
+        try {
+            const f = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+            return n => f.format(n);
+        } catch (e) {
+            return n => String(n);
+        }
+    })();
+
     function renderResults(results, syncOnly) {
         const container = document.getElementById('subdlResults');
+        results = results || [];
 
         let filtered = results;
         if (syncOnly) {
             filtered = results.filter(r => r.IsHashMatch || r.IsReleaseMatch);
         }
 
+        setCount(results.length === 0 ? '' :
+            syncOnly ? `${filtered.length} of ${results.length} subtitles` :
+            `${results.length} subtitle${results.length === 1 ? '' : 's'}`);
+
         // Provider problems (bad API key, rate limit, quota ...) are shown instead of a silent empty list
         const errorBanner = cachedSearchErrors.length > 0 ? `
             <div class="subdl-error-banner">
-                <span class="material-icons">warning</span>
+                <span class="material-icons">error_outline</span>
                 <div>${cachedSearchErrors.map(e => `<div>${escapeHtml(e)}</div>`).join('')}</div>
             </div>
         ` : '';
 
-        if (!filtered || filtered.length === 0) {
-            container.innerHTML = errorBanner + `
-                <div class="subdl-empty-state">
-                    <span class="material-icons" style="font-size: 40px;">subtitles_off</span>
-                    <span>No subtitles found for this selection. Try changing the language or query.</span>
-                </div>
-            `;
+        if (filtered.length === 0) {
+            container.innerHTML = errorBanner + (syncOnly && results.length > 0
+                ? stateHtml('filter_alt_off', 'No exact matches', 'Turn off "Best matches only" to see all results.')
+                : stateHtml('subtitles_off', 'No subtitles found', 'Try other languages or adjust the title.'));
             return;
         }
 
         container.innerHTML = errorBanner + (canDownload ? '' : `
-            <div class="subdl-error-banner">
+            <div class="subdl-error-banner is-info">
                 <span class="material-icons">lock</span>
-                <div>You can search, but downloading subtitles requires the "Allow subtitle management" permission. Ask an administrator.</div>
+                <div>You can search, but downloading requires the "Allow subtitle management" permission. Ask an administrator.</div>
             </div>
         `);
+
         filtered.forEach((item, index) => {
             const card = document.createElement('div');
-            card.className = `subdl-result-card ${item.IsHashMatch ? 'is-hash-match' : ''} ${item.IsReleaseMatch ? 'is-release-match' : ''}`;
+            card.className = `subdl-result-card${item.IsHashMatch ? ' is-hash-match' : ''}${item.IsReleaseMatch ? ' is-release-match' : ''}`;
+            card.style.animationDelay = `${Math.min(index, 12) * 25}ms`;
 
+            const provider = String(item.Provider || '');
             let providerClass = 'provider-os';
-            if (item.Provider.toLowerCase().includes('subdl')) providerClass = 'provider-subdl';
-            else if (item.Provider.toLowerCase().includes('jellyfin')) providerClass = 'provider-jf';
+            if (provider.toLowerCase().includes('subdl')) providerClass = 'provider-subdl';
+            else if (provider.toLowerCase().includes('jellyfin')) providerClass = 'provider-jf';
+
+            const matchIcon = item.IsHashMatch ? 'verified' : item.IsReleaseMatch ? 'movie_filter' : 'subtitles';
+            const matchPill = item.IsHashMatch
+                ? '<span class="subdl-match-pill hash" title="File hash matches your video">Perfect sync</span>'
+                : item.IsReleaseMatch ? '<span class="subdl-match-pill release" title="Release name matches your file">Release match</span>' : '';
+
+            const meta = [
+                `<span class="subdl-meta-item ${providerClass}"><span class="subdl-provider-dot"></span>${escapeHtml(provider)}</span>`,
+                `<span class="subdl-meta-item">${escapeHtml(item.LanguageName || item.Language)}</span>`,
+                item.DownloadCount ? `<span class="subdl-meta-item"><span class="material-icons">download</span>${compactNumber(item.DownloadCount)}</span>` : '',
+                item.Rating ? `<span class="subdl-meta-item"><span class="material-icons">star</span>${Number(item.Rating).toFixed(1)}</span>` : ''
+            ].join('');
+            const flags = (item.HearingImpaired ? '<span class="subdl-tag" title="For the deaf and hard of hearing">SDH</span>' : '') +
+                (item.Forced ? '<span class="subdl-tag" title="Forced (foreign parts only)">Forced</span>' : '');
 
             card.innerHTML = `
+                <div class="subdl-match-icon"><span class="material-icons">${matchIcon}</span></div>
                 <div class="subdl-result-info">
-                    <div class="subdl-release-name" title="${escapeHtml(item.ReleaseName)}">
-                        ${escapeHtml(item.ReleaseName)}
+                    <div class="subdl-release-row">
+                        <div class="subdl-release-name" title="${escapeHtml(item.ReleaseName)}">${escapeHtml(item.ReleaseName)}</div>
+                        ${matchPill}
                     </div>
-                    <div class="subdl-badges-row">
-                        ${item.IsHashMatch ? '<span class="subdl-tag hash-match">⭐ 100% Synced (Hash Match)</span>' : ''}
-                        ${item.IsReleaseMatch && !item.IsHashMatch ? '<span class="subdl-tag release-match">🎯 Release Match</span>' : ''}
-                        <span class="subdl-tag ${providerClass}">${escapeHtml(item.Provider)}</span>
-                        <span class="subdl-tag lang">${escapeHtml(item.LanguageName || item.Language)}</span>
-                        ${item.HearingImpaired ? '<span class="subdl-tag extra">HI</span>' : ''}
-                        ${item.Forced ? '<span class="subdl-tag extra">Forced</span>' : ''}
-                        ${item.DownloadCount ? `<span class="subdl-tag extra">${item.DownloadCount.toLocaleString()} dl</span>` : ''}
-                        ${item.Rating ? `<span class="subdl-tag extra">★ ${item.Rating.toFixed(1)}</span>` : ''}
-                    </div>
+                    <div class="subdl-badges-row">${meta}${flags}</div>
                 </div>
-                <button type="button" class="subdl-download-btn" id="btnDl_${index}">
-                    <span class="material-icons" style="font-size: 18px;">download</span>
-                    <span>Download Subtitle</span>
+                <button type="button" class="subdl-download-btn${index === 0 && (item.IsHashMatch || item.IsReleaseMatch) ? ' primary' : ''}" id="btnDl_${index}">
+                    <span class="material-icons">download</span>
+                    <span>Download</span>
                 </button>
             `;
 
@@ -655,8 +691,8 @@
     async function downloadAndApplySubtitle(item, btnElement) {
         btnElement.disabled = true;
         btnElement.innerHTML = `
-            <div class="subdl-spinner" style="width:14px;height:14px;border-width:2px;"></div>
-            <span>Downloading...</span>
+            <div class="subdl-spinner"></div>
+            <span>Downloading…</span>
         `;
 
         try {
@@ -687,8 +723,8 @@
 
             btnElement.className = 'subdl-download-btn applied';
             btnElement.innerHTML = `
-                <span class="material-icons" style="font-size: 18px;">check</span>
-                <span>Downloaded!</span>
+                <span class="material-icons">check</span>
+                <span>Applied</span>
             `;
 
             // Capture current playback tick position and item details
@@ -719,9 +755,7 @@
             }
 
             closeModal();
-            showToast(response.QuotaInfo
-                ? `✓ Subtitle downloaded (${response.QuotaInfo}). Playing from current position...`
-                : `✓ Subtitle downloaded! Playing from current position...`);
+            showToast('Subtitle downloaded', response.QuotaInfo);
 
             // Fetch fresh item metadata from server so updated media streams are known
             let targetItem = currentItemData;
@@ -767,8 +801,8 @@
             btnElement.disabled = false;
             btnElement.className = 'subdl-download-btn';
             btnElement.innerHTML = `
-                <span class="material-icons" style="font-size: 18px;">download</span>
-                <span>Retry Download</span>
+                <span class="material-icons">refresh</span>
+                <span>Retry</span>
             `;
             let reason = ex?.message || String(ex);
             // ApiClient rejects with the fetch Response; the server puts the reason in the body
@@ -787,7 +821,7 @@
         }
     }
 
-    function showToast(message) {
+    function showToast(message, detail) {
         let toast = document.getElementById('subdlToast');
         if (!toast) {
             toast = document.createElement('div');
@@ -796,7 +830,7 @@
             document.body.appendChild(toast);
         }
 
-        toast.innerHTML = `<span class="material-icons" style="color: #34d399;">check_circle</span><span>${escapeHtml(message)}</span>`;
+        toast.innerHTML = `<span class="subdl-toast-icon"><span class="material-icons">check</span></span><span class="subdl-toast-text"><span>${escapeHtml(message)}</span>${detail ? `<span class="subdl-toast-detail">${escapeHtml(detail)}</span>` : ''}</span>`;
         toast.classList.add('show');
 
         setTimeout(() => {
@@ -814,43 +848,46 @@
         backdrop.className = 'subdl-modal-backdrop';
 
         backdrop.innerHTML = `
-            <div class="subdl-modal" onclick="event.stopPropagation();">
+            <div class="subdl-modal" role="dialog" aria-modal="true" aria-labelledby="subdlTitle" onclick="event.stopPropagation();">
                 <div class="subdl-modal-header">
                     <div class="subdl-title-box">
-                        <div class="subdl-title-row">
-                            <span class="material-icons" style="color: #00a4dc;">subtitles</span>
+                        <div class="subdl-title-icon"><span class="material-icons">subtitles</span></div>
+                        <div class="subdl-title-text">
                             <h3 id="subdlTitle">Download Subtitles</h3>
+                            <div id="subdlMeta" class="subdl-subtitle-meta"></div>
                         </div>
-                        <div id="subdlMeta" class="subdl-subtitle-meta"></div>
                     </div>
-                    <div class="subdl-header-actions">
-                        <button type="button" class="subdl-close-btn" id="subdlBtnClose" title="Close">
-                            <span class="material-icons">close</span>
-                        </button>
-                    </div>
+                    <button type="button" class="subdl-close-btn" id="subdlBtnClose" title="Close (Esc)" aria-label="Close">
+                        <span class="material-icons">close</span>
+                    </button>
                 </div>
 
                 <div class="subdl-search-bar">
-                    <div class="subdl-lang-picker">
-                        <button type="button" id="subdlLangBtn" class="subdl-select-lang" title="Subtitle languages">
-                            <span class="material-icons" style="font-size: 18px;">translate</span>
-                            <span id="subdlLangBtnLabel"></span>
-                            <span class="material-icons" style="font-size: 18px;">arrow_drop_down</span>
+                    <div class="subdl-search-row">
+                        <div class="subdl-search-field">
+                            <span class="material-icons">search</span>
+                            <input type="text" id="subdlQueryInput" class="subdl-search-input" placeholder="Search by title" autocomplete="off" spellcheck="false" />
+                        </div>
+                        <div class="subdl-lang-picker">
+                            <button type="button" id="subdlLangBtn" class="subdl-select-lang" title="Subtitle languages" aria-haspopup="true" aria-expanded="false">
+                                <span class="material-icons">translate</span>
+                                <span id="subdlLangBtnLabel"></span>
+                                <span class="material-icons">expand_more</span>
+                            </button>
+                            <div id="subdlLangMenu" class="subdl-lang-menu"></div>
+                        </div>
+                        <button type="button" id="subdlBtnSearch" class="subdl-search-btn">
+                            <span>Search</span>
                         </button>
-                        <div id="subdlLangMenu" class="subdl-lang-menu"></div>
                     </div>
-
-                    <input type="text" id="subdlQueryInput" class="subdl-search-input" placeholder="Movie or Series title..." />
-
-                    <button type="button" id="subdlBtnSearch" class="subdl-search-btn">
-                        <span class="material-icons" style="font-size: 18px;">search</span>
-                        <span>Search</span>
-                    </button>
-
-                    <label class="subdl-sync-filter" title="Only display subtitles with exact file hash or release matching">
-                        <input type="checkbox" id="subdlSyncOnly" />
-                        <span>Sync Only</span>
-                    </label>
+                    <div class="subdl-filter-row">
+                        <span id="subdlCount" class="subdl-count" aria-live="polite"></span>
+                        <label class="subdl-sync-filter" title="Only show subtitles whose file hash or release name matches your video">
+                            <input type="checkbox" id="subdlSyncOnly" />
+                            <span class="subdl-switch" aria-hidden="true"></span>
+                            <span>Best matches only</span>
+                        </label>
+                    </div>
                 </div>
 
                 <div id="subdlResults" class="subdl-results-container"></div>

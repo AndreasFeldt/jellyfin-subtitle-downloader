@@ -1,52 +1,76 @@
-/* Subtitle Downloader In-Player UI Styles */
+/* Subtitle Downloader – in-player UI */
 
-.subdl-modal-backdrop, .subdl-toast {
-    --subdl-bg: rgba(22, 24, 29, 0.82);
-    --subdl-bg-raised: rgba(34, 37, 44, 0.98);
-    --subdl-bg-input: rgba(255, 255, 255, 0.06);
-    --subdl-border: rgba(255, 255, 255, 0.09);
-    --subdl-hover: rgba(255, 255, 255, 0.08);
-    --subdl-text: #fff;
-    --subdl-text-dim: rgba(255, 255, 255, 0.7);
-    --subdl-text-faint: rgba(255, 255, 255, 0.5);
-    --subdl-accent: #22b8f0;
-    --subdl-accent-hover: #4cc6f4;
-    --subdl-gradient: linear-gradient(135deg, #00a4dc 0%, #5b6cff 100%);
-    --subdl-green: #52b54b;
-    --subdl-warn: #f5a623;
-    --subdl-radius: 12px;
+.subdl-modal-backdrop,
+.subdl-toast {
+    --subdl-surface: rgba(20, 22, 27, 0.86);
+    --subdl-surface-2: rgba(255, 255, 255, 0.045);
+    --subdl-surface-3: rgba(255, 255, 255, 0.08);
+    --subdl-popover: #1f2228;
+    --subdl-line: rgba(255, 255, 255, 0.08);
+    --subdl-line-strong: rgba(255, 255, 255, 0.14);
+    --subdl-text: rgba(255, 255, 255, 0.95);
+    --subdl-text-2: rgba(255, 255, 255, 0.62);
+    --subdl-text-3: rgba(255, 255, 255, 0.42);
+    --subdl-accent: #00a4dc;
+    --subdl-accent-soft: rgba(0, 164, 220, 0.16);
+    --subdl-accent-text: #6fd3f7;
+    --subdl-green: #3ecf8e;
+    --subdl-green-soft: rgba(62, 207, 142, 0.14);
+    --subdl-amber: #f5b544;
+    --subdl-amber-soft: rgba(245, 181, 68, 0.1);
+    --subdl-red: #ff6b6b;
+    --subdl-ease: cubic-bezier(0.2, 0.9, 0.25, 1);
+    font-family: inherit;
+    -webkit-font-smoothing: antialiased;
 }
+
+/* ---------- OSD button ---------- */
 
 .btnDownloadSubtitles {
     color: inherit;
     position: relative;
     cursor: pointer;
-    transition: transform 0.15s ease, color 0.15s ease;
 }
 
-.btnDownloadSubtitles:hover {
-    color: #00a4dc !important;
-    transform: scale(1.08);
+.btnDownloadSubtitles .subdl-osd-icon {
+    position: relative;
+    display: inline-flex;
+    font-size: 24px;
 }
 
-/* Modal Backdrop & Container */
+.btnDownloadSubtitles .subdl-osd-badge {
+    position: absolute;
+    right: -4px;
+    bottom: -3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #00a4dc;
+    color: #fff;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.55);
+}
+
+/* ---------- Backdrop & modal ---------- */
+
 .subdl-modal-backdrop {
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(5, 7, 10, 0.55);
-    backdrop-filter: blur(14px) saturate(120%);
-    -webkit-backdrop-filter: blur(14px) saturate(120%);
+    inset: 0;
     z-index: 100000;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.7));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    font-family: inherit;
+    transition: opacity 0.22s var(--subdl-ease);
 }
 
 .subdl-modal-backdrop.active {
@@ -55,116 +79,228 @@
 }
 
 .subdl-modal {
-    background: var(--subdl-bg);
-    border: 1px solid var(--subdl-border);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    backdrop-filter: blur(30px);
-    -webkit-backdrop-filter: blur(30px);
-    border-radius: 22px;
-    width: 92%;
-    max-width: 780px;
-    max-height: 85vh;
+    position: relative;
+    width: 100%;
+    max-width: 760px;
+    max-height: min(780px, 88vh);
     display: flex;
     flex-direction: column;
     overflow: hidden;
     color: var(--subdl-text);
-    transform: translateY(20px) scale(0.98);
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    background: var(--subdl-surface);
+    backdrop-filter: blur(40px) saturate(150%);
+    -webkit-backdrop-filter: blur(40px) saturate(150%);
+    border: 1px solid var(--subdl-line);
+    border-radius: 20px;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.06) inset,
+        0 40px 100px -20px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(0, 0, 0, 0.4);
+    transform: translateY(12px) scale(0.985);
+    transition: transform 0.32s var(--subdl-ease);
 }
 
 .subdl-modal-backdrop.active .subdl-modal {
-    transform: translateY(0) scale(1);
+    transform: none;
 }
 
-/* Modal Header */
+.subdl-modal *,
+.subdl-modal *::before,
+.subdl-modal *::after {
+    box-sizing: border-box;
+}
+
+/* ---------- Header ---------- */
+
 .subdl-modal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 24px 16px;
-    border-bottom: 1px solid var(--subdl-border);
-    background: transparent;
+    gap: 16px;
+    padding: 20px 20px 16px 24px;
 }
 
 .subdl-title-box {
     display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-.subdl-title-row {
-    display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
+    min-width: 0;
 }
 
-.subdl-title-row h3 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-    color: var(--subdl-text);
-}
-
-.subdl-subtitle-meta {
-    font-size: 0.82rem;
-    color: var(--subdl-text-dim);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.subdl-header-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.subdl-close-btn {
-    background: transparent;
-    border: none;
-    color: var(--subdl-text-dim);
-    cursor: pointer;
-    padding: 6px;
-    border-radius: 50%;
+.subdl-title-icon {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
+    color: var(--subdl-accent-text);
+    background: linear-gradient(160deg, rgba(0, 164, 220, 0.28), rgba(0, 164, 220, 0.08));
+    box-shadow: inset 0 0 0 1px rgba(0, 164, 220, 0.3);
+}
+
+.subdl-title-icon .material-icons {
+    font-size: 22px;
+}
+
+.subdl-title-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.subdl-title-text h3 {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--subdl-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.subdl-subtitle-meta {
+    font-size: 0.8rem;
+    color: var(--subdl-text-2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.subdl-subtitle-meta:empty {
+    display: none;
+}
+
+.subdl-close-btn {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--subdl-text-2);
+    background: var(--subdl-surface-2);
     transition: background 0.15s, color 0.15s;
 }
 
+.subdl-close-btn .material-icons {
+    font-size: 20px;
+}
+
 .subdl-close-btn:hover {
-    background: var(--subdl-hover);
+    background: var(--subdl-surface-3);
     color: var(--subdl-text);
 }
 
-/* Modal Search Bar */
+/* ---------- Search toolbar ---------- */
+
 .subdl-search-bar {
-    padding: 16px 24px;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 24px 14px;
+    border-bottom: 1px solid var(--subdl-line);
+}
+
+.subdl-search-row {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.subdl-search-field {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    display: flex;
     align-items: center;
-    gap: 10px;
-    background: transparent;
-    border-bottom: 1px solid var(--subdl-border);
+}
+
+.subdl-search-field > .material-icons {
+    position: absolute;
+    left: 12px;
+    font-size: 20px;
+    color: var(--subdl-text-3);
+    pointer-events: none;
+    transition: color 0.15s;
+}
+
+.subdl-search-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 14px 0 40px;
+    font: inherit;
+    font-size: 0.92rem;
+    color: var(--subdl-text);
+    background: var(--subdl-surface-2);
+    border: 1px solid var(--subdl-line);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+
+.subdl-search-input::placeholder {
+    color: var(--subdl-text-3);
+}
+
+.subdl-search-input:hover {
+    border-color: var(--subdl-line-strong);
+}
+
+.subdl-search-input:focus {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(0, 164, 220, 0.7);
+    box-shadow: 0 0 0 4px rgba(0, 164, 220, 0.15);
+}
+
+.subdl-search-field:focus-within > .material-icons {
+    color: var(--subdl-accent-text);
+}
+
+.subdl-lang-picker {
+    position: relative;
+    flex: none;
 }
 
 .subdl-select-lang {
-    background: var(--subdl-bg-input);
-    color: var(--subdl-text);
-    border: 1px solid var(--subdl-border);
-    padding: 10px 14px;
-    border-radius: var(--subdl-radius);
-    font-size: 0.9rem;
-    cursor: pointer;
-    outline: none;
-}
-
-button.subdl-select-lang {
+    height: 42px;
+    max-width: 230px;
     display: flex;
     align-items: center;
     gap: 6px;
-    max-width: 260px;
+    padding: 0 10px 0 12px;
+    font: inherit;
+    font-size: 0.88rem;
+    color: var(--subdl-text);
+    background: var(--subdl-surface-2);
+    border: 1px solid var(--subdl-line);
+    border-radius: 12px;
+    cursor: pointer;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+}
+
+.subdl-select-lang:hover,
+.subdl-select-lang[aria-expanded="true"] {
+    background: var(--subdl-surface-3);
+    border-color: var(--subdl-line-strong);
+}
+
+.subdl-select-lang:focus-visible {
+    box-shadow: 0 0 0 4px rgba(0, 164, 220, 0.2);
+}
+
+.subdl-select-lang .material-icons {
+    font-size: 18px;
+    color: var(--subdl-text-2);
 }
 
 #subdlLangBtnLabel {
@@ -173,159 +309,281 @@ button.subdl-select-lang {
     text-overflow: ellipsis;
 }
 
-.subdl-lang-picker {
-    position: relative;
+.subdl-search-btn {
+    flex: none;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 18px 0 14px;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--subdl-accent);
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 6px 18px -6px rgba(0, 164, 220, 0.8);
+    transition: filter 0.15s, transform 0.15s;
 }
+
+.subdl-search-btn .material-icons {
+    font-size: 19px;
+}
+
+.subdl-search-btn:hover {
+    filter: brightness(1.1);
+}
+
+.subdl-search-btn:active {
+    transform: scale(0.97);
+}
+
+/* Language menu */
 
 .subdl-lang-menu {
     display: none;
     position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
+    top: calc(100% + 8px);
+    right: 0;
     z-index: 10;
-    min-width: 260px;
-    max-height: min(320px, 45vh);
+    width: 240px;
+    max-height: min(340px, 48vh);
     overflow-y: auto;
     padding: 6px;
-    background: var(--subdl-bg-raised);
-    border: 1px solid var(--subdl-border);
+    background: var(--subdl-popover);
+    border: 1px solid var(--subdl-line-strong);
     border-radius: 14px;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.7);
+    animation: subdlPop 0.16s var(--subdl-ease);
 }
 
 .subdl-lang-menu.open {
     display: block;
 }
 
+@keyframes subdlPop {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
 .subdl-lang-option {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     padding: 8px 10px;
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
     color: var(--subdl-text);
     cursor: pointer;
     user-select: none;
 }
 
 .subdl-lang-option:hover {
-    background: var(--subdl-hover);
+    background: var(--subdl-surface-3);
 }
 
-.subdl-lang-option input, .subdl-sync-filter input {
-    accent-color: var(--subdl-accent);
+.subdl-lang-option input {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: none;
+    margin: 0;
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    background: transparent;
+    display: grid;
+    place-content: center;
     cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+}
+
+.subdl-lang-option input::after {
+    content: "";
+    width: 9px;
+    height: 5px;
+    margin-top: -2px;
+    border: solid #fff;
+    border-width: 0 0 2px 2px;
+    transform: rotate(-45deg) scale(0);
+    transition: transform 0.12s var(--subdl-ease);
+}
+
+.subdl-lang-option input:checked {
+    background: var(--subdl-accent);
+    border-color: var(--subdl-accent);
+}
+
+.subdl-lang-option input:checked::after {
+    transform: rotate(-45deg) scale(1);
+}
+
+.subdl-lang-option input:focus-visible {
+    box-shadow: 0 0 0 3px rgba(0, 164, 220, 0.35);
 }
 
 .subdl-lang-all {
-    border-bottom: 1px solid var(--subdl-border);
     margin-bottom: 4px;
-    padding-bottom: 8px;
+    font-weight: 500;
+    position: relative;
 }
 
-.subdl-search-input {
-    flex: 1;
-    min-width: 180px;
-    background: var(--subdl-bg-input);
-    color: var(--subdl-text);
-    border: 1px solid var(--subdl-border);
-    padding: 10px 16px;
-    border-radius: var(--subdl-radius);
-    font-size: 0.9rem;
-    outline: none;
-    transition: border-color 0.15s;
+.subdl-lang-all::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -3px;
+    height: 1px;
+    background: var(--subdl-line);
 }
 
-.subdl-search-input:focus, .subdl-select-lang:focus-visible {
-    border-color: var(--subdl-accent);
-    box-shadow: 0 0 0 3px rgba(34, 184, 240, 0.22);
-}
+/* Filter row */
 
-.subdl-search-btn {
-    background: var(--subdl-gradient);
-    color: #fff;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 999px;
-    font-size: 0.9rem;
-    font-weight: 600;
-    box-shadow: 0 4px 14px rgba(0, 164, 220, 0.35);
-    cursor: pointer;
+.subdl-filter-row {
     display: flex;
     align-items: center;
-    gap: 6px;
-    transition: filter 0.15s, transform 0.15s;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 22px;
 }
 
-.subdl-search-btn:hover {
-    filter: brightness(1.12);
-    transform: translateY(-1px);
+.subdl-count {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--subdl-text-3);
 }
 
 .subdl-sync-filter {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    font-size: 0.85rem;
-    color: var(--subdl-text-dim);
+    gap: 9px;
+    margin-left: auto;
+    font-size: 0.82rem;
+    color: var(--subdl-text-2);
     cursor: pointer;
     user-select: none;
-    margin-left: auto;
 }
 
 .subdl-sync-filter input {
-    cursor: pointer;
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
 }
 
-/* Results Content */
+.subdl-switch {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    transition: background 0.2s;
+}
+
+.subdl-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    transition: transform 0.2s var(--subdl-ease);
+}
+
+.subdl-sync-filter input:checked + .subdl-switch {
+    background: var(--subdl-accent);
+}
+
+.subdl-sync-filter input:checked + .subdl-switch::after {
+    transform: translateX(14px);
+}
+
+.subdl-sync-filter input:focus-visible + .subdl-switch {
+    box-shadow: 0 0 0 3px rgba(0, 164, 220, 0.35);
+}
+
+.subdl-sync-filter:hover {
+    color: var(--subdl-text);
+}
+
+/* ---------- Results ---------- */
+
 .subdl-results-container {
     flex: 1;
     min-height: 340px; /* leaves room for the language menu, which the modal would otherwise clip */
     overflow-y: auto;
-    padding: 16px 24px 20px;
+    padding: 10px 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
 }
 
 .subdl-results-container::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
 }
 
 .subdl-results-container::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.25);
-    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
 }
 
-/* Result Row */
 .subdl-result-card {
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid var(--subdl-border);
-    border-radius: 16px;
-    padding: 14px 18px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    transition: background 0.15s, border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+    animation: subdlRowIn 0.3s var(--subdl-ease) both;
 }
 
 .subdl-result-card:hover {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.18);
-    transform: translateY(-1px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    background: var(--subdl-surface-2);
+    border-color: var(--subdl-line);
 }
 
-.subdl-result-card.is-hash-match {
-    border-color: rgba(52, 211, 153, 0.45);
-    background: linear-gradient(90deg, rgba(52, 211, 153, 0.12), rgba(52, 211, 153, 0.02));
+@keyframes subdlRowIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
 }
 
-.subdl-result-card.is-release-match {
-    border-color: rgba(34, 184, 240, 0.4);
-    background: linear-gradient(90deg, rgba(34, 184, 240, 0.12), rgba(34, 184, 240, 0.02));
+.subdl-match-icon {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--subdl-text-3);
+    background: var(--subdl-surface-2);
+}
+
+.subdl-match-icon .material-icons {
+    font-size: 20px;
+}
+
+.subdl-result-card.is-hash-match .subdl-match-icon {
+    color: var(--subdl-green);
+    background: var(--subdl-green-soft);
+}
+
+.subdl-result-card.is-release-match:not(.is-hash-match) .subdl-match-icon {
+    color: var(--subdl-accent-text);
+    background: var(--subdl-accent-soft);
 }
 
 .subdl-result-info {
@@ -333,11 +591,19 @@ button.subdl-select-lang {
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 5px;
+}
+
+.subdl-release-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
 }
 
 .subdl-release-name {
-    font-size: 0.95rem;
+    min-width: 0;
+    font-size: 0.92rem;
     font-weight: 500;
     color: var(--subdl-text);
     white-space: nowrap;
@@ -345,165 +611,338 @@ button.subdl-select-lang {
     text-overflow: ellipsis;
 }
 
+.subdl-match-pill {
+    flex: none;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.subdl-match-pill.hash {
+    color: var(--subdl-green);
+    background: var(--subdl-green-soft);
+}
+
+.subdl-match-pill.release {
+    color: var(--subdl-accent-text);
+    background: var(--subdl-accent-soft);
+}
+
 .subdl-badges-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 4px 0;
+    font-size: 0.78rem;
+    color: var(--subdl-text-2);
 }
 
-.subdl-tag {
-    font-size: 0.72rem;
-    font-weight: 600;
-    padding: 3px 9px;
-    border-radius: 999px;
-    text-transform: uppercase;
-}
-
-.subdl-tag.hash-match {
-    background: #34d399;
-    color: #053b2b;
-    font-weight: 700;
-}
-
-@keyframes subdlPulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.8; }
-}
-
-.subdl-tag.release-match {
-    background: rgba(34, 184, 240, 0.2);
-    color: #7dd8f8;
-}
-
-.subdl-tag.provider-os {
-    background: rgba(255, 255, 255, 0.15);
-    color: var(--subdl-text);
-}
-
-.subdl-tag.provider-subdl {
-    background: rgba(255, 255, 255, 0.15);
-    color: var(--subdl-text);
-}
-
-.subdl-tag.provider-jf {
-    background: rgba(255, 255, 255, 0.15);
-    color: var(--subdl-text);
-}
-
-.subdl-tag.lang {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--subdl-text-dim);
-}
-
-.subdl-tag.extra {
-    background: transparent;
-    border: 1px solid var(--subdl-border);
-    color: var(--subdl-text-faint);
-}
-
-.subdl-download-btn {
-    background: var(--subdl-gradient);
-    color: #fff;
-    border: none;
-    padding: 9px 18px;
-    border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    display: flex;
+.subdl-meta-item {
+    display: inline-flex;
     align-items: center;
-    gap: 6px;
-    transition: filter 0.15s, transform 0.15s;
+    gap: 5px;
     white-space: nowrap;
 }
 
+.subdl-meta-item + .subdl-meta-item::before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    margin: 0 8px;
+    border-radius: 50%;
+    background: var(--subdl-text-3);
+}
+
+.subdl-meta-item .material-icons {
+    font-size: 14px;
+    color: var(--subdl-text-3);
+}
+
+.subdl-provider-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--subdl-text-3);
+}
+
+.provider-os .subdl-provider-dot { background: #4fd1c5; }
+.provider-subdl .subdl-provider-dot { background: #a78bfa; }
+.provider-jf .subdl-provider-dot { background: #00a4dc; }
+
+.subdl-tag {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 1px 6px;
+    margin-left: 8px;
+    border-radius: 5px;
+    color: var(--subdl-text-2);
+    box-shadow: inset 0 0 0 1px var(--subdl-line-strong);
+}
+
+/* Download button */
+
+.subdl-download-btn {
+    flex: none;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 14px 0 11px;
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--subdl-text);
+    background: var(--subdl-surface-3);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, filter 0.15s, transform 0.1s;
+}
+
+.subdl-download-btn .material-icons {
+    font-size: 18px;
+}
+
+.subdl-download-btn:hover,
+.subdl-result-card:hover .subdl-download-btn,
+.subdl-download-btn.primary {
+    color: #fff;
+    background: var(--subdl-accent);
+}
+
+.subdl-download-btn.primary {
+    box-shadow: 0 6px 16px -6px rgba(0, 164, 220, 0.8);
+}
+
 .subdl-download-btn:hover {
-    filter: brightness(1.12);
-    transform: translateY(-1px);
+    filter: brightness(1.1);
+}
+
+.subdl-download-btn:active {
+    transform: scale(0.96);
 }
 
 .subdl-download-btn:disabled {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--subdl-text-faint);
+    color: var(--subdl-text-2);
+    background: var(--subdl-surface-3);
+    box-shadow: none;
     filter: none;
-    cursor: not-allowed;
+    cursor: default;
     transform: none;
 }
 
-.subdl-download-btn.applied {
-    background: #34d399;
-    color: #053b2b;
+.subdl-download-btn.applied,
+.subdl-result-card:hover .subdl-download-btn.applied {
+    color: #06281a;
+    background: var(--subdl-green);
+    box-shadow: none;
 }
 
-/* Spinner & Empty State */
-.subdl-empty-state, .subdl-loading-state {
-    padding: 40px 20px;
-    text-align: center;
-    color: var(--subdl-text-dim);
+/* ---------- States ---------- */
+
+.subdl-empty-state,
+.subdl-loading-state {
+    flex: 1;
+    padding: 48px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    color: var(--subdl-text-2);
+    font-size: 0.88rem;
+}
+
+.subdl-state-icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 8px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--subdl-surface-2);
+    color: var(--subdl-text-3);
+}
+
+.subdl-state-icon .material-icons {
+    font-size: 28px;
+}
+
+.subdl-state-icon.is-error {
+    color: var(--subdl-red);
+    background: rgba(255, 107, 107, 0.1);
+}
+
+.subdl-state-title {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--subdl-text);
+}
+
+.subdl-skeleton {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+}
+
+.subdl-skeleton .sk-lines {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.subdl-skeleton .sk {
+    display: block;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 25%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.05) 75%);
+    background-size: 200% 100%;
+    animation: subdlShimmer 1.3s linear infinite;
+}
+
+.subdl-skeleton .sk-icon { flex: none; width: 38px; height: 38px; border-radius: 11px; }
+.subdl-skeleton .sk-line { height: 11px; border-radius: 6px; }
+.subdl-skeleton .sk-btn { flex: none; width: 108px; height: 36px; border-radius: 10px; }
+
+@keyframes subdlShimmer {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
 }
 
 .subdl-spinner {
-    width: 32px;
-    height: 32px;
-    border: 3px solid rgba(255, 255, 255, 0.12);
-    border-top-color: var(--subdl-accent);
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    animation: subdlSpin 0.8s linear infinite;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    border-top-color: currentColor;
+    animation: subdlSpin 0.7s linear infinite;
 }
 
 @keyframes subdlSpin {
     to { transform: rotate(360deg); }
 }
 
-/* Floating Toast Notification */
-.subdl-toast {
-    position: fixed;
-    bottom: 80px;
-    left: 50%;
-    transform: translateX(-50%) translateY(20px);
-    background: var(--subdl-bg-raised);
-    border: 1px solid rgba(34, 184, 240, 0.5);
-    color: var(--subdl-text);
-    padding: 12px 24px;
-    border-radius: 999px;
-    backdrop-filter: blur(20px);
-    font-size: 0.95rem;
-    font-weight: 500;
-    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
-    z-index: 100001;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s, transform 0.25s;
-}
+/* Banners (provider errors, missing permission) */
 
-.subdl-toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-}
-
-/* Provider errors shown above the results */
 .subdl-error-banner {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    padding: 10px 14px;
-    border-radius: 14px;
-    background: rgba(245, 166, 35, 0.12);
-    border: 1px solid rgba(245, 166, 35, 0.4);
+    margin: 4px 0 8px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 0.82rem;
+    line-height: 1.45;
     color: var(--subdl-text);
-    font-size: 0.85rem;
-    line-height: 1.4;
+    background: var(--subdl-amber-soft);
+    box-shadow: inset 0 0 0 1px rgba(245, 181, 68, 0.22);
 }
 
 .subdl-error-banner .material-icons {
-    color: var(--subdl-warn);
-    font-size: 20px;
+    font-size: 18px;
+    margin-top: 1px;
+    color: var(--subdl-amber);
+}
+
+.subdl-error-banner.is-info {
+    background: var(--subdl-surface-2);
+    box-shadow: inset 0 0 0 1px var(--subdl-line);
+}
+
+.subdl-error-banner.is-info .material-icons {
+    color: var(--subdl-text-2);
+}
+
+/* ---------- Toast ---------- */
+
+.subdl-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 96px;
+    z-index: 100001;
+    max-width: min(560px, calc(100vw - 32px));
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px 10px 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--subdl-text);
+    background: rgba(28, 31, 37, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--subdl-line-strong);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.7);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 16px);
+    transition: opacity 0.25s var(--subdl-ease), transform 0.3s var(--subdl-ease);
+}
+
+.subdl-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.subdl-toast .subdl-toast-icon {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--subdl-green);
+    background: var(--subdl-green-soft);
+}
+
+.subdl-toast .subdl-toast-icon .material-icons {
+    font-size: 17px;
+}
+
+.subdl-toast-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    line-height: 1.35;
+}
+
+.subdl-toast-detail {
+    font-size: 0.78rem;
+    font-weight: 400;
+    color: var(--subdl-text-2);
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 600px) {
+    .subdl-modal-backdrop { padding: 0; align-items: flex-end; }
+    .subdl-modal { max-height: 92vh; border-radius: 20px 20px 0 0; }
+    .subdl-search-row { flex-wrap: wrap; }
+    .subdl-search-field { flex-basis: 100%; }
+    .subdl-lang-picker { flex: 1; }
+    .subdl-select-lang { max-width: none; width: 100%; }
+    .subdl-lang-menu { left: 0; right: auto; }
+    .subdl-download-btn span:last-child { display: none; }
+    .subdl-download-btn { padding: 0 10px; }
+    .subdl-match-pill { display: none; }
+    .subdl-badges-row { flex-wrap: nowrap; overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .subdl-modal-backdrop *,
+    .subdl-modal-backdrop,
+    .subdl-toast {
+        animation: none !important;
+        transition: none !important;
+    }
 }

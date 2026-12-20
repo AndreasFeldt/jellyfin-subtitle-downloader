@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Jellyfin.Plugin.SubtitleDownloader.Models;
 using Jellyfin.Plugin.SubtitleDownloader.Providers;
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.TV;
 using MediaBrowser.Controller.Library;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Entities;
@@ -73,6 +74,19 @@ public class SubtitleAggregatorService
         }
 
         ApplyHashReference(allResults);
+
+        if (query.IsSeries)
+        {
+            foreach (var result in allResults)
+            {
+                // A pack only fits if we can find this episode inside it; prefer single-episode files on a tie
+                if (result.IsSeasonPack || EpisodeMatcher.LooksLikeSeasonPack(result.ReleaseName))
+                {
+                    result.IsSeasonPack = true;
+                    result.SyncScore -= 10;
+                }
+            }
+        }
 
         // Sort: Hash matches first, then Release matches, then by rating/downloads
         var sorted = allResults
@@ -154,6 +168,13 @@ public class SubtitleAggregatorService
         {
             _logger.LogInformation("Reusing already downloaded subtitle {Path}", existingPath);
             return await FinishAsync(videoItem, existingPath, language, provider, alreadyDownloaded: true, cancellationToken).ConfigureAwait(false);
+        }
+
+        // Season packs hold every episode; tell the provider which one to take
+        if (videoItem is Episode episodeItem)
+        {
+            request.SeasonNumber = episodeItem.ParentIndexNumber;
+            request.EpisodeNumber = episodeItem.IndexNumber;
         }
 
         // 3. Download raw bytes

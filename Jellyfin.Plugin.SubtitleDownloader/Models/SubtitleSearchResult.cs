@@ -25,6 +25,8 @@ public class SubtitleSearchResult
 
     public bool AlreadyDownloaded { get; set; }
 
+    public bool IsSeasonPack { get; set; }
+
     public bool HearingImpaired { get; set; }
 
     public bool Forced { get; set; }

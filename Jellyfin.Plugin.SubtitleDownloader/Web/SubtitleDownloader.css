@@ -646,6 +646,11 @@
     background: var(--subdl-accent-soft);
 }
 
+.subdl-match-pill.pack {
+    color: #c4b5fd;
+    background: rgba(167, 139, 250, 0.14);
+}
+
 .subdl-match-pill.downloaded {
     display: inline-flex;
     align-items: center;

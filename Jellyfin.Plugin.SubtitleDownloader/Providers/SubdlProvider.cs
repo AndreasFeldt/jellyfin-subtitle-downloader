@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
@@ -194,6 +195,7 @@ public class SubdlProvider : ISubtitleSourceProvider
                 var url = item?["url"]?.ToString() ?? string.Empty;
                 var author = item?["author"]?.ToString() ?? string.Empty;
                 bool hi = IsTrue(item?["hi"]);
+                bool isPack = IsTrue(item?["full_season"]);
 
                 if (string.IsNullOrEmpty(url))
                 {
@@ -222,6 +224,7 @@ public class SubdlProvider : ISubtitleSourceProvider
                     IsSourceMatch = isSourceMatch,
                     HearingImpaired = hi,
                     Forced = false,
+                    IsSeasonPack = isPack,
                     DownloadUrl = fullDlUrl,
                     Comment = string.IsNullOrEmpty(author) ? null : $"Author: {author}",
                     SyncScore = score
@@ -312,23 +315,30 @@ public class SubdlProvider : ISubtitleSourceProvider
             using var ms = new MemoryStream(data);
             using var archive = new ZipArchive(ms, ZipArchiveMode.Read);
 
+            var candidates = archive.Entries
+                .Where(e => e.Length <= MaxSubtitleBytes) // skip oversized entries (zip bombs)
+                .Where(e => e.FullName.EndsWith(".srt", StringComparison.OrdinalIgnoreCase) ||
+                            e.FullName.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
             ZipArchiveEntry? bestEntry = null;
-            foreach (var entry in archive.Entries)
+            if (request.EpisodeNumber.HasValue && candidates.Count > 1)
             {
-                // Skip oversized entries (zip bombs)
-                if (entry.Length > MaxSubtitleBytes)
+                // A season pack: take exactly this episode, never "the biggest file"
+                int index = EpisodeMatcher.PickEpisode(candidates.Select(e => e.FullName).ToList(), request.SeasonNumber, request.EpisodeNumber.Value);
+                if (index < 0)
                 {
-                    continue;
+                    var wanted = request.SeasonNumber.HasValue
+                        ? $"S{request.SeasonNumber:00}E{request.EpisodeNumber:00}"
+                        : $"episode {request.EpisodeNumber}";
+                    throw new InvalidOperationException($"SubDL: this season pack has no subtitle for {wanted}.");
                 }
 
-                if (entry.FullName.EndsWith(".srt", StringComparison.OrdinalIgnoreCase) ||
-                    entry.FullName.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (bestEntry == null || entry.Length > bestEntry.Length)
-                    {
-                        bestEntry = entry;
-                    }
-                }
+                bestEntry = candidates[index];
+            }
+            else
+            {
+                bestEntry = candidates.OrderByDescending(e => e.Length).FirstOrDefault();
             }
 
             if (bestEntry != null)

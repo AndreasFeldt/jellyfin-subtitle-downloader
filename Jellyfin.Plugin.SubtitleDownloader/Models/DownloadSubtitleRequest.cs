@@ -24,4 +24,12 @@ public class DownloadSubtitleRequest
     public bool Forced { get; set; }
 
     public bool HearingImpaired { get; set; }
+
+    /// <summary>Gets or sets the episode's season. Set by the server, used to pick the episode out of a season pack.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int? SeasonNumber { get; set; }
+
+    /// <summary>Gets or sets the episode number. Set by the server, used to pick the episode out of a season pack.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int? EpisodeNumber { get; set; }
 }

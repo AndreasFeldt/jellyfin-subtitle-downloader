@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
@@ -48,6 +49,41 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
     /// <summary>
     /// Turns an unsuccessful OpenSubtitles response into a readable message.
     /// </summary>
+    // OpenSubtitles regularly answers 502/503/504 for a few seconds under load; try again before giving up.
+    private static readonly TimeSpan[] RetryDelays = { TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(3) };
+
+    public static bool IsTransient(HttpStatusCode status) =>
+        status is HttpStatusCode.BadGateway or HttpStatusCode.ServiceUnavailable or HttpStatusCode.GatewayTimeout;
+
+    public static async Task<HttpResponseMessage> SendWithRetryAsync(
+        Func<Task<HttpResponseMessage>> send,
+        CancellationToken cancellationToken,
+        TimeSpan[]? delays = null)
+    {
+        delays ??= RetryDelays;
+        for (int attempt = 0; ; attempt++)
+        {
+            HttpResponseMessage response;
+            try
+            {
+                response = await send().ConfigureAwait(false);
+            }
+            catch (HttpRequestException) when (attempt < delays.Length)
+            {
+                await Task.Delay(delays[attempt], cancellationToken).ConfigureAwait(false);
+                continue;
+            }
+
+            if (!IsTransient(response.StatusCode) || attempt >= delays.Length)
+            {
+                return response;
+            }
+
+            response.Dispose();
+            await Task.Delay(delays[attempt], cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     private static async Task<string> DescribeErrorAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
         string? apiMessage = null;
@@ -251,7 +287,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         CancellationToken cancellationToken)
     {
         var list = new List<SubtitleSearchResult>();
-        var response = await client.GetAsync(url, cancellationToken).ConfigureAwait(false);
+        using var response = await SendWithRetryAsync(() => client.GetAsync(url, cancellationToken), cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
             throw new HttpRequestException(await DescribeErrorAsync(response, cancellationToken).ConfigureAwait(false));
@@ -359,9 +395,11 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         }
 
         var downloadPayload = new { file_id = int.TryParse(fileId, out int fid) ? fid : 0 };
-        var jsonContent = new StringContent(JsonSerializer.Serialize(downloadPayload), Encoding.UTF8, "application/json");
+        var payloadJson = JsonSerializer.Serialize(downloadPayload);
 
-        var response = await client.PostAsync($"{BaseUrl}/download", jsonContent, cancellationToken).ConfigureAwait(false);
+        using var response = await SendWithRetryAsync(
+            () => client.PostAsync($"{BaseUrl}/download", new StringContent(payloadJson, Encoding.UTF8, "application/json"), cancellationToken),
+            cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
             throw new InvalidOperationException(await DescribeErrorAsync(response, cancellationToken).ConfigureAwait(false));
@@ -385,7 +423,9 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         using var fileClient = _httpClientFactory.CreateClient("OpenSubtitlesFiles");
         fileClient.MaxResponseContentBufferSize = MaxSubtitleBytes;
         fileClient.DefaultRequestHeaders.Add("User-Agent", "Jellyfin-Server/12.0.0");
-        return await fileClient.GetByteArrayAsync(downloadLink, cancellationToken).ConfigureAwait(false);
+        using var fileResponse = await SendWithRetryAsync(() => fileClient.GetAsync(downloadLink, cancellationToken), cancellationToken).ConfigureAwait(false);
+        fileResponse.EnsureSuccessStatusCode();
+        return await fileResponse.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<ProviderTestResult> TestConnectionAsync(CancellationToken cancellationToken)

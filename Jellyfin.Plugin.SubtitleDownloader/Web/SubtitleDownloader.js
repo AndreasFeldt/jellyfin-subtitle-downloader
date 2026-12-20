@@ -818,11 +818,13 @@
                     }
                 } catch (e) {}
             }
-            alert('Failed to download subtitle: ' + reason);
+            showToast('Download failed', reason, true);
         }
     }
 
-    function showToast(message, detail) {
+    let toastTimer = null;
+
+    function showToast(message, detail, isError) {
         let toast = document.getElementById('subdlToast');
         if (!toast) {
             toast = document.createElement('div');
@@ -831,12 +833,15 @@
             document.body.appendChild(toast);
         }
 
-        toast.innerHTML = `<span class="subdl-toast-icon"><span class="material-icons">check</span></span><span class="subdl-toast-text"><span>${escapeHtml(message)}</span>${detail ? `<span class="subdl-toast-detail">${escapeHtml(detail)}</span>` : ''}</span>`;
+        toast.innerHTML = `<span class="subdl-toast-icon"><span class="material-icons">${isError ? 'error_outline' : 'check'}</span></span><span class="subdl-toast-text"><span>${escapeHtml(message)}</span>${detail ? `<span class="subdl-toast-detail">${escapeHtml(detail)}</span>` : ''}</span>`;
+        toast.classList.toggle('is-error', !!isError);
+        toast.setAttribute('role', isError ? 'alert' : 'status');
         toast.classList.add('show');
 
-        setTimeout(() => {
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
             toast.classList.remove('show');
-        }, 3500);
+        }, isError ? 7000 : 3500);
     }
 
     function ensureModalDom() {

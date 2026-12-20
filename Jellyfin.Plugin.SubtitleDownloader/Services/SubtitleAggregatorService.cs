@@ -68,6 +68,8 @@ public class SubtitleAggregatorService
             allResults.AddRange(sublist);
         }
 
+        ApplyHashReference(allResults);
+
         // Sort: Hash matches first, then Release matches, then by rating/downloads
         var sorted = allResults
             .OrderByDescending(r => r.IsHashMatch)
@@ -281,5 +283,45 @@ public class SubtitleAggregatorService
         }
 
         return list;
+    }
+
+    /// <summary>
+    /// A hash match tells us exactly which release the video file is, even when the file name
+    /// (e.g. Radarr's "Movie (2019) WEBDL-1080p") has no release group. Use that release name
+    /// to upgrade the match level of the other results.
+    /// </summary>
+    /// <param name="results">All results; updated in place.</param>
+    public static void ApplyHashReference(List<SubtitleSearchResult> results)
+    {
+        var references = results
+            .Where(r => r.IsHashMatch && !string.IsNullOrWhiteSpace(r.ReleaseName))
+            .Select(r => r.ReleaseName)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (references.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var result in results)
+        {
+            if (result.IsHashMatch || result.IsReleaseMatch)
+            {
+                continue;
+            }
+
+            var best = references.Max(reference => ReleaseMatcher.Compare(reference, result.ReleaseName));
+            if (best == ReleaseMatchLevel.Release)
+            {
+                result.IsReleaseMatch = true;
+                result.IsSourceMatch = false;
+                result.SyncScore += 40;
+            }
+            else if (best == ReleaseMatchLevel.Source && !result.IsSourceMatch)
+            {
+                result.IsSourceMatch = true;
+                result.SyncScore += 15;
+            }
+        }
     }
 }

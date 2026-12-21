@@ -2,164 +2,108 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <title>Subtitle Downloader Configuration</title>
+    <title>Subtitle Downloader Plus</title>
 </head>
 <body>
-    <div id="SubtitleDownloaderConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-checkbox,emby-select">
-        <link rel="stylesheet" href="SubtitleDownloader/ClientStyle" />
-
+    <!-- Styled by the same stylesheet as the search window (Web/SubtitleDownloader.css, ".subdl-settings") -->
+    <div id="SubtitleDownloaderConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
         <div data-role="content">
             <div class="content-primary">
-                <h1>Subtitle Downloader Settings</h1>
-                <p class="subdl-help-text" style="font-size: 1rem; margin-bottom: 24px;">
-                    Configure subtitle sources (API keys and free providers) for in-player synchronization and subtitle downloading.
-                </p>
+                <form id="subtitleDownloaderForm" class="subdl-settings" novalidate>
+                    <div class="subdl-modal-header">
+                        <div class="subdl-title-box">
+                            <div class="subdl-title-icon"><span class="material-icons" aria-hidden="true">subtitles</span></div>
+                            <div class="subdl-title-text">
+                                <h3>Subtitle Downloader Plus</h3>
+                                <div class="subdl-subtitle-meta" id="saveStatus" role="status" data-i18n="settings"></div>
+                            </div>
+                        </div>
+                        <button type="submit" class="subdl-search-btn"><span data-i18n="save"></span></button>
+                    </div>
 
-                <form id="subtitleDownloaderForm">
-                    <!-- General Preferences Card -->
-                    <div class="subdl-config-card">
-                        <h2 class="subdl-header-title">
-                            <span class="material-icons">tune</span>
-                            General Preferences
-                        </h2>
+                    <!-- Access and defaults -->
+                    <div class="subdl-set-group">
+                        <div class="subdl-set-row is-stacked">
+                            <div class="subdl-set-label" id="lblAccess" data-i18n="access"></div>
+                            <div class="subdl-chips" role="radiogroup" aria-labelledby="lblAccess" id="accessChoice">
+                                <button type="button" class="subdl-chip" role="radio" data-access="open" data-i18n="accessOpen"></button>
+                                <button type="button" class="subdl-chip" role="radio" data-access="download" data-i18n="accessDownload"></button>
+                                <button type="button" class="subdl-chip" role="radio" data-access="all" data-i18n="accessAll"></button>
+                            </div>
+                            <div class="subdl-set-hint" data-i18n="accessHint"></div>
+                        </div>
 
-                        <div class="subdl-input-container">
-                            <div class="inputContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="txtPreferredLanguages">Default Search Languages</label>
-                                <input is="emby-input" type="text" id="txtPreferredLanguages" label="Default Search Languages" />
-                                <div class="fieldDescription">Comma-separated language codes, e.g. <code>sv,en</code>. Used when a user has not picked languages in the player and has no subtitle language set in their Jellyfin profile.</div>
+                        <div class="subdl-set-row">
+                            <div class="subdl-set-label" data-i18n="languages"></div>
+                            <div class="subdl-lang-picker">
+                                <button type="button" id="cfgLangBtn" class="subdl-select-lang" aria-haspopup="true" aria-expanded="false">
+                                    <span class="material-icons" aria-hidden="true">translate</span>
+                                    <span id="cfgLangLabel"></span>
+                                    <span class="material-icons" aria-hidden="true">expand_more</span>
+                                </button>
+                                <div id="cfgLangMenu" class="subdl-lang-menu"></div>
                             </div>
                         </div>
 
-                        <div class="subdl-input-container">
-                            <label class="checkboxContainer">
-                                <input is="emby-checkbox" type="checkbox" id="chkRequireSubtitleManagementPermission" />
-                                <span>Only users with the "Allow subtitle management" permission (Users → Profile) may download subtitles. Everyone signed in can still search.</span>
-                            </label>
+                        <div class="subdl-set-row">
+                            <div class="subdl-set-label" id="lblHide" data-i18n="hide"></div>
+                            <div class="subdl-chips" role="group" aria-labelledby="lblHide">
+                                <button type="button" class="subdl-chip" id="chipHideSdh" aria-pressed="false">SDH</button>
+                                <button type="button" class="subdl-chip" id="chipHideForced" aria-pressed="false" data-i18n="forced"></button>
+                            </div>
                         </div>
 
-                        <div class="subdl-input-container">
-                            <label class="checkboxContainer">
-                                <input is="emby-checkbox" type="checkbox" id="chkDisableScriptInjectionMiddleware" />
-                                <span>Disable request-time script injection middleware (advanced users only)</span>
-                            </label>
+                        <div class="subdl-set-row">
+                            <div class="subdl-set-label" id="lblButtons" data-i18n="buttons"></div>
+                            <button type="button" class="subdl-switch" role="switch" id="swButtons" aria-checked="true" aria-labelledby="lblButtons"></button>
                         </div>
                     </div>
 
-                    <!-- OpenSubtitles.com Card -->
-                    <div class="subdl-config-card">
-                        <h2 class="subdl-header-title">
-                            <span class="material-icons">cloud_download</span>
-                            OpenSubtitles.com REST API
-                            <span class="subdl-badge">Recommended</span>
-                        </h2>
-                        <p class="subdl-help-text">
-                            Provides file hash matching for 100% exact video synchronization. A default Jellyfin client key is included, or you can provide your own personal/VIP API key.
-                        </p>
-
-                        <div class="subdl-input-container">
-                            <label class="checkboxContainer">
-                                <input is="emby-checkbox" type="checkbox" id="chkOpenSubtitlesEnabled" />
-                                <span>Enable OpenSubtitles Provider</span>
-                            </label>
-                        </div>
-
-                        <div class="subdl-input-container">
-                            <div class="inputContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="txtOpenSubtitlesApiKey">API Key</label>
-                                <input is="emby-input" type="text" id="txtOpenSubtitlesApiKey" label="API Key" />
-                                <div class="fieldDescription">Get your free API key at <a href="https://www.opensubtitles.com/en/consumers" target="_blank" rel="noopener noreferrer">opensubtitles.com/en/consumers</a>.</div>
+                    <!-- Sources -->
+                    <div class="subdl-set-group">
+                        <div class="subdl-set-source" data-source="OpenSubtitles">
+                            <div class="subdl-set-row">
+                                <div class="subdl-set-label"><span class="subdl-provider-dot provider-os"></span><span id="lblOs">OpenSubtitles</span></div>
+                                <button type="button" class="subdl-switch" role="switch" id="swOpenSubtitles" aria-checked="true" aria-labelledby="lblOs"></button>
+                            </div>
+                            <div class="subdl-set-body">
+                                <label class="subdl-set-field"><span data-i18n="apiKey"></span><input type="text" id="txtOpenSubtitlesApiKey" class="subdl-search-input" autocomplete="off" spellcheck="false" /></label>
+                                <div class="subdl-set-pair">
+                                    <label class="subdl-set-field"><span data-i18n="username"></span><input type="text" id="txtOpenSubtitlesUsername" class="subdl-search-input" autocomplete="off" spellcheck="false" /></label>
+                                    <label class="subdl-set-field"><span data-i18n="password"></span><input type="password" id="txtOpenSubtitlesPassword" class="subdl-search-input" autocomplete="new-password" /></label>
+                                </div>
+                                <div class="subdl-set-test">
+                                    <button type="button" class="subdl-chip" data-test="OpenSubtitles" data-i18n="test"></button>
+                                    <span class="subdl-set-result" data-result="OpenSubtitles" role="status"></span>
+                                    <a class="subdl-set-link" href="https://www.opensubtitles.com/en/consumers" target="_blank" rel="noopener noreferrer" data-i18n="getOwnKey"></a>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="subdl-input-container">
-                            <div class="inputContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="txtOpenSubtitlesUsername">Username (Optional)</label>
-                                <input is="emby-input" type="text" id="txtOpenSubtitlesUsername" label="Username (Optional)" />
-                                <div class="fieldDescription">OpenSubtitles account username (optional for VIP or personal download limits).</div>
+                        <div class="subdl-set-source" data-source="SubDL">
+                            <div class="subdl-set-row">
+                                <div class="subdl-set-label"><span class="subdl-provider-dot provider-subdl"></span><span id="lblSubdl">SubDL</span></div>
+                                <button type="button" class="subdl-switch" role="switch" id="swSubdl" aria-checked="true" aria-labelledby="lblSubdl"></button>
+                            </div>
+                            <div class="subdl-set-body">
+                                <label class="subdl-set-field"><span data-i18n="apiKeyRequired"></span><input type="text" id="txtSubdlApiKey" class="subdl-search-input" autocomplete="off" spellcheck="false" /></label>
+                                <div class="subdl-set-test">
+                                    <button type="button" class="subdl-chip" data-test="SubDL" data-i18n="test"></button>
+                                    <span class="subdl-set-result" data-result="SubDL" role="status"></span>
+                                    <a class="subdl-set-link" href="https://subdl.com" target="_blank" rel="noopener noreferrer" data-i18n="getKey"></a>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="subdl-input-container">
-                            <div class="inputContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="txtOpenSubtitlesPassword">Password (Optional)</label>
-                                <input is="emby-input" type="password" id="txtOpenSubtitlesPassword" label="Password (Optional)" />
+                        <div class="subdl-set-source" data-source="Jellyfin">
+                            <div class="subdl-set-row">
+                                <div class="subdl-set-label">
+                                    <span class="subdl-provider-dot provider-jf"></span>
+                                    <span><span id="lblJf" data-i18n="jellyfin"></span><span class="subdl-set-hint" data-i18n="jellyfinHint"></span></span>
+                                </div>
+                                <button type="button" class="subdl-switch" role="switch" id="swJellyfin" aria-checked="true" aria-labelledby="lblJf"></button>
                             </div>
                         </div>
-
-                        <div class="subdl-actions-row">
-                            <button is="emby-button" type="button" class="raised" id="btnTestOpenSubtitles">
-                                <span>Test Connection</span>
-                            </button>
-                        </div>
-                        <div id="testResultOpenSubtitles" class="subdl-test-result"></div>
-                    </div>
-
-                    <!-- SubDL Card -->
-                    <div class="subdl-config-card">
-                        <h2 class="subdl-header-title">
-                            <span class="material-icons">subtitles</span>
-                            SubDL
-                            <span class="subdl-badge free">Free API</span>
-                        </h2>
-                        <p class="subdl-help-text">
-                            Extensive database of subtitles with release-group syncing (YTS, RARBG, PSA, WEB-DL, BluRay) and strong Persian/Arabic & international coverage.
-                        </p>
-
-                        <div class="subdl-input-container">
-                            <label class="checkboxContainer">
-                                <input is="emby-checkbox" type="checkbox" id="chkSubdlEnabled" />
-                                <span>Enable SubDL Provider</span>
-                            </label>
-                        </div>
-
-                        <div class="subdl-input-container">
-                            <div class="inputContainer">
-                                <label class="inputLabel inputLabelUnfocused" for="txtSubdlApiKey">SubDL API Key</label>
-                                <input is="emby-input" type="text" id="txtSubdlApiKey" label="SubDL API Key" />
-                                <div class="fieldDescription">Get a free SubDL API key instantly by registering at <a href="https://subdl.com" target="_blank" rel="noopener noreferrer">subdl.com</a>.</div>
-                            </div>
-                        </div>
-
-                        <div class="subdl-actions-row">
-                            <button is="emby-button" type="button" class="raised" id="btnTestSubdl">
-                                <span>Test Connection</span>
-                            </button>
-                        </div>
-                        <div id="testResultSubdl" class="subdl-test-result"></div>
-                    </div>
-
-                    <!-- Jellyfin Built-in Subtitle Providers Card -->
-                    <div class="subdl-config-card">
-                        <h2 class="subdl-header-title">
-                            <span class="material-icons">dns</span>
-                            Jellyfin Native Providers
-                        </h2>
-                        <p class="subdl-help-text">
-                            Queries any subtitle providers and plugins already configured within Jellyfin Server (e.g. OpenSubtitles plugin, SubtitleEdit, etc.).
-                        </p>
-
-                        <div class="subdl-input-container">
-                            <label class="checkboxContainer">
-                                <input is="emby-checkbox" type="checkbox" id="chkJellyfinInternalEnabled" />
-                                <span>Enable Jellyfin Built-in Subtitle Providers</span>
-                            </label>
-                        </div>
-
-                        <div class="subdl-actions-row">
-                            <button is="emby-button" type="button" class="raised" id="btnTestJellyfin">
-                                <span>Test Subtitle System</span>
-                            </button>
-                        </div>
-                        <div id="testResultJellyfin" class="subdl-test-result"></div>
-                    </div>
-
-                    <!-- Submit / Save Button -->
-                    <div style="margin-top: 32px; display: flex; align-items: center; gap: 16px;">
-                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
-                            <span>Save Configuration</span>
-                        </button>
-                        <span id="saveStatus" style="font-weight: 500; color: #10b981;"></span>
                     </div>
                 </form>
             </div>
@@ -167,113 +111,275 @@
 
         <script type="text/javascript">
             (function () {
-                var pluginId = "b40f9ae3-8758-468c-9514-0d0de741be1d";
+                var TEXT = {
+                    en: {
+                        settings: 'Settings', save: 'Save', saved: 'Saved', saving: 'Saving…',
+                        saveFailed: 'Could not save: {reason}', loadFailed: 'Could not load the settings: {reason}',
+                        access: 'Who may use it',
+                        accessOpen: 'Everyone', accessDownload: 'Everyone searches, permitted users download', accessAll: 'Permitted users only',
+                        accessHint: 'Permitted: administrators and users with "Allow subtitle management".',
+                        languages: 'Default languages', noLanguages: 'English',
+                        hide: 'Hidden to begin with', forced: 'Forced',
+                        buttons: 'Buttons in the player and on detail pages',
+                        apiKey: 'API key', apiKeyRequired: 'API key (required)', username: 'Username (optional)', password: 'Password (optional)',
+                        test: 'Test', testing: 'Testing…', testFailed: 'The test could not be run: {reason}',
+                        getOwnKey: 'Get your own free key', getKey: 'Get a free key',
+                        jellyfin: "Jellyfin's subtitle plugins", jellyfinHint: 'Turn off if they use the same OpenSubtitles account.'
+                    },
+                    sv: {
+                        settings: 'Inställningar', save: 'Spara', saved: 'Sparat', saving: 'Sparar…',
+                        saveFailed: 'Kunde inte spara: {reason}', loadFailed: 'Kunde inte läsa inställningarna: {reason}',
+                        access: 'Vem får använda den',
+                        accessOpen: 'Alla', accessDownload: 'Alla söker, behöriga laddar ner', accessAll: 'Bara behöriga',
+                        accessHint: 'Behöriga: administratörer och användare med "Tillåt undertexthantering".',
+                        languages: 'Förvalda språk', noLanguages: 'English',
+                        hide: 'Dolda från början', forced: 'Tvingade',
+                        buttons: 'Knappar i spelaren och på detaljsidor',
+                        apiKey: 'API-nyckel', apiKeyRequired: 'API-nyckel (krävs)', username: 'Användarnamn (valfritt)', password: 'Lösenord (valfritt)',
+                        test: 'Testa', testing: 'Testar…', testFailed: 'Testet kunde inte köras: {reason}',
+                        getOwnKey: 'Skaffa en egen gratis nyckel', getKey: 'Skaffa en gratis nyckel',
+                        jellyfin: 'Jellyfins undertextplugin', jellyfinHint: 'Stäng av om de använder samma OpenSubtitles-konto.'
+                    }
+                };
 
-                function loadConfig(page) {
-                    Dashboard.showLoadingMsg();
-                    ApiClient.ajax({
-                        type: "GET",
-                        url: ApiClient.getUrl("SubtitleDownloader/Configuration"),
-                        dataType: "json"
-                    }).then(function (config) {
-                        page.querySelector("#txtPreferredLanguages").value = config.PreferredLanguages || "en";
-                        page.querySelector("#chkRequireSubtitleManagementPermission").checked = config.RequireSubtitleManagementPermission === true;
-                        page.querySelector("#chkDisableScriptInjectionMiddleware").checked = config.DisableScriptInjectionMiddleware === true;
+                var uiLang = (function () {
+                    var candidates = [document.documentElement.getAttribute('lang')].concat(navigator.languages || [navigator.language]);
+                    for (var i = 0; i < candidates.length; i++) {
+                        var base = String(candidates[i] || '').toLowerCase().split(/[-_]/)[0];
+                        if (TEXT[base]) return base;
+                    }
+                    return 'en';
+                })();
 
-                        page.querySelector("#chkOpenSubtitlesEnabled").checked = config.OpenSubtitlesEnabled !== false;
-                        page.querySelector("#txtOpenSubtitlesApiKey").value = config.OpenSubtitlesApiKey || "";
-                        page.querySelector("#txtOpenSubtitlesUsername").value = config.OpenSubtitlesUsername || "";
-                        page.querySelector("#txtOpenSubtitlesPassword").value = config.OpenSubtitlesPassword || "";
+                function t(key, vars) {
+                    var text = TEXT[uiLang][key] || TEXT.en[key] || key;
+                    Object.keys(vars || {}).forEach(function (k) { text = text.split('{' + k + '}').join(String(vars[k])); });
+                    return text;
+                }
 
-                        page.querySelector("#chkSubdlEnabled").checked = config.SubdlEnabled !== false;
-                        page.querySelector("#txtSubdlApiKey").value = config.SubdlApiKey || "";
+                var page = document.querySelector('#SubtitleDownloaderConfigPage');
+                var $ = function (selector) { return page.querySelector(selector); };
+                var allLanguages = [];      // [{ code, name }]
+                var chosenLanguages = [];   // codes, in the order they were chosen
+                var stored = {};            // settings this page does not show are saved back unchanged
 
-                        page.querySelector("#chkJellyfinInternalEnabled").checked = config.JellyfinInternalEnabled !== false;
+                // The search window's stylesheet; normally already on the page
+                if (!document.getElementById('subdl-injected-style') && !document.getElementById('subdl-settings-style')) {
+                    var link = document.createElement('link');
+                    link.id = 'subdl-settings-style';
+                    link.rel = 'stylesheet';
+                    link.href = ApiClient.getUrl('SubtitleDownloader/ClientStyle');
+                    document.head.appendChild(link);
+                }
 
-                        Dashboard.hideLoadingMsg();
-                    }).catch(function (err) {
-                        Dashboard.hideLoadingMsg();
-                        console.error("Failed to load SubtitleDownloader configuration:", err);
+                function translate() {
+                    page.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
+                }
+
+                function isOn(el) { return el.getAttribute(el.hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-checked') === 'true'; }
+
+                function setOn(el, on) {
+                    el.setAttribute(el.hasAttribute('aria-pressed') ? 'aria-pressed' : 'aria-checked', String(!!on));
+                    var source = el.closest('.subdl-set-source');
+                    if (source && el.classList.contains('subdl-switch')) source.classList.toggle('is-off', !on);
+                }
+
+                function setAccess(value) {
+                    page.querySelectorAll('[data-access]').forEach(function (b) {
+                        var on = b.getAttribute('data-access') === value;
+                        b.setAttribute('aria-checked', String(on));
                     });
                 }
 
-                function saveConfig(page) {
-                    Dashboard.showLoadingMsg();
-                    var config = {
-                        PreferredLanguages: page.querySelector("#txtPreferredLanguages").value,
-                        RequireSubtitleManagementPermission: page.querySelector("#chkRequireSubtitleManagementPermission").checked,
-                        DisableScriptInjectionMiddleware: page.querySelector("#chkDisableScriptInjectionMiddleware").checked,
+                function getAccess() {
+                    var on = $('[data-access][aria-checked="true"]');
+                    return on ? on.getAttribute('data-access') : 'download';
+                }
 
-                        OpenSubtitlesEnabled: page.querySelector("#chkOpenSubtitlesEnabled").checked,
-                        OpenSubtitlesApiKey: page.querySelector("#txtOpenSubtitlesApiKey").value,
-                        OpenSubtitlesUsername: page.querySelector("#txtOpenSubtitlesUsername").value,
-                        OpenSubtitlesPassword: page.querySelector("#txtOpenSubtitlesPassword").value,
+                function shortName(code) {
+                    var found = allLanguages.filter(function (l) { return l.code === code; })[0];
+                    return found ? found.name.split(' / ').pop() : code.toUpperCase();
+                }
 
-                        SubdlEnabled: page.querySelector("#chkSubdlEnabled").checked,
-                        SubdlApiKey: page.querySelector("#txtSubdlApiKey").value,
+                function renderLanguages() {
+                    $('#cfgLangLabel').textContent = chosenLanguages.length ? chosenLanguages.map(shortName).join(', ') : t('noLanguages');
+                    var menu = $('#cfgLangMenu');
+                    menu.textContent = '';
+                    allLanguages.forEach(function (l) {
+                        var option = document.createElement('button');
+                        option.type = 'button';
+                        option.className = 'subdl-lang-option';
+                        option.setAttribute('role', 'menuitemcheckbox');
+                        option.setAttribute('aria-checked', String(chosenLanguages.indexOf(l.code) >= 0));
+                        option.setAttribute('data-code', l.code);
+                        var check = document.createElement('span');
+                        check.className = 'subdl-check';
+                        check.setAttribute('aria-hidden', 'true');
+                        var name = document.createElement('span');
+                        name.textContent = l.name;
+                        option.appendChild(check);
+                        option.appendChild(name);
+                        menu.appendChild(option);
+                    });
+                }
 
-                        JellyfinInternalEnabled: page.querySelector("#chkJellyfinInternalEnabled").checked
-                    };
+                function toggleMenu(open) {
+                    $('#cfgLangMenu').classList.toggle('open', open);
+                    $('#cfgLangBtn').setAttribute('aria-expanded', String(open));
+                }
 
-                    ApiClient.ajax({
-                        type: "POST",
-                        url: ApiClient.getUrl("SubtitleDownloader/Configuration"),
+                function status(kind, text) {
+                    var el = $('#saveStatus');
+                    el.className = 'subdl-subtitle-meta' + (kind ? ' is-' + kind : '');
+                    el.textContent = text;
+                }
+
+                function showResult(el, kind, text) {
+                    el.className = 'subdl-set-result' + (kind ? ' is-' + kind : '');
+                    el.textContent = text || '';
+                }
+
+                // ApiClient rejects with the fetch Response; the server puts the reason in the body
+                function reasonOf(err) {
+                    if (err && typeof err.text === 'function') {
+                        return err.text().then(function (text) { return text || ('HTTP ' + err.status); }, function () { return 'HTTP ' + err.status; });
+                    }
+                    return Promise.resolve((err && err.message) || String(err));
+                }
+
+                function loadConfig() {
+                    var languages = ApiClient.ajax({ type: 'GET', url: ApiClient.getUrl('SubtitleDownloader/Languages'), dataType: 'json' })
+                        .then(function (r) { return (r && r.languages) || []; }, function () { return []; });
+                    var settings = ApiClient.ajax({ type: 'GET', url: ApiClient.getUrl('SubtitleDownloader/Configuration'), dataType: 'json' });
+
+                    return Promise.all([languages, settings]).then(function (loaded) {
+                        var config = stored = loaded[1] || {};
+                        allLanguages = loaded[0].map(function (l) { return { code: l.code, name: l.name }; });
+                        chosenLanguages = String(config.PreferredLanguages || '').split(',')
+                            .map(function (c) { return c.trim().toLowerCase(); })
+                            .filter(function (c, i, list) { return c && list.indexOf(c) === i; });
+
+                        setAccess(config.RequireSubtitleManagementPermission === false ? 'open'
+                            : config.RequirePermissionToSearch === true ? 'all' : 'download');
+                        setOn($('#chipHideSdh'), config.HideSdhByDefault === true);
+                        setOn($('#chipHideForced'), config.HideForcedByDefault === true);
+                        setOn($('#swButtons'), config.DisableScriptInjectionMiddleware !== true);
+
+                        setOn($('#swOpenSubtitles'), config.OpenSubtitlesEnabled !== false);
+                        $('#txtOpenSubtitlesApiKey').value = config.OpenSubtitlesApiKey || '';
+                        $('#txtOpenSubtitlesUsername').value = config.OpenSubtitlesUsername || '';
+                        $('#txtOpenSubtitlesPassword').value = config.OpenSubtitlesPassword || '';
+                        setOn($('#swSubdl'), config.SubdlEnabled !== false);
+                        $('#txtSubdlApiKey').value = config.SubdlApiKey || '';
+                        setOn($('#swJellyfin'), config.JellyfinInternalEnabled !== false);
+
+                        renderLanguages();
+                        status('', t('settings'));
+                    }).catch(function (err) {
+                        return reasonOf(err).then(function (reason) { status('error', t('loadFailed', { reason: reason })); });
+                    });
+                }
+
+                function saveConfig() {
+                    var access = getAccess();
+                    var config = Object.assign({}, stored, {
+                        PreferredLanguages: chosenLanguages.join(',') || 'en',
+                        RequireSubtitleManagementPermission: access !== 'open',
+                        RequirePermissionToSearch: access === 'all',
+                        HideSdhByDefault: isOn($('#chipHideSdh')),
+                        HideForcedByDefault: isOn($('#chipHideForced')),
+                        DisableScriptInjectionMiddleware: !isOn($('#swButtons')),
+
+                        OpenSubtitlesEnabled: isOn($('#swOpenSubtitles')),
+                        OpenSubtitlesApiKey: $('#txtOpenSubtitlesApiKey').value.trim(),
+                        OpenSubtitlesUsername: $('#txtOpenSubtitlesUsername').value.trim(),
+                        OpenSubtitlesPassword: $('#txtOpenSubtitlesPassword').value,
+                        SubdlEnabled: isOn($('#swSubdl')),
+                        SubdlApiKey: $('#txtSubdlApiKey').value.trim(),
+                        JellyfinInternalEnabled: isOn($('#swJellyfin'))
+                    });
+
+                    status('', t('saving'));
+                    return ApiClient.ajax({
+                        type: 'POST',
+                        url: ApiClient.getUrl('SubtitleDownloader/Configuration'),
                         data: JSON.stringify(config),
-                        contentType: "application/json"
+                        contentType: 'application/json'
                     }).then(function () {
-                        Dashboard.hideLoadingMsg();
-                        Dashboard.alert("Subtitle Downloader configuration saved!");
-                    }).catch(function (err) {
-                        Dashboard.hideLoadingMsg();
-                        Dashboard.alert("Error saving configuration: " + err);
+                        stored = config;
+                        status('ok', t('saved'));
+                    }, function (err) {
+                        return reasonOf(err).then(function (reason) {
+                            status('error', t('saveFailed', { reason: reason }));
+                            throw err;
+                        });
                     });
                 }
 
-                function testProvider(providerName, resultElement) {
-                    resultElement.className = "subdl-test-result";
-                    resultElement.style.display = "block";
-                    resultElement.textContent = "Testing " + providerName + "...";
-
-                    ApiClient.ajax({
-                        type: "POST",
-                        url: ApiClient.getUrl("SubtitleDownloader/TestProvider", { provider: providerName }),
-                        dataType: "json"
+                // The test uses the saved settings, so what is typed is saved first
+                function testProvider(provider) {
+                    var result = $('[data-result="' + provider + '"]');
+                    showResult(result, '', t('testing'));
+                    saveConfig().then(function () {
+                        return ApiClient.ajax({
+                            type: 'POST',
+                            url: ApiClient.getUrl('SubtitleDownloader/TestProvider', { provider: provider }),
+                            dataType: 'json'
+                        });
                     }).then(function (results) {
                         var res = Array.isArray(results) ? results[0] : results;
-                        if (res && res.Success) {
-                            resultElement.className = "subdl-test-result success";
-                            resultElement.textContent = "✓ " + res.Message;
-                        } else {
-                            resultElement.className = "subdl-test-result error";
-                            resultElement.textContent = "✗ " + (res ? res.Message : "Connection failed.");
-                        }
+                        showResult(result, res && res.Success ? 'ok' : 'error', (res && res.Message) || t('testFailed', { reason: '' }));
                     }).catch(function (err) {
-                        resultElement.className = "subdl-test-result error";
-                        resultElement.textContent = "✗ Test request failed: " + err;
+                        return reasonOf(err).then(function (reason) { showResult(result, 'error', t('testFailed', { reason: reason })); });
                     });
                 }
 
-                document.querySelector("#SubtitleDownloaderConfigPage").addEventListener("pageshow", function () {
-                    var page = this;
-                    loadConfig(page);
+                // Wired once; the page element is reused every time the page is shown
+                page.addEventListener('click', function (e) {
+                    var target = e.target.closest ? e.target : e.target.parentNode;
+                    var option = target.closest('.subdl-lang-option');
+                    if (option) {
+                        var code = option.getAttribute('data-code');
+                        chosenLanguages = chosenLanguages.indexOf(code) >= 0
+                            ? chosenLanguages.filter(function (c) { return c !== code; })
+                            : chosenLanguages.concat(code);
+                        renderLanguages();
+                        var again = $('#cfgLangMenu [data-code="' + code + '"]');
+                        if (again) again.focus({ preventScroll: true });
+                        return;
+                    }
 
-                    page.querySelector("#subtitleDownloaderForm").onsubmit = function (e) {
-                        e.preventDefault();
-                        saveConfig(page);
-                        return false;
-                    };
+                    var langBtn = target.closest('#cfgLangBtn');
+                    toggleMenu(!!langBtn && !$('#cfgLangMenu').classList.contains('open'));
+                    if (langBtn) return;
 
-                    page.querySelector("#btnTestOpenSubtitles").onclick = function () {
-                        testProvider("OpenSubtitles", page.querySelector("#testResultOpenSubtitles"));
-                    };
+                    var access = target.closest('[data-access]');
+                    if (access) return setAccess(access.getAttribute('data-access'));
 
-                    page.querySelector("#btnTestSubdl").onclick = function () {
-                        testProvider("SubDL", page.querySelector("#testResultSubdl"));
-                    };
+                    var toggle = target.closest('.subdl-switch, #chipHideSdh, #chipHideForced');
+                    if (toggle) return setOn(toggle, !isOn(toggle));
 
-                    page.querySelector("#btnTestJellyfin").onclick = function () {
-                        testProvider("Jellyfin", page.querySelector("#testResultJellyfin"));
-                    };
+                    var test = target.closest('[data-test]');
+                    if (test) testProvider(test.getAttribute('data-test'));
+                });
+
+                page.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape' && $('#cfgLangMenu').classList.contains('open')) {
+                        toggleMenu(false);
+                        $('#cfgLangBtn').focus();
+                    }
+                });
+
+                $('#subtitleDownloaderForm').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    saveConfig().catch(function () {});
+                });
+
+                translate();
+                page.addEventListener('pageshow', function () {
+                    translate();
+                    page.querySelectorAll('.subdl-set-result').forEach(function (el) { showResult(el, '', ''); });
+                    loadConfig();
                 });
             })();
         </script>

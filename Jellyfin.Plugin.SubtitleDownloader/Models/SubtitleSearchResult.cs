@@ -25,6 +25,9 @@ public class SubtitleSearchResult
 
     public bool AlreadyDownloaded { get; set; }
 
+    /// <summary>Gets or sets the key this subtitle is saved under in the download history.</summary>
+    public string? HistoryKey { get; set; }
+
     public bool IsSeasonPack { get; set; }
 
     public bool HearingImpaired { get; set; }

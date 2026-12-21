@@ -113,11 +113,19 @@ public class JellyfinInternalProvider : ISubtitleSourceProvider
         return results;
     }
 
-    public async Task<byte[]> DownloadAsync(DownloadSubtitleRequest request, CancellationToken cancellationToken)
-    {
-        string subId = request.SubtitleId.StartsWith("jf:", StringComparison.OrdinalIgnoreCase)
+    /// <summary>
+    /// The Jellyfin subtitle id of a download request (the search result id without "jf:").
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>The id.</returns>
+    public static string SubtitleIdOf(DownloadSubtitleRequest request)
+        => request.SubtitleId.StartsWith("jf:", StringComparison.OrdinalIgnoreCase)
             ? request.SubtitleId.Substring(3)
             : request.SubtitleId;
+
+    public async Task<byte[]> DownloadAsync(DownloadSubtitleRequest request, CancellationToken cancellationToken)
+    {
+        string subId = SubtitleIdOf(request);
 
         // Try getting remote subtitle stream
         var response = await _subtitleManager.GetRemoteSubtitles(subId, cancellationToken).ConfigureAwait(false);

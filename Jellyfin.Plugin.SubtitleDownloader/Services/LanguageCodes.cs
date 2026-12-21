@@ -162,6 +162,18 @@ public static class LanguageCodes
     }
 
     /// <summary>
+    /// Gets the display name of a provider from the lower-case name kept in the download history.
+    /// </summary>
+    public static string ProviderDisplayName(string? provider)
+        => (provider ?? string.Empty).ToLowerInvariant() switch
+        {
+            "opensubtitles" => "OpenSubtitles",
+            "subdl" => "SubDL",
+            "jellyfin" => "Jellyfin",
+            var other => other
+        };
+
+    /// <summary>
     /// Parses a comma separated language list ("sv,en", "swe", "all") into normalized codes.
     /// An empty result means "all languages".
     /// </summary>

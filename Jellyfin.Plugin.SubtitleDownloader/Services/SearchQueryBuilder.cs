@@ -57,10 +57,8 @@ public static class SearchQueryBuilder
         return new SubtitleSearchQuery
         {
             ItemId = item.Id,
-            MediaFilePath = mediaPath,
             MovieHash = movieHash,
             CleanTitle = cleanTitle,
-            OriginalTitle = item.OriginalTitle,
             ProductionYear = year ?? item.ProductionYear,
             IsSeries = isSeries,
             SeriesName = seriesName,

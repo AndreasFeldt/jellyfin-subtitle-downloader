@@ -17,6 +17,14 @@ public class PluginServiceRegistrator : IPluginServiceRegistrator
         // HTTP Client
         serviceCollection.AddHttpClient();
 
+        // Subtitle files are fetched without automatic redirects, so each hop can be checked (see SafeDownloader)
+        serviceCollection.AddHttpClient(SafeDownloader.ClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler
+            {
+                AllowAutoRedirect = false,
+                AutomaticDecompression = System.Net.DecompressionMethods.All
+            });
+
         // Middleware for index.html client script injection
         serviceCollection.AddSingleton<IStartupFilter, ScriptInjectionStartupFilter>();
 

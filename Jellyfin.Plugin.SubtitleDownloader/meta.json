@@ -3,11 +3,11 @@
   "guid": "b40f9ae3-8758-468c-9514-0d0de741be1d",
   "name": "Subtitle Downloader Plus",
   "description": "Fork of ghahramani/jellyfin-subtitle-downloader",
-  "overview": "Search and download subtitles from inside the video player, in several languages at once.",
+  "overview": "Search and download subtitles from the video player and from movie, season and episode pages.",
   "owner": "AndreasFeldt",
   "targetAbi": "12.0",
   "timestamp": "2026-10-18T19:00:00.0000000Z",
-  "version": "1.1.0.0",
+  "version": "0.0.0.0",
   "status": "Active",
   "autoUpdate": false,
   "assemblies": []

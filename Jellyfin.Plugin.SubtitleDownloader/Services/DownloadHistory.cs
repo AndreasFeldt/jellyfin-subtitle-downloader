@@ -128,6 +128,51 @@ public sealed class DownloadHistory
         }
     }
 
+    /// <summary>
+    /// All subtitles saved for a video whose files still exist, oldest first.
+    /// </summary>
+    /// <param name="itemId">Video item id.</param>
+    /// <param name="isUsable">Whether a saved path still exists beside the video.</param>
+    /// <returns>Copies of the entries.</returns>
+    public List<Entry> EntriesFor(Guid itemId, Func<string, bool> isUsable)
+    {
+        lock (_lock)
+        {
+            var items = Load();
+            if (!items.TryGetValue(ItemKey(itemId), out var list))
+            {
+                return new List<Entry>();
+            }
+
+            if (list.RemoveAll(e => !isUsable(e.Path)) > 0)
+            {
+                Save(items);
+            }
+
+            return list
+                .OrderBy(e => e.DownloadedAt)
+                .Select(e => new Entry { Key = e.Key, Path = e.Path, DownloadedAt = e.DownloadedAt })
+                .ToList();
+        }
+    }
+
+    /// <summary>
+    /// Forgets a saved subtitle.
+    /// </summary>
+    /// <param name="itemId">Video item id.</param>
+    /// <param name="path">Saved file path.</param>
+    public void Remove(Guid itemId, string path)
+    {
+        lock (_lock)
+        {
+            var items = Load();
+            if (items.TryGetValue(ItemKey(itemId), out var list) && list.RemoveAll(e => e.Path == path) > 0)
+            {
+                Save(items);
+            }
+        }
+    }
+
     private static string ItemKey(Guid itemId) => itemId.ToString("N");
 
     private Dictionary<string, List<Entry>> Load()

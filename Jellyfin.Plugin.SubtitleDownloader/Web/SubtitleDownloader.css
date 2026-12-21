@@ -1127,6 +1127,12 @@
 }
 
 .subdl-season-ep .material-icons {
+    /* Keep the rotation axis on the glyph inside the wider grid column. */
+    justify-self: center;
+    width: 1em;
+    height: 1em;
+    line-height: 1;
+    text-align: center;
     font-size: 18px;
     color: var(--subdl-text-3);
 }

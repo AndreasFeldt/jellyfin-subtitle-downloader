@@ -1,6 +1,7 @@
 /* Subtitle Downloader – in-player UI */
 
 .subdl-modal-backdrop,
+.subdl-settings,
 .subdl-toast {
     --subdl-surface: rgba(20, 22, 27, 0.86);
     --subdl-surface-2: rgba(255, 255, 255, 0.045);
@@ -1245,7 +1246,227 @@
 
 /* ---------- Small screens ---------- */
 
+/* ---------- Settings page (Dashboard -> Plugins): same surface and controls as the search window ---------- */
+
+.subdl-settings {
+    max-width: 760px;
+    margin: 8px 0 32px;
+    color: var(--subdl-text);
+    background: #14161b;
+    border: 1px solid var(--subdl-line);
+    border-radius: 20px;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+}
+
+.subdl-settings,
+.subdl-settings *,
+.subdl-settings *::before,
+.subdl-settings *::after {
+    box-sizing: border-box;
+}
+
+.subdl-settings .subdl-subtitle-meta.is-ok { color: var(--subdl-green); }
+.subdl-settings .subdl-subtitle-meta.is-error { color: var(--subdl-red); white-space: normal; }
+
+.subdl-settings .subdl-search-btn {
+    padding: 0 22px;
+}
+
+.subdl-set-group {
+    padding: 6px 24px 10px;
+    border-top: 1px solid var(--subdl-line);
+}
+
+.subdl-set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 54px;
+    padding: 6px 0;
+}
+
+.subdl-set-row.is-stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 14px 0 12px;
+}
+
+.subdl-set-row .subdl-chips {
+    margin-left: 0;
+    flex-wrap: wrap;
+}
+
+.subdl-set-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    font-size: 0.92rem;
+    font-weight: 500;
+}
+
+.subdl-set-label .subdl-provider-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+}
+
+.subdl-set-hint {
+    font-size: 0.78rem;
+    font-weight: 400;
+    line-height: 1.4;
+    color: var(--subdl-text-3);
+}
+
+.subdl-set-label .subdl-set-hint {
+    display: block;
+    margin-top: 2px;
+}
+
+.subdl-settings .subdl-chip {
+    height: 32px;
+    font-size: 0.82rem;
+}
+
+.subdl-settings .subdl-chip[aria-checked="true"] {
+    color: var(--subdl-accent-text);
+    background: var(--subdl-accent-soft);
+    border-color: rgba(0, 164, 220, 0.45);
+}
+
+.subdl-settings .subdl-lang-menu {
+    width: 260px;
+}
+
+/* Switch */
+
+.subdl-switch {
+    flex: none;
+    position: relative;
+    width: 42px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: var(--subdl-surface-3);
+    box-shadow: inset 0 0 0 1px var(--subdl-line-strong);
+    cursor: pointer;
+    outline: none;
+    transition: background 0.15s;
+}
+
+.subdl-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--subdl-text-2);
+    transition: transform 0.18s var(--subdl-ease), background 0.15s;
+}
+
+.subdl-switch[aria-checked="true"] {
+    background: var(--subdl-accent);
+    box-shadow: none;
+}
+
+.subdl-switch[aria-checked="true"]::after {
+    transform: translateX(18px);
+    background: #fff;
+}
+
+.subdl-switch:focus-visible {
+    box-shadow: 0 0 0 4px rgba(0, 164, 220, 0.3);
+}
+
+/* Sources */
+
+.subdl-set-source + .subdl-set-source {
+    border-top: 1px solid var(--subdl-line);
+}
+
+.subdl-set-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0 0 14px 18px;
+}
+
+.subdl-set-source.is-off .subdl-set-body {
+    display: none;
+}
+
+.subdl-set-source.is-off .subdl-set-label {
+    color: var(--subdl-text-2);
+}
+
+.subdl-settings .subdl-search-input {
+    padding: 0 14px;
+}
+
+.subdl-set-field {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: var(--subdl-text-2);
+}
+
+.subdl-set-pair {
+    display: flex;
+    gap: 8px;
+}
+
+.subdl-settings .subdl-lang-picker {
+    flex: none;
+    min-width: 0;
+}
+
+.subdl-settings .subdl-select-lang {
+    width: auto;
+    max-width: 260px;
+}
+
+.subdl-set-test {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 32px;
+}
+
+.subdl-set-result {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--subdl-text-2);
+}
+
+.subdl-set-result.is-ok { color: var(--subdl-green); }
+.subdl-set-result.is-error { color: var(--subdl-red); }
+
+.subdl-set-link {
+    flex: none;
+    font-size: 0.8rem;
+    color: var(--subdl-accent-text);
+    text-decoration: none;
+}
+
+.subdl-set-link:hover,
+.subdl-set-link:focus-visible {
+    text-decoration: underline;
+}
+
 @media (max-width: 600px) {
+    .subdl-set-group { padding-left: 16px; padding-right: 16px; }
+    .subdl-set-pair { flex-direction: column; }
+    .subdl-set-test { flex-wrap: wrap; }
     .subdl-modal-backdrop { padding: 0; align-items: flex-end; }
     .subdl-modal { max-height: 92vh; border-radius: 20px 20px 0 0; }
     .subdl-search-row { flex-wrap: wrap; }

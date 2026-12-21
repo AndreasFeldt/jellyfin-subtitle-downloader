@@ -21,22 +21,25 @@ Requires Jellyfin 12 (the plugin is built against the 12.0 server libraries).
 
 | Setting | What to do |
 | --- | --- |
-| **OpenSubtitles API key** | Get your own free key at [opensubtitles.com/consumers](https://www.opensubtitles.com/en/consumers). The built-in key is shared with other Jellyfin servers and can stop working. |
-| **OpenSubtitles username / password** | Optional. With an account you get more downloads per day. |
-| **SubDL API key** | Free at [subdl.com](https://subdl.com). Without a key SubDL is not searched. |
-| **Jellyfin's own subtitle providers** | Turn off if a Jellyfin subtitle plugin uses the same OpenSubtitles account: you would get the same results twice. |
-| **Default subtitle languages** | Used until a user picks languages themselves. |
+| **Who may use it** | *Everyone*, *Everyone searches, permitted users download* (default) or *Permitted users only*. See below. |
+| **Default languages** | Used until a user picks languages themselves. |
+| **Hidden to begin with** | Hide SDH and/or forced subtitles until a user changes the filter. |
+| **Buttons in the player and on detail pages** | Turn off to remove the plugin's buttons for everyone. |
+| **OpenSubtitles** | Use your own free API key from [opensubtitles.com/consumers](https://www.opensubtitles.com/en/consumers); the built-in key is shared with other Jellyfin servers and can stop working. Username and password are optional and give more downloads per day. |
+| **SubDL** | Needs a free API key from [subdl.com](https://subdl.com). |
+| **Jellyfin's subtitle plugins** | Turn off if such a plugin uses the same OpenSubtitles account: you would get the same results twice. |
 
-**Save and test** saves what you typed and checks the key or login.
+**Test** saves what you typed and checks the key or login.
 
 ## Who may do what
 
-| | Default | Setting |
-| --- | --- | --- |
-| Search | Every signed-in user | *Searching needs the same permission* |
-| Download | Administrators and users with **Allow subtitle management** | *Only users with "Allow subtitle management" may download subtitles* |
-| Delete a downloaded subtitle | Administrators and users with **Allow subtitle management** | Always |
-| Change settings, test providers | Administrators | Always |
+| | Everyone | Everyone searches, permitted users download | Permitted users only |
+| --- | --- | --- | --- |
+| Search | Every signed-in user | Every signed-in user | Permitted users |
+| Download | Every signed-in user | Permitted users | Permitted users |
+| Delete a downloaded subtitle | Permitted users | Permitted users | Permitted users |
+
+Permitted users are administrators and users with **Allow subtitle management**. Only administrators can change the settings.
 
 You give a user the permission under **Dashboard → Users → (user) → Profile**.
 
@@ -44,11 +47,11 @@ Limits that always apply:
 
 - A provider you have switched off is never used.
 - A video gets at most 30 subtitle files; existing files are never overwritten.
-- Each user can run a limited number of whole-season downloads at once (default 2).
+- Each user can run two whole-season downloads at once.
 - Only subtitles this plugin downloaded can be deleted through it.
 - The server only fetches subtitle files over https from named internet hosts, also after redirects.
 
-> **Upgrading from 1.12 or earlier:** downloads used to be open to every signed-in user, and your saved settings keep that. Tick *Only users with "Allow subtitle management" may download subtitles* if you want the new default.
+> **Upgrading from 1.12 or earlier:** downloads used to be open to every signed-in user, and your saved settings keep that. Choose *Everyone searches, permitted users download* under **Who may use it** if you want the new default.
 
 ## Use it
 

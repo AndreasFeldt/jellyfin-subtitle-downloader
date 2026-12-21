@@ -590,7 +590,7 @@
         btn.dataset.itemId = id;
         btn.title = label;
         btn.setAttribute('aria-label', label);
-        btn.innerHTML = `<div class="detailButton-content"><span class="material-icons detailButton-icon" aria-hidden="true">${isSeason ? 'playlist_add_check' : 'closed_caption'}</span></div>`;
+        btn.innerHTML = `<div class="detailButton-content"><span class="material-icons detailButton-icon" aria-hidden="true">${'closed_caption'}</span></div>`;
         btn.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();

@@ -22,9 +22,11 @@ public class SeasonDownloadService
     private const int CandidatesPerEpisode = 3;
 
     /// <summary>
-    /// Most season downloads one user may have running at the same time.
+    /// Gets how many season downloads one user may have running at the same time (from the settings, 1-10).
     /// </summary>
-    public const int MaxRunningJobsPerUser = 2;
+    public static int MaxRunningJobsPerUser
+        => Math.Clamp(Plugin.Instance?.Configuration.MaxSeasonDownloadsPerUser ?? 2, 1, 10);
+
     private static readonly TimeSpan KeepFinishedJobs = TimeSpan.FromHours(2);
 
     private readonly SubtitleAggregatorService _aggregator;
@@ -356,7 +358,6 @@ public class SeasonDownloadService
                         ItemId = episode.Id,
                         SubtitleId = candidate.Id,
                         Provider = candidate.Provider,
-                        Format = candidate.Format,
                         Language = candidate.Language,
                         DownloadUrl = candidate.DownloadUrl,
                         FileId = candidate.FileId,

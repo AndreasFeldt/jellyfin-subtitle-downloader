@@ -51,12 +51,36 @@ public class PluginConfiguration : BasePluginConfiguration
 
     /// <summary>
     /// Gets or sets a value indicating whether only users with Jellyfin's "Allow subtitle management"
-    /// permission may download subtitles (everyone signed in may still search).
+    /// permission (and administrators) may download subtitles. On by default, like Jellyfin's own subtitle download.
     /// </summary>
-    public bool RequireSubtitleManagementPermission { get; set; }
+    public bool RequireSubtitleManagementPermission { get; set; } = true;
 
     /// <summary>
-    /// Gets or sets a value indicating whether to disable request-time script injection middleware.
+    /// Gets or sets a value indicating whether searching needs the same permission as downloading.
+    /// Every search uses the server's API keys and their rate limits.
+    /// </summary>
+    public bool RequirePermissionToSearch { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether subtitles for the deaf and hard of hearing are hidden
+    /// until a user changes the filter.
+    /// </summary>
+    public bool HideSdhByDefault { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether forced (foreign parts only) subtitles are hidden
+    /// until a user changes the filter.
+    /// </summary>
+    public bool HideForcedByDefault { get; set; }
+
+    /// <summary>
+    /// Gets or sets how many whole-season downloads one user may have running at the same time (1-10).
+    /// </summary>
+    public int MaxSeasonDownloadsPerUser { get; set; } = 2;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the subtitle buttons are left out of the web client
+    /// (the plugin then adds nothing to the player or the detail pages).
     /// </summary>
     public bool DisableScriptInjectionMiddleware { get; set; } = false;
 }

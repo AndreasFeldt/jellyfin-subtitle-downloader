@@ -910,6 +910,68 @@
     color: var(--subdl-text-2);
 }
 
+/* ---------- Saved subtitles ---------- */
+
+.subdl-saved {
+    margin: 4px 0 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--subdl-surface-2);
+    box-shadow: inset 0 0 0 1px var(--subdl-line);
+}
+
+.subdl-saved-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--subdl-text-3);
+    margin-bottom: 4px;
+}
+
+.subdl-saved-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.subdl-saved-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    font-size: 0.86rem;
+    color: var(--subdl-text);
+}
+
+.subdl-saved-item > .material-icons {
+    font-size: 18px;
+    color: var(--subdl-green);
+}
+
+.subdl-saved-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.subdl-saved-provider {
+    flex: 0 0 auto;
+    font-size: 0.78rem;
+    color: var(--subdl-text-2);
+}
+
+.subdl-saved-delete {
+    flex: 0 0 auto;
+}
+
+.subdl-saved-delete.is-confirm {
+    color: var(--subdl-red);
+    border-color: var(--subdl-red);
+}
+
 /* ---------- Toast ---------- */
 
 .subdl-toast {

@@ -1,21 +1,13 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Text;
-using System.Text.RegularExpressions;
-using Jellyfin.Plugin.SubtitleDownloader.Models;
 
 namespace Jellyfin.Plugin.SubtitleDownloader.Services;
 
 /// <summary>
-/// Converts subtitle formats and detects character encodings for seamless player display.
+/// Detects the character encoding of downloaded subtitles and decodes them.
 /// </summary>
 public static class SubtitleFormatConverter
 {
-    private static readonly Regex TimestampRegex = new(
-        @"(\d{2}:\d{2}:\d{2}),(\d{3})\s*-->\s*(\d{2}:\d{2}:\d{2}),(\d{3})",
-        RegexOptions.Compiled);
-
     static SubtitleFormatConverter()
     {
         try
@@ -96,115 +88,5 @@ public static class SubtitleFormatConverter
         {
             return Encoding.UTF8.GetString(bytes);
         }
-    }
-
-    /// <summary>
-    /// Converts SubRip (.srt) text content into WebVTT (.vtt) text content.
-    /// </summary>
-    /// <param name="srtContent">The SRT content string.</param>
-    /// <returns>WebVTT formatted string.</returns>
-    public static string ConvertSrtToVtt(string srtContent)
-    {
-        if (string.IsNullOrWhiteSpace(srtContent))
-        {
-            return "WEBVTT\n\n";
-        }
-
-        // If it already starts with WEBVTT, return it as is
-        if (srtContent.TrimStart().StartsWith("WEBVTT", StringComparison.OrdinalIgnoreCase))
-        {
-            return srtContent;
-        }
-
-        var sb = new StringBuilder();
-        sb.AppendLine("WEBVTT");
-        sb.AppendLine();
-
-        using var reader = new StringReader(srtContent);
-        string? line;
-        while ((line = reader.ReadLine()) != null)
-        {
-            // Convert timestamps 00:00:00,000 --> 00:00:00,000 to 00:00:00.000 --> 00:00:00.000
-            if (line.Contains("-->"))
-            {
-                string convertedLine = TimestampRegex.Replace(line, "$1.$2 --> $3.$4");
-                sb.AppendLine(convertedLine);
-            }
-            else
-            {
-                sb.AppendLine(line);
-            }
-        }
-
-        return sb.ToString();
-    }
-
-    /// <summary>
-    /// Parses SRT or WebVTT content into Jellyfin-compatible TrackEvents.
-    /// </summary>
-    public static List<SubtitleTrackEventDto> ParseSrtToTrackEvents(string content)
-    {
-        var events = new List<SubtitleTrackEventDto>();
-        if (string.IsNullOrWhiteSpace(content))
-        {
-            return events;
-        }
-
-        using var reader = new StringReader(content);
-        string? line;
-        int eventCounter = 1;
-
-        while ((line = reader.ReadLine()) != null)
-        {
-            line = line.Trim();
-            if (string.IsNullOrEmpty(line))
-            {
-                continue;
-            }
-
-            // Match timestamp line (handles both comma and dot for milliseconds)
-            var match = Regex.Match(line, @"(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})");
-            if (match.Success)
-            {
-                long startTicks = ParseTimestampToTicks(match.Groups[1].Value, match.Groups[2].Value, match.Groups[3].Value, match.Groups[4].Value);
-                long endTicks = ParseTimestampToTicks(match.Groups[5].Value, match.Groups[6].Value, match.Groups[7].Value, match.Groups[8].Value);
-
-                var textSb = new StringBuilder();
-                string? textLine;
-                while ((textLine = reader.ReadLine()) != null)
-                {
-                    if (string.IsNullOrWhiteSpace(textLine))
-                    {
-                        break;
-                    }
-                    if (textSb.Length > 0)
-                    {
-                        textSb.Append('\n');
-                    }
-                    textSb.Append(textLine.TrimEnd());
-                }
-
-                events.Add(new SubtitleTrackEventDto
-                {
-                    Id = eventCounter.ToString(),
-                    StartPositionTicks = startTicks,
-                    EndPositionTicks = endTicks,
-                    Text = textSb.ToString()
-                });
-                eventCounter++;
-            }
-        }
-
-        return events;
-    }
-
-    private static long ParseTimestampToTicks(string h, string m, string s, string ms)
-    {
-        int hours = int.Parse(h);
-        int minutes = int.Parse(m);
-        int seconds = int.Parse(s);
-        int millis = int.Parse(ms);
-        TimeSpan span = new TimeSpan(0, hours, minutes, seconds, millis);
-        return span.Ticks;
     }
 }

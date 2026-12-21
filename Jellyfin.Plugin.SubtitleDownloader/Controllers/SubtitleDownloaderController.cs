@@ -140,34 +140,34 @@ public class SubtitleDownloaderController : ControllerBase
     }
 
     /// <summary>
-    /// Lists the subtitle languages the player can search for.
+    /// Lists the subtitle languages the player can search for, and what the signed-in user may do.
     /// </summary>
     [HttpGet("Languages")]
     [Authorize]
     public async Task<ActionResult> GetLanguages()
     {
-        var defaults = LanguageCodes.ParseList(Plugin.Instance?.Configuration.PreferredLanguages)
+        var config = Plugin.Instance?.Configuration ?? new PluginConfiguration();
+        var defaults = LanguageCodes.ParseList(config.PreferredLanguages)
             .Where(c => LanguageCodes.Find(c) != null)
             .ToList();
+        bool permitted = await HasSubtitlePermissionAsync().ConfigureAwait(false);
 
         return Ok(new
         {
             languages = LanguageCodes.All.Select(l => new { code = l.Code, threeLetter = l.ThreeLetter, name = l.Name }),
             defaults,
-            canDownload = await CanDownloadAsync().ConfigureAwait(false)
+            defaultFilters = new { noSdh = config.HideSdhByDefault, noForced = config.HideForcedByDefault },
+            canSearch = permitted || !config.RequirePermissionToSearch,
+            canDownload = permitted || !config.RequireSubtitleManagementPermission,
+            canDelete = permitted
         });
     }
 
     /// <summary>
-    /// True unless the admin requires Jellyfin's subtitle management permission and the user lacks it.
+    /// True for administrators and users with Jellyfin's "Allow subtitle management" permission.
     /// </summary>
-    private async Task<bool> CanDownloadAsync()
+    private async Task<bool> HasSubtitlePermissionAsync()
     {
-        if (Plugin.Instance?.Configuration.RequireSubtitleManagementPermission != true)
-        {
-            return true;
-        }
-
         // Administrators always may; Jellyfin's own permission check does not include them automatically
         var admin = await _authorizationService.AuthorizeAsync(User, AdminPolicy).ConfigureAwait(false);
         if (admin.Succeeded)
@@ -178,6 +178,17 @@ public class SubtitleDownloaderController : ControllerBase
         var result = await _authorizationService.AuthorizeAsync(User, SubtitleManagementPolicy).ConfigureAwait(false);
         return result.Succeeded;
     }
+
+    /// <summary>
+    /// True unless the admin requires Jellyfin's subtitle management permission and the user lacks it.
+    /// </summary>
+    private async Task<bool> CanDownloadAsync()
+        => Plugin.Instance?.Configuration.RequireSubtitleManagementPermission == false
+            || await HasSubtitlePermissionAsync().ConfigureAwait(false);
+
+    private async Task<bool> CanSearchAsync()
+        => Plugin.Instance?.Configuration.RequirePermissionToSearch != true
+            || await HasSubtitlePermissionAsync().ConfigureAwait(false);
 
     /// <summary>
     /// True if the signed-in user may see the item (library access, parental rating).
@@ -228,6 +239,11 @@ public class SubtitleDownloaderController : ControllerBase
         if (item == null || !CanAccess(item))
         {
             return NotFound($"Item with ID {itemId} not found.");
+        }
+
+        if (!await CanSearchAsync().ConfigureAwait(false))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, "You don't have permission to search for subtitles.");
         }
 
         var searchQuery = SearchQueryBuilder.Build(item, query, NormalizeLanguageParameter(language), season, episode, year);
@@ -303,6 +319,52 @@ public class SubtitleDownloaderController : ControllerBase
         {
             _logger.LogError(ex, "Failed to download subtitle {Id}", request.SubtitleId);
             return StatusCode(500, new { success = false, message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// Lists the subtitles this plugin has saved beside a video.
+    /// </summary>
+    [HttpGet("Downloaded")]
+    [Authorize]
+    public ActionResult GetDownloaded([FromQuery] Guid itemId)
+    {
+        var item = _libraryManager.GetItemById(itemId) as Video;
+        if (item == null || !CanAccess(item))
+        {
+            return NotFound($"Item with ID {itemId} not found.");
+        }
+
+        return Ok(_aggregatorService.ListDownloaded(item));
+    }
+
+    /// <summary>
+    /// Deletes a subtitle this plugin saved beside a video. Always needs the subtitle management
+    /// permission (or an administrator), whatever the download setting says.
+    /// </summary>
+    [HttpDelete("Downloaded")]
+    [Authorize]
+    public async Task<ActionResult> DeleteDownloaded([FromQuery] Guid itemId, [FromQuery] string? fileName)
+    {
+        var item = _libraryManager.GetItemById(itemId) as Video;
+        if (item == null || !CanAccess(item))
+        {
+            return NotFound($"Item with ID {itemId} not found.");
+        }
+
+        if (!await HasSubtitlePermissionAsync().ConfigureAwait(false))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden, "You don't have permission to delete subtitles.");
+        }
+
+        try
+        {
+            return _aggregatorService.DeleteDownloaded(item, fileName) ? NoContent() : NotFound("That subtitle was not downloaded by this plugin.");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to delete subtitle {FileName} of {ItemId}", fileName, itemId);
+            return StatusCode(500, "The subtitle file could not be deleted.");
         }
     }
 

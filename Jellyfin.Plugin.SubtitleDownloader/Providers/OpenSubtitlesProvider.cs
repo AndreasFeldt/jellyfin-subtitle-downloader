@@ -25,6 +25,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<OpenSubtitlesProvider> _logger;
     private string? _cachedJwtToken;
+    private string? _cachedJwtFor;
     private DateTime _jwtExpiresAt = DateTime.MinValue;
 
     public OpenSubtitlesProvider(IHttpClientFactory httpClientFactory, ILogger<OpenSubtitlesProvider> logger)
@@ -34,17 +35,6 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
     }
 
     public string Name => "OpenSubtitles";
-
-    /// <summary>
-    /// Gets quota information from the last download, e.g. "4 OpenSubtitles downloads left today".
-    /// </summary>
-    public string? LastQuotaInfo { get; private set; }
-
-    /// <summary>
-    /// Gets the reason the last OpenSubtitles login failed, or null if it worked or no login is configured.
-    /// Without a working login, downloads use the smaller anonymous quota.
-    /// </summary>
-    public string? LastLoginError { get; private set; }
 
     /// <summary>
     /// Turns an unsuccessful OpenSubtitles response into a readable message.
@@ -139,19 +129,23 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         return client;
     }
 
-    private async Task<string?> GetAuthTokenAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Logs in if an account is configured. Returns the token (null without a working login) and,
+    /// when the login failed, why: downloads then use the smaller anonymous quota.
+    /// </summary>
+    private async Task<(string? Token, string? Error)> GetAuthTokenAsync(CancellationToken cancellationToken)
     {
         var config = Plugin.Instance?.Configuration;
         if (config == null || string.IsNullOrWhiteSpace(config.OpenSubtitlesUsername) || string.IsNullOrWhiteSpace(config.OpenSubtitlesPassword))
         {
-            LastLoginError = null;
-            return null;
+            return (null, null);
         }
 
-        if (!string.IsNullOrEmpty(_cachedJwtToken) && DateTime.UtcNow < _jwtExpiresAt)
+        // A token belongs to the account it was issued for: changed settings mean a new login
+        string account = $"{ApiKey}\n{config.OpenSubtitlesUsername.Trim()}\n{config.OpenSubtitlesPassword.Trim()}";
+        if (!string.IsNullOrEmpty(_cachedJwtToken) && _cachedJwtFor == account && DateTime.UtcNow < _jwtExpiresAt)
         {
-            LastLoginError = null;
-            return _cachedJwtToken;
+            return (_cachedJwtToken, null);
         }
 
         try
@@ -170,22 +164,20 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
                 var json = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
                 var doc = JsonNode.Parse(json);
                 _cachedJwtToken = doc?["token"]?.GetValue<string>();
+                _cachedJwtFor = account;
                 _jwtExpiresAt = DateTime.UtcNow.AddHours(12);
-                LastLoginError = null;
-                return _cachedJwtToken;
+                return (_cachedJwtToken, null);
             }
 
             var reason = await DescribeErrorAsync(response, cancellationToken).ConfigureAwait(false);
             _logger.LogWarning("OpenSubtitles login failed: {Reason}", reason);
-            LastLoginError = $"OpenSubtitles login failed, using the anonymous download quota ({reason})";
+            return (null, $"OpenSubtitles login failed, using the anonymous download quota ({reason})");
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to authenticate with OpenSubtitles.com.");
-            LastLoginError = $"OpenSubtitles login failed, using the anonymous download quota ({ex.Message})";
+            return (null, $"OpenSubtitles login failed, using the anonymous download quota ({ex.Message})");
         }
-
-        return null;
     }
 
     public async Task<List<SubtitleSearchResult>> SearchAsync(SubtitleSearchQuery query, CancellationToken cancellationToken)
@@ -407,25 +399,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
     /// <param name="uri">The parsed link.</param>
     /// <returns>Whether the server may fetch it.</returns>
     public static bool IsAllowedDownloadLink(string? link, out Uri uri)
-    {
-        if (Uri.TryCreate(link, UriKind.Absolute, out var parsed)
-            && parsed.Scheme == Uri.UriSchemeHttps
-            && parsed.HostNameType == UriHostNameType.Dns
-            && parsed.Host.Contains('.', StringComparison.Ordinal)
-            && !parsed.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
-            && !parsed.Host.EndsWith(".internal", StringComparison.OrdinalIgnoreCase)
-            && !parsed.Host.EndsWith(".lan", StringComparison.OrdinalIgnoreCase)
-            && !parsed.Host.EndsWith(".", StringComparison.Ordinal)
-            && parsed.IsDefaultPort
-            && string.IsNullOrEmpty(parsed.UserInfo))
-        {
-            uri = parsed;
-            return true;
-        }
-
-        uri = null!;
-        return false;
-    }
+        => SafeDownloader.IsPublicHttps(link, out uri);
 
     public async Task<byte[]> DownloadAsync(DownloadSubtitleRequest request, CancellationToken cancellationToken)
     {
@@ -438,7 +412,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         using var client = CreateClient();
 
         // Check if user has token
-        string? token = await GetAuthTokenAsync(cancellationToken).ConfigureAwait(false);
+        var (token, loginError) = await GetAuthTokenAsync(cancellationToken).ConfigureAwait(false);
         if (!string.IsNullOrEmpty(token))
         {
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
@@ -452,6 +426,12 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
         {
+            if (response.StatusCode == HttpStatusCode.Unauthorized)
+            {
+                // The saved login may have been revoked: log in again next time
+                _cachedJwtToken = null;
+            }
+
             throw new InvalidOperationException(await DescribeErrorAsync(response, cancellationToken).ConfigureAwait(false));
         }
 
@@ -460,9 +440,19 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         var downloadLink = doc?["link"]?.GetValue<string>();
 
         var remaining = doc?["remaining"]?.ToString();
-        LastQuotaInfo = string.IsNullOrWhiteSpace(remaining)
-            ? null
-            : $"{remaining} OpenSubtitles downloads left today";
+        // Told to the user who asked for this download, nobody else
+        var notes = new List<string>();
+        if (!string.IsNullOrEmpty(loginError))
+        {
+            notes.Add(loginError);
+        }
+
+        if (!string.IsNullOrWhiteSpace(remaining))
+        {
+            notes.Add($"{remaining} OpenSubtitles downloads left today");
+        }
+
+        request.ProviderNote = notes.Count > 0 ? string.Join("; ", notes) : null;
 
         if (string.IsNullOrEmpty(downloadLink))
         {
@@ -475,13 +465,10 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             throw new InvalidOperationException("OpenSubtitles returned a download link this server will not fetch.");
         }
 
-        // Fetch actual subtitle bytes from downloadLink
-        using var fileClient = _httpClientFactory.CreateClient("OpenSubtitlesFiles");
-        fileClient.MaxResponseContentBufferSize = MaxSubtitleBytes;
+        // Fetch the subtitle itself; redirects are checked the same way
+        using var fileClient = _httpClientFactory.CreateClient(SafeDownloader.ClientName);
         fileClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
-        using var fileResponse = await SendWithRetryAsync(() => fileClient.GetAsync(downloadUri, cancellationToken), cancellationToken).ConfigureAwait(false);
-        fileResponse.EnsureSuccessStatusCode();
-        return await fileResponse.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+        return await SafeDownloader.GetBytesAsync(fileClient, downloadUri, MaxSubtitleBytes, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<ProviderTestResult> TestConnectionAsync(CancellationToken cancellationToken)
@@ -492,13 +479,20 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             var response = await client.GetAsync($"{BaseUrl}/subtitles?query=Inception&languages=en", cancellationToken).ConfigureAwait(false);
             if (response.IsSuccessStatusCode)
             {
-                string? token = await GetAuthTokenAsync(cancellationToken).ConfigureAwait(false);
-                string authStatus = !string.IsNullOrEmpty(token) ? " (Authenticated as registered user)" : " (Free / Public mode)";
+                var (token, loginError) = await GetAuthTokenAsync(cancellationToken).ConfigureAwait(false);
+                if (!string.IsNullOrEmpty(loginError))
+                {
+                    // The API key works but the account does not: say so instead of a green tick
+                    return new ProviderTestResult { Provider = Name, Success = false, Message = loginError };
+                }
+
                 return new ProviderTestResult
                 {
                     Provider = Name,
                     Success = true,
-                    Message = $"Connected successfully to OpenSubtitles.com REST API!{authStatus}"
+                    Message = !string.IsNullOrEmpty(token)
+                        ? "Connected, and logged in with your OpenSubtitles account."
+                        : "Connected without an account (smaller daily download limit)."
                 };
             }
 

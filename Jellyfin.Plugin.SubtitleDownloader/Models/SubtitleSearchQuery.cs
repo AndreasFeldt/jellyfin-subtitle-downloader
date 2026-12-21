@@ -10,13 +10,9 @@ public class SubtitleSearchQuery
 {
     public Guid ItemId { get; set; }
 
-    public string? MediaFilePath { get; set; }
-
     public string? MovieHash { get; set; }
 
     public string CleanTitle { get; set; } = string.Empty;
-
-    public string? OriginalTitle { get; set; }
 
     public int? ProductionYear { get; set; }
 

@@ -377,19 +377,56 @@ public class SubdlProvider : ISubtitleSourceProvider
             throw new ArgumentException("Refusing to download a SubDL subtitle from an unexpected address.");
         }
 
-        using var client = _httpClientFactory.CreateClient("SubDL");
-        client.MaxResponseContentBufferSize = MaxDownloadBytes;
+        using var client = _httpClientFactory.CreateClient(SafeDownloader.ClientName);
         client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
 
         // Season packs are fetched once and reused for the other episodes (season downloads)
         byte[] data;
         if (!PackCache.TryGet(uri.AbsoluteUri, out data))
         {
-            data = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+            data = await SafeDownloader.GetBytesAsync(client, uri, MaxDownloadBytes, cancellationToken).ConfigureAwait(false);
             PackCache.Set(uri.AbsoluteUri, data);
         }
 
         return data;
+    }
+
+    /// <summary>
+    /// Reads SubDL's answer to the test search. SubDL can answer "200 OK" with status false
+    /// and an error text (e.g. a wrong API key), so the status code alone says too little.
+    /// </summary>
+    /// <param name="statusCode">HTTP status code.</param>
+    /// <param name="body">Response body.</param>
+    /// <returns>Whether the key works, and a message for the administrator.</returns>
+    public static (bool Success, string Message) DescribeTestResponse(int statusCode, string? body)
+    {
+        JsonNode? doc = null;
+        try
+        {
+            doc = string.IsNullOrWhiteSpace(body) ? null : JsonNode.Parse(body);
+        }
+        catch (JsonException)
+        {
+            // Not JSON: go by the status code
+        }
+
+        string? error = doc?["error"]?.ToString();
+        if (statusCode is 401 or 403)
+        {
+            return (false, $"SubDL rejected the API key (HTTP {statusCode}).");
+        }
+
+        if (statusCode < 200 || statusCode > 299)
+        {
+            return (false, string.IsNullOrWhiteSpace(error) ? $"SubDL returned HTTP {statusCode}." : $"SubDL returned HTTP {statusCode}: {error}");
+        }
+
+        if (doc != null && !IsTrue(doc["status"]))
+        {
+            return (false, string.IsNullOrWhiteSpace(error) ? "SubDL did not accept the request." : $"SubDL: {error}");
+        }
+
+        return (true, "Connected, and the SubDL API key works.");
     }
 
     public async Task<ProviderTestResult> TestConnectionAsync(CancellationToken cancellationToken)
@@ -408,23 +445,11 @@ public class SubdlProvider : ISubtitleSourceProvider
         try
         {
             using var client = _httpClientFactory.CreateClient("SubDL");
-            var response = await client.GetAsync($"{BaseApiUrl}?api_key={Uri.EscapeDataString(apiKey)}&film_name=Inception&type=movie", cancellationToken).ConfigureAwait(false);
-            if (response.IsSuccessStatusCode)
-            {
-                return new ProviderTestResult
-                {
-                    Provider = Name,
-                    Success = true,
-                    Message = "SubDL API key is valid and connected successfully!"
-                };
-            }
-
-            return new ProviderTestResult
-            {
-                Provider = Name,
-                Success = false,
-                Message = $"SubDL returned HTTP {response.StatusCode}."
-            };
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
+            using var response = await client.GetAsync($"{BaseApiUrl}?api_key={Uri.EscapeDataString(apiKey)}&film_name=Inception&type=movie", cancellationToken).ConfigureAwait(false);
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            var (ok, message) = DescribeTestResponse((int)response.StatusCode, body);
+            return new ProviderTestResult { Provider = Name, Success = ok, Message = message };
         }
         catch (Exception ex)
         {

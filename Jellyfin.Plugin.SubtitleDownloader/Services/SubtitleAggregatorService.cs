@@ -150,7 +150,7 @@ public class SubtitleAggregatorService
         if (existingPath != null)
         {
             _logger.LogInformation("Reusing already downloaded subtitle {Path}", existingPath);
-            return await FinishAsync(videoItem, existingPath, language, provider, alreadyDownloaded: true, cancellationToken).ConfigureAwait(false);
+            return await FinishAsync(videoItem, existingPath, language, provider, alreadyDownloaded: true, null, cancellationToken).ConfigureAwait(false);
         }
 
         // A video only gets so many downloaded subtitles; without a limit a signed-in user could fill the disk
@@ -206,7 +206,7 @@ public class SubtitleAggregatorService
             };
         }
 
-        return await FinishAsync(videoItem, savedFilePath, language, provider, alreadyDownloaded: false, cancellationToken).ConfigureAwait(false);
+        return await FinishAsync(videoItem, savedFilePath, language, provider, alreadyDownloaded: false, request.ProviderNote, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -253,6 +253,106 @@ public class SubtitleAggregatorService
     }
 
     /// <summary>
+    /// History key for a search result; the same key its download is saved under.
+    /// </summary>
+    /// <param name="result">The search result.</param>
+    /// <returns>The key.</returns>
+    public static string HistoryKeyFor(SubtitleSearchResult result)
+    {
+        // Results from Jellyfin's own providers carry that provider's name ("Open Subtitles"), but are downloaded through "Jellyfin"
+        string provider = result.Id.StartsWith("jf:", StringComparison.OrdinalIgnoreCase) ? "Jellyfin" : result.Provider;
+        return string.Equals(provider, "SubDL", StringComparison.OrdinalIgnoreCase)
+            ? DownloadHistory.KeyFor(provider, null, result.DownloadUrl, result.Id)
+            : DownloadHistory.KeyFor(provider, result.FileId, result.DownloadUrl, result.Id);
+    }
+
+    /// <summary>
+    /// Lists the subtitles this plugin has saved beside a video.
+    /// </summary>
+    /// <param name="video">The video.</param>
+    /// <returns>The saved subtitles, oldest first.</returns>
+    public List<DownloadedSubtitle> ListDownloaded(Video video)
+    {
+        if (string.IsNullOrEmpty(video.Path))
+        {
+            return new List<DownloadedSubtitle>();
+        }
+
+        string baseName = Path.GetFileNameWithoutExtension(video.Path);
+        return SharedHistory.Value.EntriesFor(video.Id, path => IsBesideVideo(path, video.Path))
+            .Select(e => DescribeDownloaded(e, baseName))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Describes a saved subtitle from its history entry and file name ("Movie.sv.sdh.subdl.2.srt").
+    /// </summary>
+    /// <param name="entry">The history entry.</param>
+    /// <param name="videoBaseName">The video's file name without extension.</param>
+    /// <returns>The description.</returns>
+    public static DownloadedSubtitle DescribeDownloaded(DownloadHistory.Entry entry, string videoBaseName)
+    {
+        string fileName = Path.GetFileName(entry.Path);
+        string rest = fileName.StartsWith(videoBaseName + ".", StringComparison.Ordinal) ? fileName.Substring(videoBaseName.Length + 1) : fileName;
+        var parts = rest.Split('.');
+        string language = parts.Length > 1 ? parts[0] : "und";
+        string provider = entry.Key.Split('|')[0];
+        return new DownloadedSubtitle
+        {
+            FileName = fileName,
+            Key = entry.Key,
+            Language = language,
+            LanguageName = LanguageCodes.DisplayName(language),
+            Provider = LanguageCodes.ProviderDisplayName(provider),
+            Forced = parts.Contains("forced", StringComparer.OrdinalIgnoreCase),
+            HearingImpaired = parts.Contains("sdh", StringComparer.OrdinalIgnoreCase),
+            DownloadedAt = entry.DownloadedAt
+        };
+    }
+
+    /// <summary>
+    /// Deletes a subtitle this plugin saved beside a video. Other files are never touched:
+    /// the file must be in the plugin's own history for that video.
+    /// </summary>
+    /// <param name="video">The video.</param>
+    /// <param name="fileName">File name of the subtitle, without folder.</param>
+    /// <returns>Whether a file was deleted.</returns>
+    public bool DeleteDownloaded(Video video, string? fileName)
+    {
+        if (string.IsNullOrEmpty(video.Path) || string.IsNullOrEmpty(fileName))
+        {
+            return false;
+        }
+
+        var entry = SharedHistory.Value.EntriesFor(video.Id, path => IsBesideVideo(path, video.Path))
+            .FirstOrDefault(e => string.Equals(Path.GetFileName(e.Path), fileName, StringComparison.Ordinal));
+        if (entry == null)
+        {
+            return false;
+        }
+
+        File.Delete(entry.Path);
+        SharedHistory.Value.Remove(video.Id, entry.Path);
+        _logger.LogInformation("Deleted downloaded subtitle {Path}", entry.Path);
+
+        try
+        {
+            var refreshOptions = new MetadataRefreshOptions(new DirectoryService(_fileSystem))
+            {
+                MetadataRefreshMode = MetadataRefreshMode.FullRefresh,
+                ImageRefreshMode = MetadataRefreshMode.None
+            };
+            _providerManager.QueueRefresh(video.Id, refreshOptions, RefreshPriority.High);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Could not refresh {ItemId} after deleting a subtitle", video.Id);
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// Counts the .srt files that belong to a video ("Movie.sv.srt", "Movie.en.subdl.2.srt" ...).
     /// </summary>
     /// <param name="dir">The video's folder.</param>
@@ -277,6 +377,7 @@ public class SubtitleAggregatorService
         string language,
         ISubtitleSourceProvider provider,
         bool alreadyDownloaded,
+        string? providerNote,
         CancellationToken cancellationToken)
     {
         // Refresh the item so the subtitle stream shows up in the player (skipped when Jellyfin already knows the file)
@@ -309,21 +410,7 @@ public class SubtitleAggregatorService
             _logger.LogWarning(refEx, "Metadata refresh encountered a minor issue for {ItemId}", videoItem.Id);
         }
 
-        var quota = new List<string>();
-        if (!alreadyDownloaded && provider is OpenSubtitlesProvider openSubtitles)
-        {
-            if (!string.IsNullOrEmpty(openSubtitles.LastLoginError))
-            {
-                quota.Add(openSubtitles.LastLoginError);
-            }
-
-            if (!string.IsNullOrEmpty(openSubtitles.LastQuotaInfo))
-            {
-                quota.Add(openSubtitles.LastQuotaInfo);
-            }
-        }
-
-        return BuildResponse(savedFilePath, language, provider, discoveredIndex, alreadyDownloaded, quota.Count > 0 ? string.Join("; ", quota) : null);
+        return BuildResponse(savedFilePath, language, provider, discoveredIndex, alreadyDownloaded, alreadyDownloaded ? null : providerNote);
     }
 
     private static DownloadSubtitleResponse BuildResponse(string savedFilePath, string language, ISubtitleSourceProvider provider, int? streamIndex, bool alreadyDownloaded, string? quotaInfo)
@@ -376,14 +463,10 @@ public class SubtitleAggregatorService
             }
 
             var keys = SharedHistory.Value.KeysFor(itemId, path => IsBesideVideo(path, video.Path));
-            if (keys.Count == 0)
-            {
-                return;
-            }
-
             foreach (var result in results)
             {
-                result.AlreadyDownloaded = keys.Contains(DownloadHistory.KeyFor(result.Provider, result.FileId, result.DownloadUrl, result.Id));
+                result.HistoryKey = HistoryKeyFor(result);
+                result.AlreadyDownloaded = keys.Contains(result.HistoryKey);
             }
         }
         catch (Exception ex)

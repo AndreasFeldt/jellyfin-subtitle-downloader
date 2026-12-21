@@ -7,9 +7,10 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
-    <Version>1.1.0.0</Version>
+    <!-- Local builds only: the Release workflow sets the real version from the git tag -->
+    <AssemblyVersion>0.0.0.0</AssemblyVersion>
+    <FileVersion>0.0.0.0</FileVersion>
+    <Version>0.0.0.0</Version>
     <RootNamespace>Jellyfin.Plugin.SubtitleDownloader</RootNamespace>
     <AssemblyName>Jellyfin.Plugin.SubtitleDownloader</AssemblyName>
   </PropertyGroup>
@@ -22,8 +23,6 @@
   <ItemGroup>
     <None Remove="Configuration\configPage.html" />
     <EmbeddedResource Include="Configuration\configPage.html" />
-    <None Remove="Configuration\configPage.css" />
-    <EmbeddedResource Include="Configuration\configPage.css" />
     <None Remove="Web\SubtitleDownloader.js" />
     <EmbeddedResource Include="Web\SubtitleDownloader.js" />
     <None Remove="Web\SubtitleDownloader.css" />

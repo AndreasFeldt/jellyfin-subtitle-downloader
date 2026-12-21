@@ -1,31 +1,35 @@
 #!/usr/bin/env bash
+# Builds the plugin and puts a zip in dist/.
+#
+#   ./build.sh                       build and package
+#   JELLYFIN_PLUGINS_DIR=/path/to/jellyfin/data/plugins ./build.sh
+#                                    also copy the plugin into that Jellyfin (restart Jellyfin afterwards)
+#
+# Uses the local .NET 10 SDK if there is one, otherwise Docker.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-JELLYFIN_PLUGINS_DIR="/mnt/programming-ssd/projects/exploring/jellyfin-all/config/jellyfin/data/plugins"
-TARGET_DIR="${JELLYFIN_PLUGINS_DIR}/SubtitleDownloader_1.0.0.0"
+PROJECT="Jellyfin.Plugin.SubtitleDownloader"
+OUT="${SCRIPT_DIR}/dist/${PROJECT}"
 
-echo "=== Building Jellyfin.Plugin.SubtitleDownloader ==="
+cd "${SCRIPT_DIR}"
+rm -rf "${OUT}"
+mkdir -p "${OUT}"
 
-docker run --rm \
-  -v "${SCRIPT_DIR}:/src" \
-  -w /src/Jellyfin.Plugin.SubtitleDownloader \
-  mcr.microsoft.com/dotnet/sdk:10.0-preview \
-  dotnet build -c Release
+if command -v dotnet >/dev/null 2>&1; then
+  dotnet publish "${PROJECT}" -c Release -o "${SCRIPT_DIR}/dist/publish"
+else
+  docker run --rm -v "${SCRIPT_DIR}:/src" -w /src mcr.microsoft.com/dotnet/sdk:10.0 \
+    dotnet publish "${PROJECT}" -c Release -o /src/dist/publish
+fi
 
-echo "=== Installing plugin to Jellyfin data plugins directory ==="
-mkdir -p "${TARGET_DIR}"
+cp "dist/publish/${PROJECT}.dll" "${PROJECT}/meta.json" "${PROJECT}/icon.png" "${OUT}/"
+(cd "${OUT}" && zip -qr "../${PROJECT}.zip" .)
+echo "Package: dist/${PROJECT}.zip"
 
-cp "${SCRIPT_DIR}/Jellyfin.Plugin.SubtitleDownloader/bin/Release/net10.0/Jellyfin.Plugin.SubtitleDownloader.dll" "${TARGET_DIR}/"
-cp "${SCRIPT_DIR}/Jellyfin.Plugin.SubtitleDownloader/meta.json" "${TARGET_DIR}/"
-cp "${SCRIPT_DIR}/Jellyfin.Plugin.SubtitleDownloader/icon.png" "${TARGET_DIR}/"
-
-# Build distribution ZIP
-mkdir -p "${SCRIPT_DIR}/dist"
-(
-  cd "${TARGET_DIR}"
-  zip -r "${SCRIPT_DIR}/dist/Jellyfin.Plugin.SubtitleDownloader_1.0.0.0.zip" ./*
-)
-
-echo "=== Plugin successfully installed to ${TARGET_DIR} ==="
-echo "=== Distribution archive created at ${SCRIPT_DIR}/dist/Jellyfin.Plugin.SubtitleDownloader_1.0.0.0.zip ==="
+if [ -n "${JELLYFIN_PLUGINS_DIR:-}" ]; then
+  TARGET="${JELLYFIN_PLUGINS_DIR}/SubtitleDownloaderPlus_dev"
+  mkdir -p "${TARGET}"
+  cp "${OUT}"/* "${TARGET}/"
+  echo "Installed to ${TARGET} (restart Jellyfin)"
+fi

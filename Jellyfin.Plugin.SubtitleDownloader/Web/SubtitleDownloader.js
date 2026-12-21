@@ -15,6 +15,7 @@
     // =========================================================
     const I18N = {
         en: {
+            savedTitle: 'Saved subtitles', savedTip: 'Subtitles this plugin has saved next to the video', deleteSub: 'Delete', confirmDelete: 'Delete?', deleteTip: 'Delete {name} from the server', subtitleDeleted: 'Subtitle deleted', deleteFailed: 'Could not delete the subtitle', noSearchPermission: 'You may not search for subtitles', noSearchPermissionText: 'Searching requires permission to manage subtitles. Ask an administrator.',
             detailEpisode: 'Search subtitles', detailSeason: 'Subtitles for the whole season',
             wholeSeason: 'Whole season', wholeSeasonTip: 'Download subtitles for every episode in this season', seasonTitle: 'Season {season}', seasonIntro: 'Downloads the best match for every episode that has no subtitle in the chosen language. Episodes that already have one are skipped. It keeps running if you close this window.', seasonLanguage: 'Language', seasonFiltersNote: 'Your filters are used: {filters}.', seasonQuotaNote: 'OpenSubtitles counts every episode against your daily downloads. SubDL season packs are downloaded once for the whole season.', seasonStart: 'Download season', back: 'Back', backToResults: 'Back to results', cancel: 'Stop', seasonProgress: '{n} of {m} episodes handled', seasonSummary: '{done} downloaded, {skipped} already had one, {failed} not found', seasonDone: 'Done', seasonCancelled: 'Stopped', seasonWaiting: 'Waiting', seasonWorking: 'Searching…', seasonReused: 'Already downloaded, reused', seasonHasSub: 'Already has a subtitle', seasonNotFound: 'No subtitle found', seasonFailed: 'Could not start the season download',
             seasonPack: 'Season pack', seasonPackTip: 'Subtitles for a whole season. Only the episode you are watching is taken from it.',
@@ -37,6 +38,7 @@
             sdhTip: 'For the deaf and hard of hearing', forced: 'Forced', forcedTip: 'Forced (foreign parts only)'
         },
         sv: {
+            savedTitle: 'Sparade undertexter', savedTip: 'Undertexter som pluginet har sparat bredvid videon', deleteSub: 'Ta bort', confirmDelete: 'Ta bort?', deleteTip: 'Ta bort {name} från servern', subtitleDeleted: 'Undertexten togs bort', deleteFailed: 'Kunde inte ta bort undertexten', noSearchPermission: 'Du får inte söka efter undertexter', noSearchPermissionText: 'Sökning kräver behörighet att hantera undertexter. Fråga en administratör.',
             detailEpisode: 'Sök undertexter', detailSeason: 'Undertexter för hela säsongen',
             wholeSeason: 'Hela säsongen', wholeSeasonTip: 'Ladda ner undertexter till alla avsnitt i säsongen', seasonTitle: 'Säsong {season}', seasonIntro: 'Laddar ner bästa träffen till varje avsnitt som saknar undertext på valt språk. Avsnitt som redan har en hoppas över. Det fortsätter även om du stänger fönstret.', seasonLanguage: 'Språk', seasonFiltersNote: 'Dina filter används: {filters}.', seasonQuotaNote: 'OpenSubtitles räknar varje avsnitt mot dina nedladdningar per dag. Säsongspaket från SubDL laddas ner en gång för hela säsongen.', seasonStart: 'Ladda ner säsongen', back: 'Tillbaka', backToResults: 'Tillbaka till resultaten', cancel: 'Stoppa', seasonProgress: '{n} av {m} avsnitt klara', seasonSummary: '{done} nedladdade, {skipped} hade redan, {failed} hittades inte', seasonDone: 'Klart', seasonCancelled: 'Stoppad', seasonWaiting: 'Väntar', seasonWorking: 'Söker…', seasonReused: 'Redan nedladdad, återanvänd', seasonHasSub: 'Har redan undertext', seasonNotFound: 'Ingen undertext hittades', seasonFailed: 'Kunde inte starta nedladdningen av säsongen',
             seasonPack: 'Säsongspaket', seasonPackTip: 'Undertexter för en hel säsong. Bara avsnittet du tittar på plockas ut.',
@@ -59,6 +61,7 @@
             sdhTip: 'För döva och hörselskadade', forced: 'Tvingad', forcedTip: 'Tvingad (bara främmande språk)'
         },
         da: {
+            savedTitle: 'Gemte undertekster', savedTip: 'Undertekster, som pluginet har gemt ved siden af videoen', deleteSub: 'Slet', confirmDelete: 'Slet?', deleteTip: 'Slet {name} fra serveren', subtitleDeleted: 'Underteksten blev slettet', deleteFailed: 'Kunne ikke slette underteksten', noSearchPermission: 'Du må ikke søge efter undertekster', noSearchPermissionText: 'Søgning kræver tilladelse til at administrere undertekster. Spørg en administrator.',
             detailEpisode: 'Søg undertekster', detailSeason: 'Undertekster til hele sæsonen',
             wholeSeason: 'Hele sæsonen', wholeSeasonTip: 'Download undertekster til alle episoder i sæsonen', seasonTitle: 'Sæson {season}', seasonIntro: 'Downloader det bedste match til hver episode uden undertekst på det valgte sprog. Episoder, der allerede har en, springes over. Det fortsætter, selv om du lukker vinduet.', seasonLanguage: 'Sprog', seasonFiltersNote: 'Dine filtre bruges: {filters}.', seasonQuotaNote: 'OpenSubtitles tæller hver episode med i dine daglige downloads. Sæsonpakker fra SubDL downloades én gang for hele sæsonen.', seasonStart: 'Download sæsonen', back: 'Tilbage', backToResults: 'Tilbage til resultaterne', cancel: 'Stop', seasonProgress: '{n} af {m} episoder færdige', seasonSummary: '{done} downloadet, {skipped} havde allerede, {failed} ikke fundet', seasonDone: 'Færdig', seasonCancelled: 'Stoppet', seasonWaiting: 'Venter', seasonWorking: 'Søger…', seasonReused: 'Allerede downloadet, genbrugt', seasonHasSub: 'Har allerede undertekst', seasonNotFound: 'Ingen undertekst fundet', seasonFailed: 'Kunne ikke starte download af sæsonen',
             seasonPack: 'Sæsonpakke', seasonPackTip: 'Undertekster til en hel sæson. Kun episoden, du ser, tages ud.',
@@ -81,6 +84,7 @@
             sdhTip: 'For døve og hørehæmmede', forced: 'Tvungen', forcedTip: 'Tvungen (kun fremmedsprog)'
         },
         no: {
+            savedTitle: 'Lagrede undertekster', savedTip: 'Undertekster som programtillegget har lagret ved siden av videoen', deleteSub: 'Slett', confirmDelete: 'Slette?', deleteTip: 'Slett {name} fra serveren', subtitleDeleted: 'Underteksten ble slettet', deleteFailed: 'Kunne ikke slette underteksten', noSearchPermission: 'Du kan ikke søke etter undertekster', noSearchPermissionText: 'Søk krever tillatelse til å administrere undertekster. Spør en administrator.',
             detailEpisode: 'Søk etter undertekster', detailSeason: 'Undertekster for hele sesongen',
             wholeSeason: 'Hele sesongen', wholeSeasonTip: 'Last ned undertekster til alle episoder i sesongen', seasonTitle: 'Sesong {season}', seasonIntro: 'Laster ned beste treff til hver episode som mangler undertekst på valgt språk. Episoder som allerede har en, hoppes over. Det fortsetter selv om du lukker vinduet.', seasonLanguage: 'Språk', seasonFiltersNote: 'Filtrene dine brukes: {filters}.', seasonQuotaNote: 'OpenSubtitles teller hver episode mot dine daglige nedlastinger. Sesongpakker fra SubDL lastes ned én gang for hele sesongen.', seasonStart: 'Last ned sesongen', back: 'Tilbake', backToResults: 'Tilbake til resultatene', cancel: 'Stopp', seasonProgress: '{n} av {m} episoder ferdige', seasonSummary: '{done} lastet ned, {skipped} hadde allerede, {failed} ikke funnet', seasonDone: 'Ferdig', seasonCancelled: 'Stoppet', seasonWaiting: 'Venter', seasonWorking: 'Søker…', seasonReused: 'Allerede lastet ned, gjenbrukt', seasonHasSub: 'Har allerede undertekst', seasonNotFound: 'Fant ingen undertekst', seasonFailed: 'Kunne ikke starte nedlastingen av sesongen',
             seasonPack: 'Sesongpakke', seasonPackTip: 'Undertekster for en hel sesong. Bare episoden du ser på, hentes ut.',
@@ -103,6 +107,7 @@
             sdhTip: 'For døve og hørselshemmede', forced: 'Tvunget', forcedTip: 'Tvunget (kun fremmedspråk)'
         },
         de: {
+            savedTitle: 'Gespeicherte Untertitel', savedTip: 'Untertitel, die das Plugin neben dem Video gespeichert hat', deleteSub: 'Löschen', confirmDelete: 'Löschen?', deleteTip: '{name} vom Server löschen', subtitleDeleted: 'Untertitel gelöscht', deleteFailed: 'Der Untertitel konnte nicht gelöscht werden', noSearchPermission: 'Du darfst nicht nach Untertiteln suchen', noSearchPermissionText: 'Für die Suche brauchst du die Berechtigung zur Untertitelverwaltung. Frag einen Administrator.',
             detailEpisode: 'Untertitel suchen', detailSeason: 'Untertitel für die ganze Staffel',
             wholeSeason: 'Ganze Staffel', wholeSeasonTip: 'Untertitel für alle Folgen dieser Staffel herunterladen', seasonTitle: 'Staffel {season}', seasonIntro: 'Lädt für jede Folge ohne Untertitel in der gewählten Sprache den besten Treffer. Folgen, die schon einen haben, werden übersprungen. Es läuft weiter, auch wenn du das Fenster schließt.', seasonLanguage: 'Sprache', seasonFiltersNote: 'Deine Filter werden verwendet: {filters}.', seasonQuotaNote: 'OpenSubtitles zählt jede Folge gegen deine täglichen Downloads. Staffelpakete von SubDL werden einmal für die ganze Staffel geladen.', seasonStart: 'Staffel herunterladen', back: 'Zurück', backToResults: 'Zurück zu den Ergebnissen', cancel: 'Stoppen', seasonProgress: '{n} von {m} Folgen erledigt', seasonSummary: '{done} heruntergeladen, {skipped} hatten schon einen, {failed} nicht gefunden', seasonDone: 'Fertig', seasonCancelled: 'Gestoppt', seasonWaiting: 'Wartet', seasonWorking: 'Suche…', seasonReused: 'Schon heruntergeladen, wiederverwendet', seasonHasSub: 'Hat schon einen Untertitel', seasonNotFound: 'Kein Untertitel gefunden', seasonFailed: 'Der Staffel-Download konnte nicht gestartet werden',
             seasonPack: 'Staffelpaket', seasonPackTip: 'Untertitel für eine ganze Staffel. Nur die Folge, die du gerade schaust, wird daraus genommen.',
@@ -125,6 +130,7 @@
             sdhTip: 'Für Gehörlose und Hörgeschädigte', forced: 'Erzwungen', forcedTip: 'Erzwungen (nur fremdsprachige Stellen)'
         },
         fi: {
+            savedTitle: 'Tallennetut tekstitykset', savedTip: 'Tekstitykset, jotka lisäosa on tallentanut videon viereen', deleteSub: 'Poista', confirmDelete: 'Poistetaanko?', deleteTip: 'Poista {name} palvelimelta', subtitleDeleted: 'Tekstitys poistettu', deleteFailed: 'Tekstitystä ei voitu poistaa', noSearchPermission: 'Et voi hakea tekstityksiä', noSearchPermissionText: 'Hakeminen vaatii oikeuden hallita tekstityksiä. Kysy ylläpitäjältä.',
             detailEpisode: 'Hae tekstityksiä', detailSeason: 'Tekstitykset koko kaudelle',
             wholeSeason: 'Koko kausi', wholeSeasonTip: 'Lataa tekstitykset kauden kaikkiin jaksoihin', seasonTitle: 'Kausi {season}', seasonIntro: 'Lataa parhaan osuman jokaiseen jaksoon, jolta puuttuu tekstitys valitulla kielellä. Jaksot, joilla se jo on, ohitetaan. Lataus jatkuu, vaikka suljet ikkunan.', seasonLanguage: 'Kieli', seasonFiltersNote: 'Suodattimiasi käytetään: {filters}.', seasonQuotaNote: 'OpenSubtitles laskee jokaisen jakson päivittäisiin latauksiisi. SubDL:n kausipaketit ladataan kerran koko kaudelle.', seasonStart: 'Lataa kausi', back: 'Takaisin', backToResults: 'Takaisin tuloksiin', cancel: 'Pysäytä', seasonProgress: '{n}/{m} jaksoa käsitelty', seasonSummary: '{done} ladattu, {skipped} oli jo, {failed} ei löytynyt', seasonDone: 'Valmis', seasonCancelled: 'Pysäytetty', seasonWaiting: 'Odottaa', seasonWorking: 'Haetaan…', seasonReused: 'Jo ladattu, käytetty uudelleen', seasonHasSub: 'Tekstitys on jo olemassa', seasonNotFound: 'Tekstitystä ei löytynyt', seasonFailed: 'Kauden latausta ei voitu aloittaa',
             seasonPack: 'Kausipaketti', seasonPackTip: 'Tekstitykset koko kaudelle. Siitä otetaan vain jakso, jota katsot.',
@@ -195,6 +201,9 @@
     let languagesLoaded = false;
     let serverDefaultLanguages = [];
     let canDownload = true;
+    let canSearch = true;
+    let canDelete = false;
+    let savedSubtitles = [];
     let cachedSearchErrors = [];
     let selectedLanguages = null; // array of codes; empty array = all languages
 
@@ -202,6 +211,8 @@
     const FILTER_STORAGE_KEY = 'subdl_filters';
 
     // best: only hash/release matches; noSdh / noForced: hide those; hiddenProviders: provider names to hide
+    // Until the user changes a filter, the administrator's defaults (hide SDH / forced) apply
+    let filtersSaved = false;
     let filters = loadFilters();
 
     function loadFilters() {
@@ -209,6 +220,7 @@
         try {
             const saved = JSON.parse(localStorage.getItem(FILTER_STORAGE_KEY) || 'null');
             if (saved && typeof saved === 'object') {
+                filtersSaved = true;
                 return {
                     best: !!saved.best,
                     noSdh: !!saved.noSdh,
@@ -221,6 +233,7 @@
     }
 
     function saveFilters() {
+        filtersSaved = true;
         try {
             localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(filters));
         } catch (e) {}
@@ -283,8 +296,22 @@
         renderResults(cachedSearchResults);
     }
 
-    async function loadLanguages() {
-        if (languagesLoaded || !window.ApiClient) return;
+    // One request at a time, and after a failure (e.g. not signed in yet) not again for a few seconds
+    let languagesRequest = null;
+    let languagesRetryAt = 0;
+
+    function loadLanguages() {
+        if (languagesLoaded || !window.ApiClient) return Promise.resolve();
+        if (languagesRequest) return languagesRequest;
+        if (Date.now() < languagesRetryAt) return Promise.resolve();
+        languagesRequest = fetchLanguages().finally(() => {
+            languagesRequest = null;
+            if (!languagesLoaded) languagesRetryAt = Date.now() + 10000;
+        });
+        return languagesRequest;
+    }
+
+    async function fetchLanguages() {
         try {
             const response = await window.ApiClient.ajax({
                 type: 'GET',
@@ -297,6 +324,15 @@
             }
             if (response && response.canDownload === false) {
                 canDownload = false;
+            }
+            if (response && response.canSearch === false) {
+                canSearch = false;
+                document.getElementById('btnSubtitleDownloader')?.remove();
+            }
+            canDelete = response?.canDelete === true;
+            if (!filtersSaved && response?.defaultFilters) {
+                filters.noSdh = response.defaultFilters.noSdh === true;
+                filters.noForced = response.defaultFilters.noForced === true;
             }
             if (Array.isArray(list) && list.length > 0) {
                 SUPPORTED_LANGUAGES = list.map(l => ({ code: l.code, threeLetter: l.threeLetter, name: l.name }));
@@ -495,18 +531,14 @@
             if (Array.isArray(streams) && streams.length > 0) {
                 const targetLang = (pending.language || '').toLowerCase();
                 const targetIndex = pending.streamIndex;
-                const targetPath = (pending.savedFilePath || '').toLowerCase();
 
                 // Find matching subtitle stream
                 const match = (targetIndex != null && streams.find(s => s.Type === 'Subtitle' && s.Index === targetIndex)) ||
                     streams.find(s =>
                         s.Type === 'Subtitle' &&
-                        (
-                            (targetPath && s.Path && s.Path.toLowerCase() === targetPath) ||
-                            ((s.Language && s.Language.toLowerCase().startsWith(targetLang)) ||
-                             (s.LanguageCode && s.LanguageCode.toLowerCase().startsWith(targetLang))) &&
-                            (s.IsExternal || (s.Path && s.Path.endsWith('.srt')))
-                        )
+                        ((s.Language && s.Language.toLowerCase().startsWith(targetLang)) ||
+                         (s.LanguageCode && s.LanguageCode.toLowerCase().startsWith(targetLang))) &&
+                        (s.IsExternal || (s.Path && s.Path.endsWith('.srt')))
                     ) ||
                     streams.find(s =>
                         s.Type === 'Subtitle' &&
@@ -526,7 +558,7 @@
 
     // Observe player buttons bar
     // =========================================================
-    // Buttons on the season and episode detail pages
+    // Buttons on the movie, season and episode detail pages
     // =========================================================
     let detailLookupId = null;
     let detailCache = { id: null, item: null };
@@ -571,8 +603,8 @@
             detailCache = { id, item };
         }
 
-        if (!item || (item.Type !== 'Episode' && item.Type !== 'Season')) return;
-        if (item.Type === 'Season' && !canDownload) return;
+        if (!item || !['Movie', 'Episode', 'Season'].includes(item.Type)) return;
+        if (item.Type === 'Season' ? !canDownload : !canSearch) return;
         // The page may have moved on while we were asking the server: try again on the page shown now
         if (detailItemId() !== id) return;
         if (!bar.isConnected || visibleDetailButtons() !== bar) {
@@ -639,6 +671,9 @@
     function attachPlayerControls() {
         const bar = getActiveButtonsBar();
         if (!bar) return;
+        // Asked once; the button is taken away again if this user may not search
+        loadLanguages();
+        if (!canSearch) return;
 
         // Download Subtitles Button
         if (!bar.querySelector('#btnSubtitleDownloader')) {
@@ -1199,6 +1234,15 @@
         const resultsEl = document.getElementById('subdlResults');
         const queryEl = document.getElementById('subdlQueryInput');
 
+        if (!canSearch) {
+            resultsEl.innerHTML = stateHtml('lock', t('noSearchPermission'), t('noSearchPermissionText'), true);
+            setCount('');
+            return;
+        }
+
+        const itemId = currentItemData.Id;
+        const savedLoaded = loadSavedSubtitles(itemId);
+
         const lang = (selectedLanguages && selectedLanguages.length > 0) ? selectedLanguages.join(',') : 'all';
         const query = queryEl.value.trim();
 
@@ -1218,6 +1262,9 @@
                 dataType: 'json'
             });
 
+            await savedLoaded;
+            // The window may show another video by now
+            if (!currentItemData || currentItemData.Id !== itemId) return;
             cachedSearchResults = response.results || [];
             cachedSearchErrors = Array.isArray(response.errors) ? response.errors : [];
             renderResults(cachedSearchResults);
@@ -1235,6 +1282,86 @@
             return n => String(n);
         }
     })();
+
+    // =========================================================
+    // Subtitles already saved next to the video (by this plugin), with delete
+    // =========================================================
+    async function loadSavedSubtitles(itemId) {
+        try {
+            const list = await window.ApiClient.ajax({
+                type: 'GET',
+                url: window.ApiClient.getUrl('SubtitleDownloader/Downloaded', { itemId }),
+                dataType: 'json'
+            });
+            if (currentItemData && currentItemData.Id === itemId) {
+                savedSubtitles = Array.isArray(list) ? list : [];
+            }
+        } catch (e) {
+            savedSubtitles = [];
+        }
+    }
+
+    function savedSubtitlesHtml() {
+        if (savedSubtitles.length === 0) return '';
+        const rows = savedSubtitles.map(s => {
+            const name = [s.LanguageName || s.Language, s.HearingImpaired ? 'SDH' : '', s.Forced ? t('forced') : ''].filter(Boolean).join(' · ');
+            return `
+                <li class="subdl-saved-item">
+                    <span class="material-icons" aria-hidden="true">subtitles</span>
+                    <span class="subdl-saved-name" title="${escapeHtml(s.FileName)}">${escapeHtml(name)}</span>
+                    <span class="subdl-saved-provider">${escapeHtml(s.Provider || '')}</span>
+                    ${canDelete ? `<button type="button" class="subdl-chip subdl-saved-delete" data-delete-file="${escapeHtml(s.FileName)}" title="${escapeHtml(t('deleteTip', { name: s.FileName }))}">
+                        <span class="material-icons" aria-hidden="true">delete_outline</span><span>${escapeHtml(t('deleteSub'))}</span>
+                    </button>` : ''}
+                </li>`;
+        }).join('');
+        return `
+            <div class="subdl-saved" title="${escapeHtml(t('savedTip'))}">
+                <div class="subdl-saved-title">${escapeHtml(t('savedTitle'))}</div>
+                <ul class="subdl-saved-list">${rows}</ul>
+            </div>`;
+    }
+
+    // First click asks, second click deletes
+    async function onSavedClick(e) {
+        const btn = e.target.closest && e.target.closest('[data-delete-file]');
+        if (!btn || !currentItemData) return;
+        e.stopPropagation();
+        if (btn.dataset.confirm !== '1') {
+            btn.dataset.confirm = '1';
+            btn.classList.add('is-confirm');
+            btn.lastElementChild.textContent = t('confirmDelete');
+            setTimeout(() => {
+                if (btn.isConnected) {
+                    btn.dataset.confirm = '';
+                    btn.classList.remove('is-confirm');
+                    btn.lastElementChild.textContent = t('deleteSub');
+                }
+            }, 4000);
+            return;
+        }
+
+        const fileName = btn.getAttribute('data-delete-file');
+        const itemId = currentItemData.Id;
+        btn.disabled = true;
+        try {
+            await window.ApiClient.ajax({
+                type: 'DELETE',
+                url: window.ApiClient.getUrl('SubtitleDownloader/Downloaded', { itemId, fileName })
+            });
+            const gone = savedSubtitles.find(s => s.FileName === fileName);
+            savedSubtitles = savedSubtitles.filter(s => s.FileName !== fileName);
+            // The same subtitle in the list can be downloaded again
+            (cachedSearchResults || []).forEach(r => {
+                if (gone && r.HistoryKey && r.HistoryKey === gone.Key) r.AlreadyDownloaded = false;
+            });
+            showToast(t('subtitleDeleted'));
+            if (!seasonView) renderResults(cachedSearchResults);
+        } catch (ex) {
+            btn.disabled = false;
+            showToast(t('deleteFailed'), await errorText(ex), true);
+        }
+    }
 
     function renderResults(results) {
         const container = document.getElementById('subdlResults');
@@ -1256,7 +1383,7 @@
         ` : '';
 
         if (filtered.length === 0) {
-            container.innerHTML = errorBanner + (results.length > 0
+            container.innerHTML = errorBanner + savedSubtitlesHtml() + (results.length > 0
                 ? stateHtml('filter_alt_off', t('noFilterMatch'), t('noFilterMatchText')) +
                     `<div class="subdl-state-action"><button type="button" class="subdl-chip" data-filter="clear">${escapeHtml(t('clearFilters'))}</button></div>`
                 : stateHtml('subtitles_off', t('noSubs'), t('noSubsText')));
@@ -1268,7 +1395,7 @@
                 <span class="material-icons">lock</span>
                 <div>${escapeHtml(t('noPermission'))}</div>
             </div>
-        `);
+        `) + savedSubtitlesHtml();
 
         filtered.forEach((item, index) => {
             const card = document.createElement('div');
@@ -1336,7 +1463,6 @@
                 ItemId: currentItemData.Id,
                 SubtitleId: item.Id,
                 Provider: item.Provider,
-                Format: item.Format || 'srt',
                 Language: item.Language || 'en',
                 DownloadUrl: item.DownloadUrl,
                 FileId: item.FileId,
@@ -1358,6 +1484,9 @@
 
             // Remember it, so a new render of this list shows it as downloaded
             item.AlreadyDownloaded = true;
+            loadSavedSubtitles(currentItemData.Id).then(() => {
+                if (isModalOpen() && !seasonView) renderResults(cachedSearchResults);
+            });
             btnElement.className = 'subdl-download-btn applied';
             btnElement.innerHTML = `
                 <span class="material-icons">check</span>
@@ -1394,7 +1523,6 @@
                     streamIndex: response.StreamIndex,
                     language: item.Language || response.Language || 'en',
                     languageName: item.LanguageName || item.Language,
-                    savedFilePath: response.FilePath || '',
                     timestamp: Date.now()
                 }));
             } catch (storageErr) {
@@ -1558,6 +1686,7 @@
             openSeasonView();
         };
         backdrop.querySelector('#subdlResults').addEventListener('click', onSeasonClick);
+        backdrop.querySelector('#subdlResults').addEventListener('click', onSavedClick);
 
         backdrop.querySelector('#subdlBtnSearch').onclick = performSearch;
 

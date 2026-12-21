@@ -20,6 +20,8 @@ public static class EpisodeMatcher
     // E15, Ep15, Ep.15, Episode 15 (no season)
     private static readonly Regex EpisodeOnly = new(@"(?<![a-z0-9])(?:e|ep|episode)[ ._-]*(\d{1,3})(?!\d)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
+    private static readonly Regex SeasonFolder = new(@"(?:^|/)(?:s|season)[ ._-]*(\d{1,2})/", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
     // "S01" without an episode, "Season 1", "Complete", "S01-S05"
     private static readonly Regex PackHint = new(@"(?<![a-z0-9])(?:s\d{1,2}(?![ ._-]*e\d)|season[ ._-]*\d+|complete)(?![a-z])", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
@@ -30,7 +32,8 @@ public static class EpisodeMatcher
     /// <returns>Season (null when only the episode is given) and episode, or null.</returns>
     public static (int? Season, int Episode)? Parse(string name)
     {
-        var file = Path.GetFileName(name.Replace('\\', '/'));
+        var path = name.Replace('\\', '/');
+        var file = Path.GetFileName(path);
 
         var m = SeasonEpisode.Match(file);
         if (m.Success)
@@ -47,7 +50,8 @@ public static class EpisodeMatcher
         m = EpisodeOnly.Match(file);
         if (m.Success)
         {
-            return (null, int.Parse(m.Groups[1].Value));
+            var folder = SeasonFolder.Match(path);
+            return (folder.Success ? int.Parse(folder.Groups[1].Value) : null, int.Parse(m.Groups[1].Value));
         }
 
         return null;

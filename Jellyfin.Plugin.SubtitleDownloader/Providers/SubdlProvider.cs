@@ -225,7 +225,7 @@ public class SubdlProvider : ISubtitleSourceProvider
                     IsReleaseMatch = isReleaseMatch,
                     IsSourceMatch = isSourceMatch,
                     HearingImpaired = hi,
-                    Forced = false,
+                    Forced = IsTrue(item?["forced"]),
                     IsSeasonPack = isPack,
                     DownloadUrl = fullDlUrl,
                     Comment = string.IsNullOrEmpty(author) ? null : $"Author: {author}",
@@ -292,43 +292,19 @@ public class SubdlProvider : ISubtitleSourceProvider
 
     public async Task<byte[]> DownloadAsync(DownloadSubtitleRequest request, CancellationToken cancellationToken)
     {
-        string? downloadUrl = request.DownloadUrl;
-        if (string.IsNullOrEmpty(downloadUrl))
+        if (request.PackEntry is { } entry)
         {
-            throw new ArgumentException("Download URL is required for SubDL provider.");
+            return await ReadEntryAsync(entry, cancellationToken).ConfigureAwait(false);
         }
 
-        // The URL comes from the browser: only ever fetch from SubDL's own download host,
-        // otherwise any signed-in user could make the server request internal addresses (SSRF).
-        if (!IsAllowedDownloadUrl(downloadUrl, out var uri))
-        {
-            throw new ArgumentException("Refusing to download a SubDL subtitle from an unexpected address.");
-        }
-
-        using var client = _httpClientFactory.CreateClient("SubDL");
-        client.MaxResponseContentBufferSize = MaxDownloadBytes;
-        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
-
-        // Season packs are fetched once and reused for the other episodes (season downloads)
-        byte[] data;
-        if (!PackCache.TryGet(uri.AbsoluteUri, out data))
-        {
-            data = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
-            PackCache.Set(uri.AbsoluteUri, data);
-        }
-
+        var data = await FetchAsync(request.DownloadUrl, cancellationToken).ConfigureAwait(false);
         // SubDL often returns zip files. Extract if zip.
         if (data.Length >= 4 && data[0] == 0x50 && data[1] == 0x4B && data[2] == 0x03 && data[3] == 0x04)
         {
             using var ms = new MemoryStream(data);
             using var archive = new ZipArchive(ms, ZipArchiveMode.Read);
 
-            var candidates = archive.Entries
-                .Where(e => e.Length <= MaxSubtitleBytes) // skip oversized entries (zip bombs)
-                .Where(e => e.FullName.EndsWith(".srt", StringComparison.OrdinalIgnoreCase) ||
-                            e.FullName.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase))
-                .ToList();
-
+            var candidates = SubtitleEntries(archive);
             ZipArchiveEntry? bestEntry = null;
             if (request.EpisodeNumber.HasValue && candidates.Count > 1)
             {
@@ -351,23 +327,66 @@ public class SubdlProvider : ISubtitleSourceProvider
 
             if (bestEntry != null)
             {
-                using var entryStream = bestEntry.Open();
-                using var outMs = new MemoryStream();
-                var buffer = new byte[81920];
-                int read;
-                while ((read = await entryStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
-                {
-                    // entry.Length is only what the archive claims; enforce the limit while reading too
-                    if (outMs.Length + read > MaxSubtitleBytes)
-                    {
-                        throw new InvalidOperationException("Subtitle in SubDL archive is too large.");
-                    }
-
-                    outMs.Write(buffer, 0, read);
-                }
-
-                return outMs.ToArray();
+                return await ReadEntryAsync(bestEntry, cancellationToken).ConfigureAwait(false);
             }
+
+            throw new InvalidDataException("SubDL archive contains no usable subtitles.");
+        }
+
+        return data;
+    }
+
+    internal static List<ZipArchiveEntry> SubtitleEntries(ZipArchive archive)
+        => archive.Entries
+            .Where(e => e.Length is > 0 and <= MaxSubtitleBytes)
+            .Where(e => e.FullName.EndsWith(".srt", StringComparison.OrdinalIgnoreCase) ||
+                        e.FullName.EndsWith(".vtt", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+    private static async Task<byte[]> ReadEntryAsync(ZipArchiveEntry bestEntry, CancellationToken cancellationToken)
+    {
+        using var entryStream = bestEntry.Open();
+        using var outMs = new MemoryStream();
+        var buffer = new byte[81920];
+        int read;
+        while ((read = await entryStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+        {
+            // entry.Length is only what the archive claims; enforce the limit while reading too
+            if (outMs.Length + read > MaxSubtitleBytes)
+            {
+                throw new InvalidOperationException("Subtitle in SubDL archive is too large.");
+            }
+
+            outMs.Write(buffer, 0, read);
+        }
+
+        return outMs.ToArray();
+    }
+
+    internal async Task<byte[]> FetchAsync(string? downloadUrl, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrEmpty(downloadUrl))
+        {
+            throw new ArgumentException("Download URL is required for SubDL provider.");
+        }
+
+        // The URL comes from the browser: only ever fetch from SubDL's own download host,
+        // otherwise any signed-in user could make the server request internal addresses (SSRF).
+        if (!IsAllowedDownloadUrl(downloadUrl, out var uri))
+        {
+            throw new ArgumentException("Refusing to download a SubDL subtitle from an unexpected address.");
+        }
+
+        using var client = _httpClientFactory.CreateClient("SubDL");
+        client.MaxResponseContentBufferSize = MaxDownloadBytes;
+        client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
+
+        // Season packs are fetched once and reused for the other episodes (season downloads)
+        byte[] data;
+        if (!PackCache.TryGet(uri.AbsoluteUri, out data))
+        {
+            data = await client.GetByteArrayAsync(uri, cancellationToken).ConfigureAwait(false);
+            PackCache.Set(uri.AbsoluteUri, data);
         }
 
         return data;

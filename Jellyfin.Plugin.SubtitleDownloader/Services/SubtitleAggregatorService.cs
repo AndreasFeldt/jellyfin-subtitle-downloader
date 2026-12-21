@@ -23,6 +23,8 @@ namespace Jellyfin.Plugin.SubtitleDownloader.Services;
 public class SubtitleAggregatorService
 {
     private readonly IEnumerable<ISubtitleSourceProvider> _providers;
+    internal SubdlProvider? Subdl => _providers.OfType<SubdlProvider>().FirstOrDefault(p => p.IsEnabled);
+
     private readonly ILibraryManager _libraryManager;
     private readonly IProviderManager _providerManager;
     private readonly IFileSystem _fileSystem;

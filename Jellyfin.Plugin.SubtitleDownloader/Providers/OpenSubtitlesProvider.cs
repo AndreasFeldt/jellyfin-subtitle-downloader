@@ -204,7 +204,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         {
             try
             {
-                var hashUrl = $"{BaseUrl}/subtitles?moviehash={query.MovieHash}";
+                var hashUrl = $"{BaseUrl}/subtitles?moviehash={Uri.EscapeDataString(query.MovieHash)}";
                 if (osLanguages.Length > 0)
                 {
                     hashUrl += $"&languages={osLanguages}";
@@ -228,11 +228,11 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             if (!string.IsNullOrEmpty(query.ImdbId))
             {
                 string imdb = query.ImdbId.StartsWith("tt", StringComparison.OrdinalIgnoreCase) ? query.ImdbId.Substring(2) : query.ImdbId;
-                searchParams.Add($"imdb_id={imdb}");
+                searchParams.Add($"imdb_id={Uri.EscapeDataString(imdb)}");
             }
             else if (!string.IsNullOrEmpty(query.TmdbId))
             {
-                searchParams.Add($"tmdb_id={query.TmdbId}");
+                searchParams.Add($"tmdb_id={Uri.EscapeDataString(query.TmdbId)}");
             }
             else if (!string.IsNullOrEmpty(query.CleanTitle))
             {
@@ -382,13 +382,58 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
         return list;
     }
 
-    public async Task<byte[]> DownloadAsync(DownloadSubtitleRequest request, CancellationToken cancellationToken)
+    /// <summary>
+    /// The numeric OpenSubtitles file id of a download request, or an empty string if it has none.
+    /// </summary>
+    /// <param name="request">The request.</param>
+    /// <returns>The id as digits.</returns>
+    public static string FileIdOf(DownloadSubtitleRequest request)
     {
-        string fileId = !string.IsNullOrEmpty(request.FileId)
+        string raw = !string.IsNullOrEmpty(request.FileId)
             ? request.FileId
             : request.SubtitleId.StartsWith("os:", StringComparison.OrdinalIgnoreCase)
                 ? request.SubtitleId.Substring(3)
                 : request.SubtitleId;
+        return int.TryParse(raw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out int id) && id > 0
+            ? id.ToString(System.Globalization.CultureInfo.InvariantCulture)
+            : string.Empty;
+    }
+
+    /// <summary>
+    /// True for an https link to a named internet host: no IP addresses, no single-label
+    /// (local network) names, no credentials, default port only.
+    /// </summary>
+    /// <param name="link">The link.</param>
+    /// <param name="uri">The parsed link.</param>
+    /// <returns>Whether the server may fetch it.</returns>
+    public static bool IsAllowedDownloadLink(string? link, out Uri uri)
+    {
+        if (Uri.TryCreate(link, UriKind.Absolute, out var parsed)
+            && parsed.Scheme == Uri.UriSchemeHttps
+            && parsed.HostNameType == UriHostNameType.Dns
+            && parsed.Host.Contains('.', StringComparison.Ordinal)
+            && !parsed.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
+            && !parsed.Host.EndsWith(".internal", StringComparison.OrdinalIgnoreCase)
+            && !parsed.Host.EndsWith(".lan", StringComparison.OrdinalIgnoreCase)
+            && !parsed.Host.EndsWith(".", StringComparison.Ordinal)
+            && parsed.IsDefaultPort
+            && string.IsNullOrEmpty(parsed.UserInfo))
+        {
+            uri = parsed;
+            return true;
+        }
+
+        uri = null!;
+        return false;
+    }
+
+    public async Task<byte[]> DownloadAsync(DownloadSubtitleRequest request, CancellationToken cancellationToken)
+    {
+        string fileId = FileIdOf(request);
+        if (fileId.Length == 0)
+        {
+            throw new InvalidOperationException("OpenSubtitles: the subtitle id is not valid.");
+        }
 
         using var client = CreateClient();
 
@@ -399,7 +444,7 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         }
 
-        var downloadPayload = new { file_id = int.TryParse(fileId, out int fid) ? fid : 0, sub_format = "srt" };
+        var downloadPayload = new { file_id = int.Parse(fileId, System.Globalization.CultureInfo.InvariantCulture), sub_format = "srt" };
         var payloadJson = JsonSerializer.Serialize(downloadPayload);
 
         using var response = await SendWithRetryAsync(
@@ -424,11 +469,17 @@ public class OpenSubtitlesProvider : ISubtitleSourceProvider
             throw new InvalidOperationException("OpenSubtitles did not return a valid download link.");
         }
 
+        // The link is fetched by this server, so it must be an ordinary https address on the internet
+        if (!IsAllowedDownloadLink(downloadLink, out var downloadUri))
+        {
+            throw new InvalidOperationException("OpenSubtitles returned a download link this server will not fetch.");
+        }
+
         // Fetch actual subtitle bytes from downloadLink
         using var fileClient = _httpClientFactory.CreateClient("OpenSubtitlesFiles");
         fileClient.MaxResponseContentBufferSize = MaxSubtitleBytes;
         fileClient.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
-        using var fileResponse = await SendWithRetryAsync(() => fileClient.GetAsync(downloadLink, cancellationToken), cancellationToken).ConfigureAwait(false);
+        using var fileResponse = await SendWithRetryAsync(() => fileClient.GetAsync(downloadUri, cancellationToken), cancellationToken).ConfigureAwait(false);
         fileResponse.EnsureSuccessStatusCode();
         return await fileResponse.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
     }

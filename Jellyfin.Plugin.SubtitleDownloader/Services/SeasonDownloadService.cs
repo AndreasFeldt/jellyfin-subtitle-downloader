@@ -20,6 +20,11 @@ namespace Jellyfin.Plugin.SubtitleDownloader.Services;
 public class SeasonDownloadService
 {
     private const int CandidatesPerEpisode = 3;
+
+    /// <summary>
+    /// Most season downloads one user may have running at the same time.
+    /// </summary>
+    public const int MaxRunningJobsPerUser = 2;
     private static readonly TimeSpan KeepFinishedJobs = TimeSpan.FromHours(2);
 
     private readonly SubtitleAggregatorService _aggregator;
@@ -45,8 +50,9 @@ public class SeasonDownloadService
 
     /// <summary>
     /// Starts a job for one season of a series, or returns the one already running.
+    /// Returns null when the user already has as many downloads running as allowed.
     /// </summary>
-    public SeasonJobStatus Start(Guid userId, Guid seriesId, int? seasonNumber, string? seriesName, string language, bool noSdh, bool noForced)
+    public SeasonJobStatus? Start(Guid userId, Guid seriesId, int? seasonNumber, string? seriesName, string language, bool noSdh, bool noForced)
     {
         Cleanup();
 
@@ -55,6 +61,12 @@ public class SeasonDownloadService
         if (running != null)
         {
             return running.Snapshot();
+        }
+
+        // Each job searches and downloads for a whole season; a handful at once is plenty
+        if (_jobs.Values.Count(j => j.UserId == userId && j.State == SeasonJobState.Running) >= MaxRunningJobsPerUser)
+        {
+            return null;
         }
 
         var user = _userManager.GetUserById(userId) ?? throw new InvalidOperationException("Unknown user.");

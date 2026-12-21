@@ -290,6 +290,8 @@ public class SubtitleDownloaderController : ControllerBase
         try
         {
             var response = await _aggregatorService.DownloadAndApplyAsync(request, cancellationToken).ConfigureAwait(false);
+            // The browser needs the stream index and file name, not where the library lives on the server's disk
+            response.FilePath = null;
             if (!response.Success)
             {
                 return BadRequest(response);
@@ -346,7 +348,15 @@ public class SubtitleDownloaderController : ControllerBase
             return BadRequest("Choose one language.");
         }
 
-        return Ok(_seasonDownloads.Start(userId, target.SeriesId, target.Season, target.SeriesName, language, request.NoSdh, request.NoForced));
+        var status = _seasonDownloads.Start(userId, target.SeriesId, target.Season, target.SeriesName, language, request.NoSdh, request.NoForced);
+        if (status == null)
+        {
+            return StatusCode(
+                StatusCodes.Status429TooManyRequests,
+                $"You already have {SeasonDownloadService.MaxRunningJobsPerUser} season downloads running. Wait for one to finish or stop it.");
+        }
+
+        return Ok(status);
     }
 
     /// <summary>

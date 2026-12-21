@@ -408,7 +408,7 @@ public class SubdlProvider : ISubtitleSourceProvider
         try
         {
             using var client = _httpClientFactory.CreateClient("SubDL");
-            var response = await client.GetAsync($"{BaseApiUrl}?api_key={apiKey}&film_name=Inception&type=movie", cancellationToken).ConfigureAwait(false);
+            var response = await client.GetAsync($"{BaseApiUrl}?api_key={Uri.EscapeDataString(apiKey)}&film_name=Inception&type=movie", cancellationToken).ConfigureAwait(false);
             if (response.IsSuccessStatusCode)
             {
                 return new ProviderTestResult

@@ -113,36 +113,15 @@ public class SubtitleAggregatorService
     /// </summary>
     public async Task<DownloadSubtitleResponse> DownloadAndApplyAsync(DownloadSubtitleRequest request, CancellationToken cancellationToken)
     {
-        // 1. Identify provider
-        var provider = _providers.FirstOrDefault(p =>
-            string.Equals(p.Name, request.Provider, StringComparison.OrdinalIgnoreCase) ||
-            request.SubtitleId.StartsWith(p.Name.ToLowerInvariant(), StringComparison.OrdinalIgnoreCase));
-
-        if (provider == null)
-        {
-            // Fallback by prefix
-            if (request.SubtitleId.StartsWith("os:", StringComparison.OrdinalIgnoreCase))
-            {
-                provider = _providers.FirstOrDefault(p => p.Name == "OpenSubtitles");
-            }
-            else if (request.SubtitleId.StartsWith("subdl:", StringComparison.OrdinalIgnoreCase))
-            {
-                provider = _providers.FirstOrDefault(p => p.Name == "SubDL");
-            }
-            else if (request.SubtitleId.StartsWith("jf:", StringComparison.OrdinalIgnoreCase))
-            {
-                provider = _providers.FirstOrDefault(p => p.Name == "Jellyfin");
-            }
-
-            provider ??= _providers.FirstOrDefault(p => p.IsEnabled);
-        }
-
+        // 1. Identify provider. A provider the administrator has switched off is never used,
+        // whatever the browser asks for.
+        var provider = ResolveProvider(_providers, request.Provider, request.SubtitleId);
         if (provider == null)
         {
             return new DownloadSubtitleResponse
             {
                 Success = false,
-                Message = $"No available subtitle provider found for request: {request.Provider}"
+                Message = "That subtitle source is not available. It may have been switched off by an administrator."
             };
         }
 
@@ -163,13 +142,27 @@ public class SubtitleAggregatorService
             };
         }
 
-        // 2. Reuse the file if this exact subtitle was already downloaded for this video
-        var historyKey = DownloadHistory.KeyFor(provider.Name, request.FileId, request.DownloadUrl, request.SubtitleId);
+        // 2. Reuse the file if this exact subtitle was already downloaded for this video.
+        // The key is built from what the provider really downloads, not from spare fields the browser
+        // could vary to save the same subtitle again and again.
+        var historyKey = HistoryKeyFor(provider, request);
         var existingPath = SharedHistory.Value.Find(videoItem.Id, historyKey, path => IsBesideVideo(path, videoItem.Path));
         if (existingPath != null)
         {
             _logger.LogInformation("Reusing already downloaded subtitle {Path}", existingPath);
             return await FinishAsync(videoItem, existingPath, language, provider, alreadyDownloaded: true, cancellationToken).ConfigureAwait(false);
+        }
+
+        // A video only gets so many downloaded subtitles; without a limit a signed-in user could fill the disk
+        string videoDir = Path.GetDirectoryName(videoItem.Path)!;
+        string videoBaseName = Path.GetFileNameWithoutExtension(videoItem.Path);
+        if (CountSubtitleFiles(videoDir, videoBaseName) >= MaxSubtitleFilesPerVideo)
+        {
+            return new DownloadSubtitleResponse
+            {
+                Success = false,
+                Message = $"This video already has {MaxSubtitleFilesPerVideo} subtitle files. Remove some of them before downloading more."
+            };
         }
 
         // Season packs hold every episode; tell the provider which one to take
@@ -197,9 +190,7 @@ public class SubtitleAggregatorService
         string savedFilePath;
         try
         {
-            string dir = Path.GetDirectoryName(videoItem.Path)!;
-            string baseName = Path.GetFileNameWithoutExtension(videoItem.Path);
-            savedFilePath = GetAvailableSubtitlePath(dir, baseName, language, flags, provider.Name, File.Exists);
+            savedFilePath = GetAvailableSubtitlePath(videoDir, videoBaseName, language, flags, provider.Name, File.Exists);
 
             await File.WriteAllTextAsync(savedFilePath, srtText, System.Text.Encoding.UTF8, cancellationToken).ConfigureAwait(false);
             _logger.LogInformation("Saved downloaded subtitle to {Path}", savedFilePath);
@@ -216,6 +207,68 @@ public class SubtitleAggregatorService
         }
 
         return await FinishAsync(videoItem, savedFilePath, language, provider, alreadyDownloaded: false, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Most subtitle files (.srt) kept beside one video.
+    /// </summary>
+    public const int MaxSubtitleFilesPerVideo = 30;
+
+    /// <summary>
+    /// Finds the enabled provider a download request is for: by the id prefix the search gave
+    /// ("os:", "subdl:", "jf:"), otherwise by name. Disabled providers are never returned.
+    /// </summary>
+    /// <param name="providers">All providers.</param>
+    /// <param name="providerName">Provider name from the request.</param>
+    /// <param name="subtitleId">Subtitle id from the request.</param>
+    /// <returns>The provider, or null.</returns>
+    public static ISubtitleSourceProvider? ResolveProvider(IEnumerable<ISubtitleSourceProvider> providers, string? providerName, string? subtitleId)
+    {
+        var enabled = providers.Where(p => p.IsEnabled).ToList();
+        string id = subtitleId ?? string.Empty;
+        string? byPrefix =
+            id.StartsWith("os:", StringComparison.OrdinalIgnoreCase) ? "OpenSubtitles"
+            : id.StartsWith("subdl:", StringComparison.OrdinalIgnoreCase) ? "SubDL"
+            : id.StartsWith("jf:", StringComparison.OrdinalIgnoreCase) ? "Jellyfin"
+            : null;
+
+        return enabled.FirstOrDefault(p => string.Equals(p.Name, byPrefix ?? providerName, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>
+    /// History key for a download request, built only from the fields the provider downloads by.
+    /// </summary>
+    /// <param name="provider">The provider.</param>
+    /// <param name="request">The request.</param>
+    /// <returns>The key.</returns>
+    public static string HistoryKeyFor(ISubtitleSourceProvider provider, DownloadSubtitleRequest request)
+    {
+        return provider switch
+        {
+            SubdlProvider => DownloadHistory.KeyFor(provider.Name, null, request.DownloadUrl, request.SubtitleId),
+            OpenSubtitlesProvider => DownloadHistory.KeyFor(provider.Name, OpenSubtitlesProvider.FileIdOf(request), null, null),
+            JellyfinInternalProvider => DownloadHistory.KeyFor(provider.Name, JellyfinInternalProvider.SubtitleIdOf(request), null, null),
+            _ => DownloadHistory.KeyFor(provider.Name, request.FileId, request.DownloadUrl, request.SubtitleId)
+        };
+    }
+
+    /// <summary>
+    /// Counts the .srt files that belong to a video ("Movie.sv.srt", "Movie.en.subdl.2.srt" ...).
+    /// </summary>
+    /// <param name="dir">The video's folder.</param>
+    /// <param name="baseName">The video's file name without extension.</param>
+    /// <returns>The number of subtitle files.</returns>
+    public static int CountSubtitleFiles(string dir, string baseName)
+    {
+        try
+        {
+            return Directory.EnumerateFiles(dir, "*.srt")
+                .Count(f => Path.GetFileName(f).StartsWith(baseName + ".", StringComparison.Ordinal));
+        }
+        catch (Exception)
+        {
+            return 0;
+        }
     }
 
     private async Task<DownloadSubtitleResponse> FinishAsync(

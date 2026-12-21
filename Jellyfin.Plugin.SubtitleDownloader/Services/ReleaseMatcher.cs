@@ -117,9 +117,11 @@ public static class ReleaseMatcher
     /// <returns>The match level.</returns>
     public static ReleaseMatchLevel Compare(string? fileName, string? subtitleRelease)
     {
-        var file = Parse(fileName);
-        var sub = Parse(subtitleRelease);
+        return Compare(Parse(fileName), Parse(subtitleRelease));
+    }
 
+    internal static ReleaseMatchLevel Compare(ReleaseInfo file, ReleaseInfo sub)
+    {
         // Different sources or different streaming services: different cuts/timing
         if (file.Source is not null && sub.Source is not null && file.Source != sub.Source)
         {

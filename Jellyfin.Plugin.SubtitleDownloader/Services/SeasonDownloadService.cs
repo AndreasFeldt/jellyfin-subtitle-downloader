@@ -124,7 +124,7 @@ public class SeasonDownloadService
     /// <param name="noSdh">Skip SDH subtitles.</param>
     /// <param name="noForced">Skip forced subtitles.</param>
     /// <param name="excludedProviders">Providers that can no longer be used (e.g. out of quota).</param>
-    /// <returns>Up to three candidates.</returns>
+    /// <returns>Up to three candidates plus the local pack entry if needed as a fallback.</returns>
     public static List<SubtitleSearchResult> SelectCandidates(
         IEnumerable<SubtitleSearchResult> results,
         string language,
@@ -137,9 +137,13 @@ public class SeasonDownloadService
             .Where(r => !noSdh || !r.HearingImpaired)
             .Where(r => !noForced || !r.Forced)
             .Where(r => !excludedProviders.Contains(r.Provider))
-            // Already downloaded first: free and known to be this episode
+            // Preserve provider ranking within each tier. Prefer the local pack on ties.
             .OrderByDescending(r => r.AlreadyDownloaded)
-            .Take(CandidatesPerEpisode)
+            .ThenByDescending(r => r.IsHashMatch)
+            .ThenByDescending(r => r.IsReleaseMatch)
+            .ThenByDescending(r => r.IsSourceMatch)
+            .ThenByDescending(r => r is SeasonPack.Match)
+            .Where((r, index) => index < CandidatesPerEpisode || r is SeasonPack.Match)
             .ToList();
     }
 
@@ -172,6 +176,8 @@ public class SeasonDownloadService
         var ct = job.Cancellation.Token;
         var excludedProviders = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        SeasonPack? pack = null;
+        bool searchedPack = false;
         try
         {
             for (int i = 0; i < episodes.Count; i++)
@@ -193,7 +199,13 @@ public class SeasonDownloadService
                 job.Update(entry, SeasonEpisodeState.Working);
                 try
                 {
-                    await ProcessEpisodeAsync(job, episode, entry, excludedProviders, ct).ConfigureAwait(false);
+                    if (!searchedPack && episode.ParentIndexNumber.HasValue && episode.IndexNumber.HasValue)
+                    {
+                        searchedPack = true;
+                        pack = await FindPackAsync(job, episode, episodes.Skip(i), ct).ConfigureAwait(false);
+                    }
+
+                    await ProcessEpisodeAsync(job, episode, entry, excludedProviders, pack, ct).ConfigureAwait(false);
                 }
                 catch (OperationCanceledException) when (ct.IsCancellationRequested)
                 {
@@ -216,6 +228,7 @@ public class SeasonDownloadService
         }
         finally
         {
+            pack?.Dispose();
             job.Finish(ct.IsCancellationRequested ? SeasonJobState.Cancelled : SeasonJobState.Done);
             _logger.LogInformation(
                 "Season subtitle download for {Series} season {Season} finished: {Done} downloaded, {Reused} reused, {Skipped} skipped, {Failed} failed",
@@ -228,10 +241,84 @@ public class SeasonDownloadService
         }
     }
 
-    private async Task ProcessEpisodeAsync(Job job, Episode episode, SeasonJobEpisode entry, HashSet<string> excludedProviders, CancellationToken ct)
+    internal static IEnumerable<SubtitleSearchResult> RankPacks(
+        IEnumerable<SubtitleSearchResult> results, IReadOnlyList<string> videos)
+        => results.Where(r => r.IsSeasonPack || EpisodeMatcher.LooksLikeSeasonPack(r.ReleaseName))
+            .DistinctBy(r => r.DownloadUrl)
+            .OrderByDescending(r => videos.Sum(v => (int)ReleaseMatcher.Compare(v, r.ReleaseName)));
+
+    private async Task<SeasonPack?> FindPackAsync(Job job, Episode first, IEnumerable<Episode> remaining, CancellationToken ct)
+    {
+        var provider = _aggregator.Subdl;
+        if (provider == null || string.IsNullOrWhiteSpace(first.SeriesName))
+        {
+            return null;
+        }
+
+        try
+        {
+            var season = first.ParentIndexNumber!.Value;
+            var missing = remaining.Where(e => e.ParentIndexNumber == season && e.IndexNumber.HasValue
+                && !HasSubtitle(e.GetMediaStreams(), job.Language)).ToList();
+            var videos = missing.Select(e => Path.GetFileName(e.Path)!).ToList();
+            // Episode IDs refer to the episode, not the series.
+            var query = new SubtitleSearchQuery
+            {
+                IsSeries = true, CleanTitle = first.SeriesName, SeasonNumber = season, Language = job.Language
+            };
+            if (first.Series is { } series)
+            {
+                series.ProviderIds.TryGetValue("Imdb", out var imdb);
+                series.ProviderIds.TryGetValue("Tmdb", out var tmdb);
+                query.ImdbId = imdb;
+                query.TmdbId = tmdb;
+            }
+
+            var results = await provider.SearchAsync(query, ct).ConfigureAwait(false);
+            var ranked = RankPacks(results, videos);
+            foreach (var result in SelectCandidates(ranked, job.Language, job.NoSdh, job.NoForced, Array.Empty<string>()))
+            {
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    var bytes = await provider.FetchAsync(result.DownloadUrl, ct).ConfigureAwait(false);
+                    var pack = new SeasonPack(result, bytes);
+                    if (missing.Any(e => pack.Find(season, e.IndexNumber!.Value, Path.GetFileName(e.Path), job.NoSdh, job.NoForced) != null))
+                    {
+                        return pack;
+                    }
+
+                    pack.Dispose();
+                }
+                catch (Exception ex) when (!ct.IsCancellationRequested)
+                {
+                    _logger.LogWarning(ex, "Could not open SubDL pack {Release}", result.ReleaseName);
+                }
+            }
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            _logger.LogWarning(ex, "Season pack search failed for {Series}", first.SeriesName);
+        }
+
+        return null;
+    }
+
+    private async Task ProcessEpisodeAsync(Job job, Episode episode, SeasonJobEpisode entry, HashSet<string> excludedProviders, SeasonPack? pack, CancellationToken ct)
     {
         var query = SearchQueryBuilder.Build(episode, null, job.Language);
         var results = await _aggregator.SearchAllAsync(query, ct).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        if (pack != null && episode.ParentIndexNumber is int season && episode.IndexNumber is int number)
+        {
+            results.RemoveAll(r => r.Provider == "SubDL" && (r.IsSeasonPack || r.DownloadUrl == pack.DownloadUrl));
+            if (pack.Find(season, number, query.ReleaseName, job.NoSdh, job.NoForced) is { } match)
+            {
+                results.Add(match);
+                SubtitleAggregatorService.ApplyHashReference(results);
+            }
+        }
+
         var candidates = SelectCandidates(results, job.Language, job.NoSdh, job.NoForced, excludedProviders);
 
         if (candidates.Count == 0)
@@ -253,6 +340,7 @@ public class SeasonDownloadService
                 var response = await _aggregator.DownloadAndApplyAsync(
                     new DownloadSubtitleRequest
                     {
+                        PackEntry = (candidate as SeasonPack.Match)?.Entry,
                         ItemId = episode.Id,
                         SubtitleId = candidate.Id,
                         Provider = candidate.Provider,

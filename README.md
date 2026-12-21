@@ -5,6 +5,8 @@
 
 ## Changes in this fork
 
+- **Season downloads**: With SubDL enabled, the plugin looks for a season pack matching the missing episodes. It compares each archived subtitle with individual results using the video hash, release group, streaming service and source. Ties use the pack. Missing episodes and better individual matches download separately. Existing subtitle tracks in the requested language are skipped.
+
 - **More languages**: 40+ languages including Swedish, Norwegian, Danish, Finnish and Icelandic. One language table (`Services/LanguageCodes.cs`) is shared by the UI and every provider, with the codes OpenSubtitles, SubDL and Jellyfin each expect.
 - **Several languages per search**: pick e.g. Swedish + English in one search.
 - **Sensible default**: the user's Jellyfin subtitle language (plus English) until they pick something else; the choice is remembered per browser.

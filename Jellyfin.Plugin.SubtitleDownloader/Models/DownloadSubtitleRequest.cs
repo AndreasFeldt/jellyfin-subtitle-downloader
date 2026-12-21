@@ -7,6 +7,8 @@ namespace Jellyfin.Plugin.SubtitleDownloader.Models;
 /// </summary>
 public class DownloadSubtitleRequest
 {
+    internal System.IO.Compression.ZipArchiveEntry? PackEntry { get; set; }
+
     public Guid ItemId { get; set; }
 
     public string SubtitleId { get; set; } = string.Empty;
